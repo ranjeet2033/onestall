@@ -2,22 +2,22 @@
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <sitemap>
     <loc>http://localhost:8000/sitemap-products-1.xml</loc>
-    <lastmod>2026-12-03T04:11:50+05:30</lastmod>
+    <lastmod>2026-12-03T04:20:22+05:30</lastmod>
   </sitemap>
   <sitemap>
     <loc>http://localhost:8000/sitemap-categories.xml</loc>
-    <lastmod>2026-12-03T04:11:50+05:30</lastmod>
+    <lastmod>2026-12-03T04:20:22+05:30</lastmod>
   </sitemap>
   <sitemap>
     <loc>http://localhost:8000/sitemap-brands.xml</loc>
-    <lastmod>2026-12-03T04:11:50+05:30</lastmod>
+    <lastmod>2026-12-03T04:20:22+05:30</lastmod>
   </sitemap>
   <sitemap>
     <loc>http://localhost:8000/sitemap-stores.xml</loc>
-    <lastmod>2026-12-03T04:11:50+05:30</lastmod>
+    <lastmod>2026-12-03T04:20:22+05:30</lastmod>
   </sitemap>
   <sitemap>
     <loc>http://localhost:8000/sitemap-pages.xml</loc>
-    <lastmod>2026-12-03T04:11:50+05:30</lastmod>
+    <lastmod>2026-12-03T04:20:22+05:30</lastmod>
   </sitemap>
 </sitemapindex>
