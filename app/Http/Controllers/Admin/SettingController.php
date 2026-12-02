@@ -1,0 +1,190 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Setting;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+
+class SettingController extends Controller
+{
+    /**
+     * Display categorized tabbed platform settings.
+     */
+    public function index(Request $request): View
+    {
+        $currentTab = $request->query('tab', 'general');
+
+        $groups = [
+            'general' => 'General & Platform Info',
+            'returns' => 'Returns & Refunds Policy',
+            'delivery' => 'Shipping & Delivery Governance',
+            'seo' => 'SEO & Meta Tags',
+            'payment' => 'Payment Gateways & COD',
+            'notification' => 'Notifications & Alerts',
+            'fulfilment' => 'Fulfilment Priorities & SLAs',
+            'commission' => 'Commissions & Tax Defaults',
+            'delivery' => 'Delivery Radius & Thresholds',
+            'rider_payout' => 'Rider Payout & Fleet Rates',
+        ];
+
+        // Ensure essential defaults exist in DB
+        $this->ensureEssentialSettings();
+
+        $settings = Setting::all()->groupBy('group');
+
+        return view('admin.settings.index', compact('settings', 'groups', 'currentTab'));
+    }
+
+    /**
+     * Update platform configuration settings.
+     */
+    public function update(Request $request): RedirectResponse
+    {
+        $payload = $request->validate([
+            'settings' => 'required|array',
+            'settings.*' => 'nullable',
+            'tab' => 'nullable|string',
+        ]);
+
+        foreach ($payload['settings'] as $key => $value) {
+            Setting::set($key, $value);
+        }
+
+        if (function_exists('activity')) {
+            activity('settings')
+                ->causedBy(auth()->user())
+                ->withProperties(['keys' => array_keys($payload['settings'])])
+                ->log("System settings updated: " . implode(', ', array_keys($payload['settings'])));
+        }
+
+        $tab = $request->input('tab', 'general');
+
+        return redirect()->route('admin.settings.index', ['tab' => $tab])->with('success', 'System platform settings updated successfully.');
+    }
+
+    /**
+     * Trigger artisan storage:link to connect public/storage with storage/app/public.
+     */
+    public function linkStorage(): RedirectResponse
+    {
+        try {
+            \Illuminate\Support\Facades\Artisan::call('storage:link');
+            $output = trim(\Illuminate\Support\Facades\Artisan::output());
+            return back()->with('success', 'Storage link executed: ' . ($output ?: 'The [public/storage] link has been connected to [storage/app/public].'));
+        } catch (\Throwable $e) {
+            return back()->with('error', 'Symlink execution note: ' . $e->getMessage() . '. Automatic route fallback is active and serving files.');
+        }
+    }
+
+    /**
+     * Ensure core platform default keys exist in DB.
+     */
+    protected function ensureEssentialSettings(): void
+    {
+        $defaults = [
+            // General
+            ['key' => 'name', 'value' => 'ALLZONE', 'group' => 'general', 'label' => 'Platform Store Name', 'type' => 'string'],
+            ['key' => 'company_name', 'value' => 'SK Refrigeration', 'group' => 'general', 'label' => 'Operating Company / Entity Name', 'type' => 'string'],
+            ['key' => 'company_address', 'value' => 'Plot No 5326 Street no 1 preet nagar tajpur road Ludhiana Punjab 141010', 'group' => 'general', 'label' => 'Official Registered Address', 'type' => 'textarea'],
+            ['key' => 'office_address', 'value' => 'Plot No 5326 Street no 1 preet nagar tajpur road Ludhiana Punjab 141010', 'group' => 'general', 'label' => 'Business Office Address', 'type' => 'textarea'],
+            ['key' => 'company_gstin', 'value' => '03ASJPM4611Q1ZH', 'group' => 'general', 'label' => 'Company GSTIN Number', 'type' => 'string'],
+            ['key' => 'platform_gstin', 'value' => '03ASJPM4611Q1ZH', 'group' => 'general', 'label' => 'Platform GSTIN for Invoices', 'type' => 'string'],
+            ['key' => 'currency', 'value' => 'INR', 'group' => 'general', 'label' => 'Primary Currency Code', 'type' => 'string'],
+            ['key' => 'currency_symbol', 'value' => '₹', 'group' => 'general', 'label' => 'Currency Symbol', 'type' => 'string'],
+            ['key' => 'timezone', 'value' => 'Asia/Kolkata', 'group' => 'general', 'label' => 'System Timezone', 'type' => 'string'],
+            ['key' => 'support_email', 'value' => 'gatimaan.enterprises1986@gmail.com', 'group' => 'general', 'label' => 'Customer Support Email', 'type' => 'string'],
+            ['key' => 'support_phone', 'value' => '9839991773', 'group' => 'general', 'label' => 'Customer Support Phone / Helpline', 'type' => 'string'],
+            ['key' => 'support_whatsapp', 'value' => '9839991773', 'group' => 'general', 'label' => 'Official WhatsApp Contact', 'type' => 'string'],
+            ['key' => 'brand_tagline', 'value' => 'Shop Smart • Live Better', 'group' => 'general', 'label' => 'Brand Tagline / Slogan', 'type' => 'string'],
+            ['key' => 'default_city', 'value' => 'Ludhiana', 'group' => 'general', 'label' => 'Default Operational City', 'type' => 'string'],
+            ['key' => 'default_state', 'value' => 'Punjab', 'group' => 'general', 'label' => 'Default Operational State', 'type' => 'string'],
+            ['key' => 'default_pincode', 'value' => '141010', 'group' => 'general', 'label' => 'Default Pincode', 'type' => 'string'],
+
+            // SEO
+            ['key' => 'meta_title', 'value' => 'ALLZONE - Multi-Vendor Marketplace | SK Refrigeration', 'group' => 'seo', 'label' => 'Default SEO Meta Title', 'type' => 'string'],
+            ['key' => 'meta_description', 'value' => 'Shop groceries, electronics, and daily essentials with instant 10-30 min quick delivery or nationwide cargo shipping.', 'group' => 'seo', 'label' => 'Default Meta Description', 'type' => 'textarea'],
+            ['key' => 'google_site_verification', 'value' => '', 'group' => 'seo', 'label' => 'Google Search Console Verification Code', 'type' => 'string'],
+            ['key' => 'bing_site_verification', 'value' => '', 'group' => 'seo', 'label' => 'Bing Webmaster Verification Code', 'type' => 'string'],
+            ['key' => 'default_og_image', 'value' => '', 'group' => 'seo', 'label' => 'Default Social Share Image (OG Image URL)', 'type' => 'string'],
+            ['key' => 'robots_txt', 'value' => '', 'group' => 'seo', 'label' => 'Custom robots.txt Rules (Blank for Auto-Generated)', 'type' => 'textarea'],
+            ['key' => 'social_facebook', 'value' => '', 'group' => 'seo', 'label' => 'Facebook Page URL', 'type' => 'string'],
+            ['key' => 'social_instagram', 'value' => '', 'group' => 'seo', 'label' => 'Instagram Profile URL', 'type' => 'string'],
+            ['key' => 'social_twitter', 'value' => '', 'group' => 'seo', 'label' => 'Twitter / X Profile URL', 'type' => 'string'],
+            ['key' => 'social_linkedin', 'value' => '', 'group' => 'seo', 'label' => 'LinkedIn Company URL', 'type' => 'string'],
+
+            // Payment
+            ['key' => 'razorpay_key_id', 'value' => 'rzp_test_sample', 'group' => 'payment', 'label' => 'Razorpay Key ID', 'type' => 'string'],
+            ['key' => 'razorpay_key_secret', 'value' => 'rzp_secret_sample', 'group' => 'payment', 'label' => 'Razorpay Secret Key', 'type' => 'string'],
+            ['key' => 'cod_allowed', 'value' => '1', 'group' => 'payment', 'label' => 'Enable Cash On Delivery (COD)', 'type' => 'boolean'],
+            ['key' => 'cod_max_limit_amount', 'value' => '5000', 'group' => 'payment', 'label' => 'Maximum COD Order Limit (INR)', 'type' => 'number'],
+
+            // Notification
+            ['key' => 'order_sms_notifications', 'value' => '1', 'group' => 'notification', 'label' => 'Enable SMS Alerts', 'type' => 'boolean'],
+            ['key' => 'low_stock_threshold_default', 'value' => '5', 'group' => 'notification', 'label' => 'Default Low Stock Alert Threshold', 'type' => 'number'],
+
+            // Returns & Refunds Policy (Managed Strictly by Admin)
+            ['key' => 'default_return_policy_type', 'value' => 'return_refund', 'group' => 'returns', 'label' => 'Standard Platform Return Policy Type', 'type' => 'string'],
+            ['key' => 'return_window_days', 'value' => '2', 'group' => 'returns', 'label' => 'Standard Customer Return Window (Days)', 'type' => 'number'],
+            ['key' => 'allowed_return_windows', 'value' => '2,7,10,14', 'group' => 'returns', 'label' => 'Quick Return Window Duration Options (Days, CSV)', 'type' => 'string'],
+            ['key' => 'default_return_shipping_paid_by', 'value' => 'seller', 'group' => 'returns', 'label' => 'Default Reverse Cargo Shipping Borne By (seller/buyer)', 'type' => 'string'],
+            ['key' => 'return_auto_approve_sla_hours', 'value' => '48', 'group' => 'returns', 'label' => 'Auto-Approve Return Request SLA (Hours)', 'type' => 'number'],
+
+            // Fulfilment
+            ['key' => 'fulfilment_priority_order', 'value' => 'nearby_store,nearby_seller,onestall_store,regional_warehouse,national_seller', 'group' => 'fulfilment', 'label' => 'Fulfilment Source Priority (CSV)', 'type' => 'string'],
+            ['key' => 'quick_delivery_sla_mins', 'value' => '20', 'group' => 'fulfilment', 'label' => 'Quick Commerce Delivery Target SLA (Mins)', 'type' => 'number'],
+            ['key' => 'quick_order_timeout_seconds', 'value' => '120', 'group' => 'fulfilment', 'label' => 'Store Acceptance Timeout (Seconds)', 'type' => 'number'],
+            ['key' => 'quick_default_max_concurrent_orders', 'value' => '15', 'group' => 'fulfilment', 'label' => 'Max Concurrent Quick Orders Per Store', 'type' => 'number'],
+
+            // Commission
+            ['key' => 'default_commission_pct', 'value' => '10.00', 'group' => 'commission', 'label' => 'Default Platform Commission %', 'type' => 'number'],
+            ['key' => 'commission_gst_pct', 'value' => '18.00', 'group' => 'commission', 'label' => 'GST on Platform Commission %', 'type' => 'number'],
+            ['key' => 'payment_gateway_fee_pct', 'value' => '2.00', 'group' => 'commission', 'label' => 'Payment Gateway Fee %', 'type' => 'number'],
+
+            // Delivery & Shipping Governance
+            ['key' => 'default_shipping_method', 'value' => 'Standard Shipping', 'group' => 'delivery', 'label' => 'Standard Platform Shipping Method', 'type' => 'string'],
+            ['key' => 'default_shipping_coverage', 'value' => 'All India', 'group' => 'delivery', 'label' => 'Serviceable Shipping Coverage', 'type' => 'string'],
+            ['key' => 'default_dispatch_time', 'value' => '1-2 Days', 'group' => 'delivery', 'label' => 'Standard Order Dispatch Time', 'type' => 'string'],
+            ['key' => 'default_delivery_radius_km', 'value' => '8.00', 'group' => 'delivery', 'label' => 'Standard Delivery Radius (km)', 'type' => 'number'],
+            ['key' => 'quick_max_radius_km', 'value' => '5.00', 'group' => 'delivery', 'label' => '10-Minute Dark Store Max Radius (km)', 'type' => 'number'],
+            ['key' => 'free_shipping_threshold', 'value' => '499.00', 'group' => 'delivery', 'label' => 'Free Shipping Order Minimum (INR)', 'type' => 'number'],
+            ['key' => 'standard_delivery_fee', 'value' => '40.00', 'group' => 'delivery', 'label' => 'Base Delivery Fee (INR)', 'type' => 'number'],
+            ['key' => 'min_order_value', 'value' => '99.00', 'group' => 'delivery', 'label' => 'Minimum Order Checkout Amount (INR)', 'type' => 'number'],
+
+            // Rider Payout & Fleet Rates
+            ['key' => 'rider_base_payout', 'value' => '35.00', 'group' => 'rider_payout', 'label' => 'Rider Base Payout per Order (₹)', 'type' => 'number'],
+            ['key' => 'rider_base_threshold_km', 'value' => '3.00', 'group' => 'rider_payout', 'label' => 'Base Distance Included in Payout (km)', 'type' => 'number'],
+            ['key' => 'rider_per_km_payout', 'value' => '10.00', 'group' => 'rider_payout', 'label' => 'Extra Distance Rate (₹ per km)', 'type' => 'number'],
+            ['key' => 'rider_surge_bonus', 'value' => '0.00', 'group' => 'rider_payout', 'label' => 'Live Surge / Bad Weather Bonus (₹)', 'type' => 'number'],
+            ['key' => 'rider_default_cash_limit', 'value' => '5000.00', 'group' => 'rider_payout', 'label' => 'Default COD Cash-In-Hand Limit per Rider (₹)', 'type' => 'number'],
+        ];
+
+        foreach ($defaults as $d) {
+            $existing = Setting::where('key', $d['key'])->first();
+            if (!$existing) {
+                Setting::create($d);
+            } else {
+                $needsSave = false;
+                if (empty($existing->group) || ($existing->group === 'general' && $d['group'] !== 'general')) {
+                    $existing->group = $d['group'];
+                    $needsSave = true;
+                }
+                if (empty($existing->label)) {
+                    $existing->label = $d['label'];
+                    $needsSave = true;
+                }
+                if (empty($existing->type) || ($existing->type === 'text' && $d['type'] === 'textarea')) {
+                    $existing->type = $d['type'];
+                    $needsSave = true;
+                }
+                if ($needsSave) {
+                    $existing->save();
+                }
+            }
+        }
+    }
+}
