@@ -748,7 +748,7 @@
                         <input 
                             type="text" 
                             name="city" 
-                            value="{{ old('city', $storeLocation?->city ?? 'Bengaluru') }}" 
+                            value="{{ old('city', $storeLocation?->city ?? 'Lucknow') }}" 
                             required 
                             :disabled="isLocked"
                             class="w-full p-2.5 text-xs rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white disabled:opacity-60"
@@ -763,7 +763,7 @@
                         <input 
                             type="text" 
                             name="state" 
-                            value="{{ old('state', $storeLocation?->state ?? 'Karnataka') }}" 
+                            value="{{ old('state', $storeLocation?->state ?? 'Uttar Pradesh') }}" 
                             required 
                             :disabled="isLocked"
                             class="w-full p-2.5 text-xs rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white disabled:opacity-60"

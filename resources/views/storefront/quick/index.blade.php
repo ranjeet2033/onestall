@@ -52,7 +52,7 @@
                             <div class="min-w-0">
                                 <span class="block text-[9px] uppercase font-bold text-slate-400 tracking-wider">Delivering to</span>
                                 <span class="block text-xs font-black text-slate-900 truncate" x-text="$store.location.current.address_label || 'Select Delivery Location'">
-                                    {{ $location['address_label'] ?? 'Bengaluru 560001' }}
+                                    {{ $location['address_label'] ?? 'Lucknow 226023' }}
                                 </span>
                             </div>
                         </div>

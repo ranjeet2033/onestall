@@ -263,7 +263,7 @@
         <!-- Header with Title, View Catalog & Arrow Controls -->
         <div class="flex items-center justify-between mb-4">
             <div>
-                <span class="text-[10px] font-black uppercase tracking-wider text-blue-600">Curated Electronics Catalog</span>
+                <span class="text-[10px] font-black uppercase tracking-wider text-blue-600">Curated Marketplace Catalog</span>
                 <h2 class="text-lg sm:text-2xl font-black text-slate-900 tracking-tight">Explore Categories</h2>
             </div>
             <div class="flex items-center space-x-2">

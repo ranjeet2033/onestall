@@ -25,10 +25,10 @@ class ContactController extends Controller
     {
         return view('storefront.contact', [
             'appName' => setting('name', 'OneStall'),
-            'companyName' => setting('company_name', 'OneStall'),
-            'supportEmail' => setting('support_email', 'gatimaan.enterprises1986@gmail.com'),
-            'supportPhone' => setting('support_phone', '9839991773'),
-            'officeAddress' => setting('office_address', 'Plot No 5326 Street no 1 preet nagar tajpur road Ludhiana Punjab 141010'),
+            'companyName' => setting('company_name', 'ANYURVA AYURVEDA PRIVATE LIMITED'),
+            'supportEmail' => setting('support_email', 'support@onestallcargo.com'),
+            'supportPhone' => setting('support_phone', '+91 73764 90981'),
+            'officeAddress' => setting('office_address', '569/153 KHA, Barigawan, KP Road, 32 BN PAC, Lucknow - 226023, Uttar Pradesh, India'),
             'businessHours' => setting('business_hours', 'Monday - Sunday: 8:00 AM - 11:00 PM IST'),
         ]);
     }

@@ -264,7 +264,7 @@
 
     <div class="footer">
         This is a computer generated settlement statement and does not require a physical signature.<br>
-        For settlement inquiries or disputes, contact {{ setting('name', 'OneStall') }} Merchant Support at {{ setting('support_email', 'gatimaan.enterprises1986@gmail.com') }} | Helpline: {{ setting('support_phone', '9839991773') }}.
+        For settlement inquiries or disputes, contact {{ setting('name', 'OneStall') }} Merchant Support at {{ setting('support_email', 'support@onestallcargo.com') }} | Helpline: {{ setting('support_phone', '+91 73764 90981') }}.
     </div>
 </body>
 </html>

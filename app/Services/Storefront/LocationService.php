@@ -15,12 +15,12 @@ class LocationService
      * Default fallback location when user hasn't selected one.
      */
     public const DEFAULT_LOCATION = [
-        'city' => 'Bengaluru',
-        'pincode' => '560001',
-        'state' => 'Karnataka',
-        'lat' => 12.9716,
-        'lng' => 77.5946,
-        'address_label' => 'Bengaluru, 560001',
+        'city' => 'Lucknow',
+        'pincode' => '226023',
+        'state' => 'Uttar Pradesh',
+        'lat' => 26.8467,
+        'lng' => 80.9462,
+        'address_label' => 'Lucknow, 226023',
         'is_detected' => false,
     ];
 
@@ -28,6 +28,14 @@ class LocationService
      * Curated popular cities in India for quick selector.
      */
     public const POPULAR_CITIES = [
+        [
+            'city' => 'Lucknow',
+            'state' => 'Uttar Pradesh',
+            'pincode' => '226023',
+            'lat' => 26.8467,
+            'lng' => 80.9462,
+            'label' => 'Lucknow Central / Barigawan (226023)',
+        ],
         [
             'city' => 'Bengaluru',
             'state' => 'Karnataka',
@@ -217,11 +225,11 @@ class LocationService
      */
     public function setLocation(Request $request, array $data): array
     {
-        $city = trim($data['city'] ?? 'Bengaluru');
-        $pincode = trim($data['pincode'] ?? '560001');
-        $state = trim($data['state'] ?? 'Karnataka');
-        $lat = isset($data['lat']) ? (float) $data['lat'] : 12.9716;
-        $lng = isset($data['lng']) ? (float) $data['lng'] : 77.5946;
+        $city = trim($data['city'] ?? 'Lucknow');
+        $pincode = trim($data['pincode'] ?? '226023');
+        $state = trim($data['state'] ?? 'Uttar Pradesh');
+        $lat = isset($data['lat']) ? (float) $data['lat'] : 26.8467;
+        $lng = isset($data['lng']) ? (float) $data['lng'] : 80.9462;
         $label = trim($data['address_label'] ?? "{$city} {$pincode}");
         $isDetected = (bool) ($data['is_detected'] ?? false);
 
@@ -288,8 +296,8 @@ class LocationService
                 'city' => 'Pincode ' . $q,
                 'state' => 'India',
                 'pincode' => $q,
-                'lat' => 12.9716, // Fallback default center
-                'lng' => 77.5946,
+                'lat' => 26.8467, // Fallback default Lucknow main hub center
+                'lng' => 80.9462,
                 'label' => "Pincode: {$q}",
             ];
         }

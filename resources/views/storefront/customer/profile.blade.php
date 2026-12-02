@@ -506,17 +506,17 @@
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
                         <label class="block font-bold text-slate-700 mb-1">City *</label>
-                        <input type="text" name="city" required placeholder="Bengaluru"
+                        <input type="text" name="city" required placeholder="Lucknow"
                                class="w-full py-2 px-3 rounded-xl border border-slate-200 focus:ring-blue-500">
                     </div>
                     <div>
                         <label class="block font-bold text-slate-700 mb-1">State *</label>
-                        <input type="text" name="state" required placeholder="Karnataka"
+                        <input type="text" name="state" required placeholder="Uttar Pradesh"
                                class="w-full py-2 px-3 rounded-xl border border-slate-200 focus:ring-blue-500">
                     </div>
                     <div>
                         <label class="block font-bold text-slate-700 mb-1">PIN Code *</label>
-                        <input type="text" name="pincode" required maxlength="6" placeholder="560001"
+                        <input type="text" name="pincode" required maxlength="6" placeholder="226023"
                                class="w-full py-2 px-3 rounded-xl border border-slate-200 focus:ring-blue-500">
                     </div>
                 </div>

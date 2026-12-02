@@ -28,10 +28,10 @@ class QuickCommerceController extends Controller
 
         $lat = $request->filled('lat')
             ? (float) $request->query('lat')
-            : (float) ($location['lat'] ?? setting('default_lat', 12.9716));
+            : (float) ($location['lat'] ?? setting('default_lat', 26.8467));
         $lng = $request->filled('lng')
             ? (float) $request->query('lng')
-            : (float) ($location['lng'] ?? setting('default_lng', 77.5946));
+            : (float) ($location['lng'] ?? setting('default_lng', 80.9462));
 
         $selectedCategory = $request->filled('category') ? trim((string) $request->query('category')) : null;
         $searchQuery = $request->filled('q') ? trim((string) $request->query('q')) : null;
@@ -62,8 +62,8 @@ class QuickCommerceController extends Controller
      */
     public function nearbyStoresApi(Request $request): JsonResponse
     {
-        $lat = (float) $request->query('lat', setting('default_lat', 12.9716));
-        $lng = (float) $request->query('lng', setting('default_lng', 77.5946));
+        $lat = (float) $request->query('lat', setting('default_lat', 26.8467));
+        $lng = (float) $request->query('lng', setting('default_lng', 80.9462));
         $radius = $request->has('radius') ? (float) $request->query('radius') : null;
 
         $stores = $this->quickService->getNearbyQuickStores($lat, $lng, $radius);

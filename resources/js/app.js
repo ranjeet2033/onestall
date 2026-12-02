@@ -410,12 +410,12 @@ Alpine.store('wishlist', {
 Alpine.store('location', {
     modalOpen: false,
     current: {
-        city: 'Bengaluru',
-        pincode: '560001',
-        state: 'Karnataka',
-        address_label: 'Bengaluru 560001',
-        lat: 12.9716,
-        lng: 77.5946
+        city: 'Lucknow',
+        pincode: '226023',
+        state: 'Uttar Pradesh',
+        address_label: 'Lucknow 226023',
+        lat: 26.8467,
+        lng: 80.9462
     },
     popular: [],
     saved: [],
@@ -546,7 +546,7 @@ Alpine.store('location', {
                     lat: lat,
                     lng: lng,
                     city: 'GPS Location',
-                    pincode: '560001',
+                    pincode: '226023',
                     state: 'India',
                     address_label: `My GPS (${lat.toFixed(2)}, ${lng.toFixed(2)})`,
                     is_detected: true

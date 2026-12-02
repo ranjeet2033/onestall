@@ -230,11 +230,11 @@ class AdminSellerService
                 StoreLocation::create([
                     'store_id' => $store->id,
                     'address' => 'Registered Commercial Address',
-                    'city' => 'Bengaluru',
-                    'state' => 'Karnataka',
-                    'pincode' => '560001',
-                    'lat' => 12.9716,
-                    'lng' => 77.5946,
+                    'city' => 'Lucknow',
+                    'state' => 'Uttar Pradesh',
+                    'pincode' => '226023',
+                    'lat' => 26.8467,
+                    'lng' => 80.9462,
                 ]);
             } else {
                 $store->update(['status' => StoreStatus::ACTIVE]);

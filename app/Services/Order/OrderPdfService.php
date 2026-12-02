@@ -60,8 +60,8 @@ class OrderPdfService
         ]);
 
         $snapshot = $order->address_snapshot ?? [];
-        $customerState = trim((string) ($snapshot['state'] ?? 'Karnataka'));
-        $originState = 'Karnataka'; // Registered platform state
+        $originState = (string) setting('default_state', 'Uttar Pradesh');
+        $customerState = trim((string) ($snapshot['state'] ?? $originState));
         $isIntraState = (strcasecmp($customerState, $originState) === 0 || empty($customerState));
 
         $stateCodes = [

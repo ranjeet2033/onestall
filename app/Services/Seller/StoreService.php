@@ -299,15 +299,15 @@ class StoreService
             'address' => [
                 '@type' => 'PostalAddress',
                 'streetAddress' => $store->location?->address ?? '',
-                'addressLocality' => $store->location?->city ?? 'Bengaluru',
-                'addressRegion' => $store->location?->state ?? 'Karnataka',
-                'postalCode' => $store->location?->pincode ?? '560001',
+                'addressLocality' => $store->location?->city ?? 'Lucknow',
+                'addressRegion' => $store->location?->state ?? 'Uttar Pradesh',
+                'postalCode' => $store->location?->pincode ?? '226023',
                 'addressCountry' => 'IN',
             ],
             'geo' => [
                 '@type' => 'GeoCoordinates',
-                'latitude' => $store->location?->lat ?? 12.9716,
-                'longitude' => $store->location?->lng ?? 77.5946,
+                'latitude' => $store->location?->lat ?? 26.8467,
+                'longitude' => $store->location?->lng ?? 80.9462,
             ],
         ];
 
@@ -370,11 +370,11 @@ class StoreService
             StoreLocation::create([
                 'store_id' => $store->id,
                 'address' => $data['address'] ?? 'Store Premises',
-                'city' => $data['city'] ?? 'Bengaluru',
-                'state' => $data['state'] ?? 'Karnataka',
-                'pincode' => $data['pincode'] ?? '560001',
-                'lat' => (float) ($data['lat'] ?? 12.9716),
-                'lng' => (float) ($data['lng'] ?? 77.5946),
+                'city' => $data['city'] ?? 'Lucknow',
+                'state' => $data['state'] ?? 'Uttar Pradesh',
+                'pincode' => $data['pincode'] ?? '226023',
+                'lat' => (float) ($data['lat'] ?? 26.8467),
+                'lng' => (float) ($data['lng'] ?? 80.9462),
             ]);
 
             // Auto-create dedicated Inventory Location for this store

@@ -200,19 +200,19 @@ class CargoClient
                 'success' => true,
                 'awb' => $awb,
                 'current_status' => 'in_transit',
-                'location' => 'Bengaluru Regional Hub',
+                'location' => 'Lucknow Central Hub',
                 'estimated_delivery' => now()->addDays(2)->toIso8601String(),
                 'events' => [
                     [
                         'status' => 'in_transit',
                         'activity' => 'Consignment in transit between sorting hubs',
-                        'location' => 'Bengaluru Regional Hub',
+                        'location' => 'Lucknow Central Hub',
                         'timestamp' => now()->subHours(3)->toIso8601String(),
                     ],
                     [
                         'status' => 'picked_up',
                         'activity' => 'Package picked up from seller fulfillment center',
-                        'location' => 'Indiranagar Hub, Bengaluru',
+                        'location' => 'Barigawan Hub, Lucknow',
                         'timestamp' => now()->subHours(12)->toIso8601String(),
                     ],
                     [

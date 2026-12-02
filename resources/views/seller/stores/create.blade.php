@@ -9,12 +9,12 @@
     />
 
     <form method="POST" action="{{ route('seller.stores.store') }}" class="space-y-6" x-data="{
-        lat: {{ old('lat', 12.9716) }},
-        lng: {{ old('lng', 77.5946) }},
+        lat: {{ old('lat', 26.8467) }},
+        lng: {{ old('lng', 80.9462) }},
         address: @js(old('address', '')),
-        city: @js(old('city', 'Bengaluru')),
-        state: @js(old('state', 'Karnataka')),
-        pincode: @js(old('pincode', '560034')),
+        city: @js(old('city', 'Lucknow')),
+        state: @js(old('state', 'Uttar Pradesh')),
+        pincode: @js(old('pincode', '226023')),
         isLocating: false,
 
         detectLocation() {
@@ -152,15 +152,15 @@
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
                         <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">City <span class="text-rose-500">*</span></label>
-                        <input type="text" name="city" x-model="city" value="{{ old('city', 'Bengaluru') }}" required class="w-full text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-slate-900 dark:text-white" />
+                        <input type="text" name="city" x-model="city" value="{{ old('city', 'Lucknow') }}" required class="w-full text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-slate-900 dark:text-white" />
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">State <span class="text-rose-500">*</span></label>
-                        <input type="text" name="state" x-model="state" value="{{ old('state', 'Karnataka') }}" required class="w-full text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-slate-900 dark:text-white" />
+                        <input type="text" name="state" x-model="state" value="{{ old('state', 'Uttar Pradesh') }}" required class="w-full text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-slate-900 dark:text-white" />
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Postal Pincode <span class="text-rose-500">*</span></label>
-                        <input type="text" name="pincode" x-model="pincode" value="{{ old('pincode', '560034') }}" required class="w-full text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-slate-900 dark:text-white" />
+                        <input type="text" name="pincode" x-model="pincode" value="{{ old('pincode', '226023') }}" required class="w-full text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-slate-900 dark:text-white" />
                     </div>
                 </div>
 

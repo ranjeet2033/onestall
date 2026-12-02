@@ -60,11 +60,11 @@ class OneStallCargoProvider implements LogisticsProvider
             // Origin address (Store or Seller Hub)
             $origin = [
                 'name' => $store?->name ?? $seller?->company_name ?? (setting('name', 'OneStall') . ' Hub'),
-                'phone' => $store?->phone ?? $seller?->user?->phone ?? '9876543210',
-                'line1' => $store?->address ?? 'Plot 10, Industrial Hub',
-                'city' => $store?->city ?? 'Bengaluru',
-                'state' => $store?->state ?? 'Karnataka',
-                'pincode' => $store?->pincode ?? '560038',
+                'phone' => $store?->phone ?? $seller?->user?->phone ?? '7376490981',
+                'line1' => $store?->address ?? '569/153 KHA, Barigawan, KP Road, 32 BN PAC',
+                'city' => $store?->city ?? 'Lucknow',
+                'state' => $store?->state ?? 'Uttar Pradesh',
+                'pincode' => $store?->pincode ?? '226023',
             ];
 
             // Destination address
@@ -74,9 +74,9 @@ class OneStallCargoProvider implements LogisticsProvider
                 'name' => $destAddress?->name ?? $snapshot['name'] ?? $order?->customer?->user?->name ?? 'Customer',
                 'phone' => $destAddress?->phone ?? $snapshot['phone'] ?? '9876543210',
                 'line1' => $destAddress?->line1 ?? $snapshot['line1'] ?? 'Delivery Address',
-                'city' => $destAddress?->city ?? $snapshot['city'] ?? 'Bengaluru',
-                'state' => $destAddress?->state ?? $snapshot['state'] ?? 'Karnataka',
-                'pincode' => $destAddress?->pincode ?? $snapshot['pincode'] ?? '560001',
+                'city' => $destAddress?->city ?? $snapshot['city'] ?? 'Lucknow',
+                'state' => $destAddress?->state ?? $snapshot['state'] ?? 'Uttar Pradesh',
+                'pincode' => $destAddress?->pincode ?? $snapshot['pincode'] ?? '226023',
             ];
 
             // Weight calculation
@@ -274,7 +274,7 @@ class OneStallCargoProvider implements LogisticsProvider
                 'name' => $order?->customer?->user?->name ?? 'Customer',
                 'line1' => $snapshot['line1'] ?? 'Customer Address',
                 'city' => $snapshot['city'] ?? 'City',
-                'pincode' => $snapshot['pincode'] ?? '560001',
+                'pincode' => $snapshot['pincode'] ?? '226023',
                 'phone' => $snapshot['phone'] ?? '9876543210',
             ],
             'item_title' => $orderReturn->orderItem?->title ?? 'Product',

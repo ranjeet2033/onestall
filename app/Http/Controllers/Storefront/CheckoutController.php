@@ -60,10 +60,10 @@ class CheckoutController extends Controller
             'state' => $selectedAddress->state,
             'pincode' => $selectedAddress->pincode,
         ] : [
-            'lat' => (float) setting('default_lat', 12.9716),
-            'lng' => (float) setting('default_lng', 77.5946),
-            'city' => 'Bengaluru',
-            'pincode' => '560001',
+            'lat' => (float) setting('default_lat', 26.8467),
+            'lng' => (float) setting('default_lng', 80.9462),
+            'city' => (string) setting('default_city', 'Lucknow'),
+            'pincode' => (string) setting('default_pincode', '226023'),
         ];
 
         $fulfilmentPlan = $this->fulfilmentService->createPlan($cart, $location);

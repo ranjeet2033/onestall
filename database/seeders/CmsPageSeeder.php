@@ -75,8 +75,8 @@ class CmsPageSeeder extends Seeder
                 'title' => 'Contact Us',
                 'slug' => 'contact-us',
                 'meta_title' => 'Contact Us - OneStall',
-                'meta_description' => 'Contact details and corporate office address of OneStall Marketplace.',
-                'content' => "Get in touch with OneStall.\n\nCorporate Office:\nOneStall Marketplace\nIndia\n\nSupport Email: support@onestall.in\nPress & Media: press@onestall.in\nPartnerships: business@onestall.in\nToll-Free Customer Hotline: 1800-ONESTALL",
+                'meta_description' => 'Contact details and main registered office address of OneStall Marketplace (Lucknow, Uttar Pradesh).',
+                'content' => "Get in touch with OneStall.\n\nRegistered Corporate Entity:\nANYURVA AYURVEDA PRIVATE LIMITED (CIN: U21003UP2024PTC205462)\n\nMain Center & Registered Office:\n569/153 KHA, Barigawan, KP Road, 32 BN PAC,\nLucknow - 226023, Uttar Pradesh, India\n\nSupport Email: support@onestallcargo.com\nHelpline: +91 73764 90981",
                 'is_active' => true,
             ],
         ];

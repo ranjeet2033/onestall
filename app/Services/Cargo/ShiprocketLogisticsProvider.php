@@ -61,7 +61,7 @@ class ShiprocketLogisticsProvider implements LogisticsProvider
 
             // Origin / Pickup address
             $pickupLocationName = substr($store?->name ?? $seller?->company_name ?? (setting('name', 'OneStall') . ' Hub'), 0, 35);
-            $originPincode = $store?->pincode ?? '560038';
+            $originPincode = $store?->pincode ?? '226023';
 
             // Destination address
             $destAddress = $order?->customerAddress;
@@ -69,9 +69,9 @@ class ShiprocketLogisticsProvider implements LogisticsProvider
             $destName = $destAddress?->name ?? $snapshot['name'] ?? $order?->customer?->user?->name ?? 'Customer';
             $destPhone = $destAddress?->phone ?? $snapshot['phone'] ?? '9876543210';
             $destLine1 = $destAddress?->line1 ?? $snapshot['line1'] ?? 'Delivery Address';
-            $destCity = $destAddress?->city ?? $snapshot['city'] ?? 'Bengaluru';
-            $destState = $destAddress?->state ?? $snapshot['state'] ?? 'Karnataka';
-            $destPincode = $destAddress?->pincode ?? $snapshot['pincode'] ?? '560001';
+            $destCity = $destAddress?->city ?? $snapshot['city'] ?? 'Lucknow';
+            $destState = $destAddress?->state ?? $snapshot['state'] ?? 'Uttar Pradesh';
+            $destPincode = $destAddress?->pincode ?? $snapshot['pincode'] ?? '226023';
 
             // Items & Weight calculation
             $orderItems = [];

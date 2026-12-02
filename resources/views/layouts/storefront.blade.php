@@ -88,24 +88,26 @@
             }
         };
     </script>
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    @if(!$buildJs)
+        <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    @endif
 
     <!-- Global SVG Safety Dimensions & Dropdown Styles -->
     <style>
         [x-cloak] { display: none !important; }
         svg { display: inline-block; vertical-align: middle; }
         svg:not([width]) { max-width: 100%; }
-        .w-3 { width: 0.75rem !important; height: 0.75rem !important; }
-        .w-3\.5 { width: 0.875rem !important; height: 0.875rem !important; }
-        .w-4 { width: 1rem !important; height: 1rem !important; }
-        .w-5 { width: 1.25rem !important; height: 1.25rem !important; }
-        .w-6 { width: 1.5rem !important; height: 1.5rem !important; }
-        .w-7 { width: 1.75rem !important; height: 1.75rem !important; }
-        .w-8 { width: 2rem !important; height: 2rem !important; }
-        .w-10 { width: 2.5rem !important; height: 2.5rem !important; }
-        .w-12 { width: 3rem !important; height: 3rem !important; }
-        .w-14 { width: 3.5rem !important; height: 3.5rem !important; }
-        .w-16 { width: 4rem !important; height: 4rem !important; }
+        svg.w-3 { width: 0.75rem !important; height: 0.75rem !important; }
+        svg.w-3\.5 { width: 0.875rem !important; height: 0.875rem !important; }
+        svg.w-4 { width: 1rem !important; height: 1rem !important; }
+        svg.w-5 { width: 1.25rem !important; height: 1.25rem !important; }
+        svg.w-6 { width: 1.5rem !important; height: 1.5rem !important; }
+        svg.w-7 { width: 1.75rem !important; height: 1.75rem !important; }
+        svg.w-8 { width: 2rem !important; height: 2rem !important; }
+        svg.w-10 { width: 2.5rem !important; height: 2.5rem !important; }
+        svg.w-12 { width: 3rem !important; height: 3rem !important; }
+        svg.w-14 { width: 3.5rem !important; height: 3.5rem !important; }
+        svg.w-16 { width: 4rem !important; height: 4rem !important; }
 
         /* Pure CSS Instant Hover Submenu System */
         .cat-hover-group:hover > .cat-hover-panel,
@@ -183,20 +185,35 @@
         <div class="max-w-[1520px] 2xl:max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
             <div class="flex items-center justify-between h-14 sm:h-20 gap-2 sm:gap-4">
 
-                <!-- Logo & Mobile Drawer Trigger -->
-                <div class="flex items-center space-x-2 sm:space-x-3 lg:space-x-4 min-w-0 shrink-0">
+                <!-- Logo, Location Selector & Mobile Drawer Trigger -->
+                <div class="flex items-center space-x-1.5 sm:space-x-2.5 lg:space-x-3 min-w-0 shrink-0">
                     <button type="button"
                             @click="mobileCategoryOpen = true"
-                            class="sm:hidden p-1.5 rounded-xl text-slate-700 hover:text-[#0056D2] hover:bg-slate-100 active:scale-95 transition flex-shrink-0"
+                            class="sm:hidden p-1.5 rounded-xl text-slate-700 hover:text-[#0056D2] hover:bg-slate-100 active:scale-95 transition flex-shrink-0 cursor-pointer"
                             aria-label="Open All Categories">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 6h16M4 12h16M4 18h16"/></svg>
                     </button>
 
-                    <a href="{{ route('home') }}" class="flex items-center space-x-2.5 group shrink-0">
+                    <a href="{{ route('home') }}" class="flex items-center space-x-2 group shrink-0">
                         <img src="{{ asset('images/onestall-logo.jpg') }}" 
                              alt="{{ setting('name', 'OneStall') }}" 
-                             class="h-10 sm:h-12 w-auto rounded-xl object-contain shadow-sm group-hover:scale-105 transition-transform shrink-0 border border-slate-200/90 bg-white px-2 py-1">
+                             class="h-8 sm:h-11 w-auto rounded-lg sm:rounded-xl object-contain shadow-sm group-hover:scale-105 transition-transform shrink-0 border border-slate-200/90 bg-white px-1.5 py-0.5 sm:px-2 sm:py-1">
                     </a>
+
+                    <!-- Desktop Delivery Location Trigger -->
+                    <button type="button"
+                            @click="$store.location.modalOpen = true"
+                            class="hidden md:flex items-center space-x-2 px-2.5 py-1.5 rounded-xl bg-slate-50 hover:bg-blue-50/70 border border-slate-200/90 hover:border-blue-300 text-left transition cursor-pointer shrink-0 max-w-[175px]"
+                            title="Change Delivery Location">
+                        <svg class="w-4 h-4 text-[#0056D2] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        </svg>
+                        <div class="min-w-0 leading-tight">
+                            <span class="block text-[9px] font-bold uppercase tracking-wider text-slate-400">Deliver to</span>
+                            <span class="block text-[11px] font-extrabold text-slate-800 truncate" x-text="$store.location.current.address_label || $store.location.current.city || 'Lucknow 226023'">Lucknow 226023</span>
+                        </div>
+                    </button>
                 </div>
 
                 <!-- Big Omnisearch Bar with Tabs -->
@@ -487,31 +504,51 @@
             </div>
         </div>
 
-        <!-- Mega-Menu & Subcategory Dropdowns Navigation Ribbon -->
-        <nav class="border-t border-slate-100 bg-white hidden sm:block relative z-30 shadow-xs">
-            <div class="max-w-[1520px] 2xl:max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
-                <div class="flex items-center justify-between text-xs font-semibold text-slate-700">
+        <!-- Mobile Horizontal Menu & Categories Strip (sm:hidden) -->
+        <div class="sm:hidden border-t border-slate-100 bg-slate-50/95 px-3 py-1.5 flex items-center space-x-1.5 overflow-x-auto no-scrollbar text-[11px] font-bold">
+            <button type="button"
+                    @click="mobileCategoryOpen = true"
+                    class="px-2.5 py-1 rounded-lg bg-[#0056D2] text-white shrink-0 flex items-center space-x-1 shadow-2xs cursor-pointer">
+                <span>☰</span>
+                <span>All Menu</span>
+            </button>
+            <button type="button"
+                    @click="$store.location.modalOpen = true"
+                    class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 shrink-0 whitespace-nowrap flex items-center space-x-1 cursor-pointer">
+                <span>📍</span>
+                <span x-text="$store.location.current.city || 'Lucknow'">Lucknow</span>
+            </button>
+            <a href="{{ route('quick.index') }}" class="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 shrink-0 whitespace-nowrap">
+                ⚡ Express 15m
+            </a>
+            <a href="{{ route('search', ['sort' => 'discount_desc']) }}" class="px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 shrink-0 whitespace-nowrap">
+                🔥 Top Deals
+            </a>
+            <a href="{{ route('search', ['tab' => 'brands']) }}" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 shrink-0 whitespace-nowrap">
+                Brands
+            </a>
+            @if($categoriesList->isNotEmpty())
+                @foreach($categoriesList as $mobCat)
+                    <a href="{{ route('category.show', $mobCat->slug) }}" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 hover:text-[#0056D2] shrink-0 whitespace-nowrap">
+                        {{ $mobCat->name }}
+                    </a>
+                @endforeach
+            @endif
+        </div>
 
-                    @php
-                        $categoriesList = $categories ?? $navCategories ?? collect();
-                        if ($categoriesList->isEmpty()) {
-                            $categoriesList = \App\Models\Category::where(function ($q) {
-                                    $q->whereNull('parent_id')->orWhere('parent_id', 0);
-                                })
-                                ->where('is_active', true)
-                                ->with(['children' => fn ($q) => $q->where('is_active', true)->orderBy('sort_order')])
-                                ->orderBy('sort_order')
-                                ->get();
-                        }
-                    @endphp
+        <!-- Mega-Menu & Subcategory Dropdowns Navigation Ribbon (Tablet / Laptop / Desktop) -->
+        <nav class="border-t border-slate-100 bg-white hidden sm:block relative z-30 shadow-xs">
+            <div class="max-w-[1520px] 2xl:max-w-[1600px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10">
+                <div class="flex items-start lg:items-center justify-between gap-2 text-xs font-semibold text-slate-700 py-0.5">
 
                     <!-- ALL CATEGORIES Mega-Menu Trigger & Panel -->
-                    <div class="relative group mega-hover-group py-2.5 shrink-0"
+                    <div class="relative group mega-hover-group py-2 shrink-0"
                          x-data="{ open: false }"
                          @mouseenter="open = true"
                          @mouseleave="open = false">
                         <button type="button"
-                                class="inline-flex items-center space-x-1.5 font-black text-[#0056D2] hover:text-[#0044A8] pr-4 border-r border-slate-200 cursor-pointer">
+                                @click="open = !open"
+                                class="inline-flex items-center space-x-1.5 font-black text-[#0056D2] hover:text-[#0044A8] pr-3 border-r border-slate-200 cursor-pointer whitespace-nowrap">
                             <svg class="w-4 h-4 text-[#0056D2]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 6h16M4 12h16M4 18h16" />
                             </svg>
@@ -555,16 +592,16 @@
                         </div>
                     </div>
 
-                    <!-- Individual Category Items with Individual Submenu Hover Dropdowns -->
-                    <div class="flex items-center space-x-1 sm:space-x-1.5 lg:space-x-2">
+                    <!-- Wrapped Category Items + Express + Deals + Brands (Never clips off-screen on laptop/desktop) -->
+                    <div class="flex-1 min-w-0 flex flex-wrap items-center gap-x-0.5 xl:gap-x-1 gap-y-0.5 py-0.5">
                         @if($categoriesList->isNotEmpty())
-                            @foreach($categoriesList->take(8) as $navCat)
-                                <div class="relative group cat-hover-group py-2.5"
+                            @foreach($categoriesList as $navCat)
+                                <div class="relative group cat-hover-group py-1.5"
                                      x-data="{ open: false }"
                                      @mouseenter="open = true"
                                      @mouseleave="open = false">
                                     <a href="{{ route('category.show', $navCat->slug) }}" 
-                                       class="px-2.5 py-1 rounded-lg text-slate-700 hover:text-[#0056D2] hover:bg-blue-50/70 font-semibold transition flex items-center space-x-1 whitespace-nowrap">
+                                       class="px-2 py-1 rounded-lg text-[11px] xl:text-xs text-slate-700 hover:text-[#0056D2] hover:bg-blue-50/70 font-semibold transition flex items-center space-x-1 whitespace-nowrap">
                                         <span>{{ $navCat->name }}</span>
                                         @if($navCat->children && $navCat->children->isNotEmpty())
                                             <svg class="w-3 h-3 text-slate-400 group-hover:text-[#0056D2] group-hover:rotate-180 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -575,7 +612,7 @@
 
                                     @if($navCat->children && $navCat->children->isNotEmpty())
                                         <!-- Hover Submenu Dropdown Card -->
-                                        <div class="cat-hover-panel absolute left-0 top-full pt-1 hidden group-hover:block z-50 pointer-events-auto"
+                                        <div class="cat-hover-panel absolute {{ $loop->index >= 4 ? 'right-0' : 'left-0' }} top-full pt-1 hidden group-hover:block z-50 pointer-events-auto"
                                              :class="{ '!block': open }">
                                             <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 p-4 min-w-[280px] sm:min-w-[340px] max-w-[420px]">
                                                 <div class="flex items-center justify-between pb-2 mb-2.5 border-b border-slate-100">
@@ -609,18 +646,18 @@
                             @endforeach
                         @endif
 
-                        <a href="{{ route('quick.index') }}" class="px-2.5 py-1 rounded-lg hover:text-amber-700 hover:bg-amber-50 flex-shrink-0 whitespace-nowrap font-extrabold text-amber-600 transition flex items-center space-x-1">
+                        <a href="{{ route('quick.index') }}" class="px-2 py-1 rounded-lg text-[11px] xl:text-xs hover:text-amber-700 hover:bg-amber-50 flex-shrink-0 whitespace-nowrap font-extrabold text-amber-600 transition flex items-center space-x-1">
                             <span>⚡</span>
                             <span>Express 15m</span>
                         </a>
-                        <a href="{{ route('search', ['sort' => 'discount_desc']) }}" class="px-2.5 py-1 rounded-lg hover:text-rose-600 hover:bg-rose-50 flex-shrink-0 whitespace-nowrap font-bold text-rose-600 transition">🔥 Top Deals</a>
-                        <a href="{{ route('search', ['tab' => 'brands']) }}" class="px-2.5 py-1 rounded-lg hover:text-[#0056D2] hover:bg-blue-50/70 flex-shrink-0 whitespace-nowrap transition">Brands</a>
+                        <a href="{{ route('search', ['sort' => 'discount_desc']) }}" class="px-2 py-1 rounded-lg text-[11px] xl:text-xs hover:text-rose-600 hover:bg-rose-50 flex-shrink-0 whitespace-nowrap font-bold text-rose-600 transition">🔥 Top Deals</a>
+                        <a href="{{ route('search', ['tab' => 'brands']) }}" class="px-2 py-1 rounded-lg text-[11px] xl:text-xs hover:text-[#0056D2] hover:bg-blue-50/70 flex-shrink-0 whitespace-nowrap transition">Brands</a>
                     </div>
 
                     <!-- Customer Support Hotline -->
-                    <div class="hidden xl:flex items-center space-x-1.5 text-slate-500 font-medium py-2.5 shrink-0 pl-3 border-l border-slate-200">
+                    <div class="hidden xl:flex items-center space-x-1.5 text-slate-500 font-medium py-2 shrink-0 pl-3 border-l border-slate-200 whitespace-nowrap">
                         <svg class="w-3.5 h-3.5 text-[#0056D2]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
-                        <span class="text-[11px]">Support: <strong class="text-slate-800">{{ setting('support_phone', '9839991773') }}</strong></span>
+                        <span class="text-[11px]">Support: <strong class="text-slate-800">{{ setting('support_phone', '+91 73764 90981') }}</strong></span>
                     </div>
                 </div>
             </div>
@@ -996,7 +1033,7 @@
                     </button>
                 </div>
 
-                <!-- Quick Navigation Strip (4 Clean Action Tiles) -->
+                <!-- Quick Navigation Strip (Clean 4x2 Action Grid) -->
                 <div class="p-3 bg-slate-50 border-b border-slate-200 grid grid-cols-4 gap-1.5 text-center text-xs flex-shrink-0">
                     <a href="{{ route('home') }}" @click="mobileCategoryOpen = false" class="p-2 rounded-xl bg-white border border-slate-200/90 hover:border-blue-300 hover:bg-blue-50/50 text-slate-700 transition flex flex-col items-center">
                         <span class="text-sm mb-0.5">🏠</span>
@@ -1010,10 +1047,26 @@
                         <span class="text-sm mb-0.5">🔥</span>
                         <span class="text-[9px] font-bold text-rose-600">Deals</span>
                     </a>
+                    <a href="{{ route('search', ['tab' => 'brands']) }}" @click="mobileCategoryOpen = false" class="p-2 rounded-xl bg-white border border-slate-200/90 hover:border-blue-300 hover:bg-blue-50/50 text-slate-700 transition flex flex-col items-center">
+                        <span class="text-sm mb-0.5">🏷️</span>
+                        <span class="text-[9px] font-bold text-slate-800">Brands</span>
+                    </a>
+                    <a href="{{ route('search') }}" @click="mobileCategoryOpen = false" class="p-2 rounded-xl bg-white border border-slate-200/90 hover:border-blue-300 hover:bg-blue-50/50 text-slate-700 transition flex flex-col items-center">
+                        <span class="text-sm mb-0.5">🛍️</span>
+                        <span class="text-[9px] font-bold text-slate-800">Catalog</span>
+                    </a>
+                    <a href="{{ route('wishlist.index') }}" @click="mobileCategoryOpen = false" class="p-2 rounded-xl bg-white border border-slate-200/90 hover:border-blue-300 hover:bg-blue-50/50 text-slate-700 transition flex flex-col items-center">
+                        <span class="text-sm mb-0.5">❤️</span>
+                        <span class="text-[9px] font-bold text-slate-800">Wishlist</span>
+                    </a>
                     <a href="{{ route('orders.index') }}" @click="mobileCategoryOpen = false" class="p-2 rounded-xl bg-white border border-slate-200/90 hover:border-blue-300 hover:bg-blue-50/50 text-slate-700 transition flex flex-col items-center">
                         <span class="text-sm mb-0.5">📦</span>
                         <span class="text-[9px] font-bold text-slate-800">Orders</span>
                     </a>
+                    <button type="button" @click="mobileCategoryOpen = false; $store.location.modalOpen = true" class="p-2 rounded-xl bg-white border border-slate-200/90 hover:border-blue-300 hover:bg-blue-50/50 text-slate-700 transition flex flex-col items-center cursor-pointer">
+                        <span class="text-sm mb-0.5">📍</span>
+                        <span class="text-[9px] font-bold text-slate-800">Location</span>
+                    </button>
                 </div>
 
                 <!-- Section Title -->
@@ -1288,8 +1341,11 @@
                         Smart Multi-Vendor Marketplace unifying top brand electronics, cooling solutions, certified appliances, and reliable doorstep delivery.
                     </p>
                     <div class="text-[11px] text-slate-400 space-y-1">
-                        <div><strong>Registered Office:</strong> {{ setting('office_address', 'Plot No 5326 Street no 1 preet nagar tajpur road Ludhiana Punjab 141010') }}</div>
-                        <div><strong>GSTIN:</strong> {{ setting('platform_gstin', '03ASJPM4611Q1ZH') }}</div>
+                        <div><strong>Registered Entity:</strong> {{ setting('company_name', 'ANYURVA AYURVEDA PRIVATE LIMITED') }} &bull; <strong>CIN:</strong> U21003UP2024PTC205462</div>
+                        <div><strong>Main Center &amp; Registered Office:</strong> {{ setting('office_address', '569/153 KHA, Barigawan, KP Road, 32 BN PAC, Lucknow - 226023, Uttar Pradesh, India') }}</div>
+                        @if(setting('platform_gstin'))
+                            <div><strong>GSTIN:</strong> {{ setting('platform_gstin') }}</div>
+                        @endif
                     </div>
                     <div class="pt-2">
                         <span class="text-[11px] font-bold uppercase tracking-wider text-slate-300 block mb-2">Subscribe to OneStall Weekly Deals</span>
@@ -1340,7 +1396,7 @@
             <!-- Bottom Copyright & Payment Badges -->
             <div class="border-t border-slate-800 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-slate-500">
                 <div>
-                    &copy; {{ date('Y') }} {{ setting('name', 'OneStall') }}. All rights reserved. &bull; Helpline: <a href="tel:{{ setting('support_phone', '9839991773') }}" class="text-slate-300 font-semibold hover:text-white">{{ setting('support_phone', '9839991773') }}</a> &bull; Email: <a href="mailto:{{ setting('support_email', 'gatimaan.enterprises1986@gmail.com') }}" class="text-slate-300 font-semibold hover:text-white">{{ setting('support_email', 'gatimaan.enterprises1986@gmail.com') }}</a>
+                    &copy; {{ date('Y') }} {{ setting('name', 'OneStall') }}. All rights reserved. &bull; Helpline: <a href="tel:{{ setting('support_phone', '+91 73764 90981') }}" class="text-slate-300 font-semibold hover:text-white">{{ setting('support_phone', '+91 73764 90981') }}</a> &bull; Email: <a href="mailto:{{ setting('support_email', 'support@onestallcargo.com') }}" class="text-slate-300 font-semibold hover:text-white">{{ setting('support_email', 'support@onestallcargo.com') }}</a>
                 </div>
                 <div class="flex items-center space-x-3 text-slate-400">
                     <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] font-mono">UPI</span>

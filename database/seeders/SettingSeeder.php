@@ -110,7 +110,7 @@ class SettingSeeder extends Seeder
             ],
             [
                 'key' => 'company_name',
-                'value' => 'OneStall',
+                'value' => 'ANYURVA AYURVEDA PRIVATE LIMITED',
                 'type' => 'string',
                 'group' => 'general',
                 'label' => 'Company Legal Name',
@@ -119,7 +119,7 @@ class SettingSeeder extends Seeder
             ],
             [
                 'key' => 'company_address',
-                'value' => 'Plot No 5326 Street no 1 preet nagar tajpur road Ludhiana Punjab 141010',
+                'value' => '569/153 KHA, Barigawan, KP Road, 32 BN PAC, Lucknow - 226023, Uttar Pradesh, India',
                 'type' => 'string',
                 'group' => 'general',
                 'label' => 'Registered Office Address',
@@ -128,7 +128,7 @@ class SettingSeeder extends Seeder
             ],
             [
                 'key' => 'office_address',
-                'value' => 'Plot No 5326 Street no 1 preet nagar tajpur road Ludhiana Punjab 141010',
+                'value' => '569/153 KHA, Barigawan, KP Road, 32 BN PAC, Lucknow - 226023, Uttar Pradesh, India',
                 'type' => 'string',
                 'group' => 'general',
                 'label' => 'Business Office Address',
@@ -137,7 +137,7 @@ class SettingSeeder extends Seeder
             ],
             [
                 'key' => 'company_gstin',
-                'value' => '03ASJPM4611Q1ZH',
+                'value' => '',
                 'type' => 'string',
                 'group' => 'general',
                 'label' => 'Company GSTIN Number',
@@ -146,7 +146,7 @@ class SettingSeeder extends Seeder
             ],
             [
                 'key' => 'platform_gstin',
-                'value' => '03ASJPM4611Q1ZH',
+                'value' => '',
                 'type' => 'string',
                 'group' => 'general',
                 'label' => 'Platform GSTIN',
@@ -155,7 +155,7 @@ class SettingSeeder extends Seeder
             ],
             [
                 'key' => 'support_phone',
-                'value' => '9839991773',
+                'value' => '+91 73764 90981',
                 'type' => 'string',
                 'group' => 'general',
                 'label' => 'Customer Care Hotline',
@@ -164,7 +164,7 @@ class SettingSeeder extends Seeder
             ],
             [
                 'key' => 'support_whatsapp',
-                'value' => '9839991773',
+                'value' => '+91 73764 90981',
                 'type' => 'string',
                 'group' => 'general',
                 'label' => 'Support WhatsApp Number',
@@ -173,7 +173,7 @@ class SettingSeeder extends Seeder
             ],
             [
                 'key' => 'support_email',
-                'value' => 'gatimaan.enterprises1986@gmail.com',
+                'value' => 'support@onestallcargo.com',
                 'type' => 'string',
                 'group' => 'general',
                 'label' => 'Support Email Address',
@@ -218,7 +218,7 @@ class SettingSeeder extends Seeder
             ],
             [
                 'key' => 'default_city',
-                'value' => 'Ludhiana',
+                'value' => 'Lucknow',
                 'type' => 'string',
                 'group' => 'general',
                 'label' => 'Default Operational City',
@@ -227,7 +227,7 @@ class SettingSeeder extends Seeder
             ],
             [
                 'key' => 'default_state',
-                'value' => 'Punjab',
+                'value' => 'Uttar Pradesh',
                 'type' => 'string',
                 'group' => 'general',
                 'label' => 'Default Operational State',
@@ -236,11 +236,29 @@ class SettingSeeder extends Seeder
             ],
             [
                 'key' => 'default_pincode',
-                'value' => '141010',
+                'value' => '226023',
                 'type' => 'string',
                 'group' => 'general',
                 'label' => 'Default Pincode',
                 'description' => 'Default postal code fallback',
+                'is_public' => true,
+            ],
+            [
+                'key' => 'default_lat',
+                'value' => '26.8467',
+                'type' => 'string',
+                'group' => 'general',
+                'label' => 'Default Hub Latitude',
+                'description' => 'Default latitude coordinate for Lucknow main hub',
+                'is_public' => true,
+            ],
+            [
+                'key' => 'default_lng',
+                'value' => '80.9462',
+                'type' => 'string',
+                'group' => 'general',
+                'label' => 'Default Hub Longitude',
+                'description' => 'Default longitude coordinate for Lucknow main hub',
                 'is_public' => true,
             ],
         ];
