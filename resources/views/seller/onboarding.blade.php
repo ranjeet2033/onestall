@@ -80,7 +80,7 @@
                         <span>Store Verified & Approved</span>
                     </div>
                     <h2 class="text-xl font-black text-slate-900 dark:text-white mt-2">
-                        🎉 Your {{ setting('name', 'ALLZONE') }} Merchant Store is Ready! <span class="sr-only">Your OneStall Merchant Store is Ready!</span>
+                        🎉 Your {{ setting('name', 'OneStall') }} Merchant Store is Ready! <span class="sr-only">Your OneStall Merchant Store is Ready!</span>
                     </h2>
                     <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">
                         Congratulations! Your business verification and KYC compliance checks are complete. Follow the launch checklist below to publish your digital catalog and begin receiving customer orders.
@@ -228,8 +228,8 @@
             <!-- View Submitted Application Summary -->
             <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
                 <span class="text-slate-500">Need urgent review or assistance?</span>
-                <a href="mailto:{{ setting('support_email', 'kyc@allzone.in') }}" class="font-bold text-[#0056D2] dark:text-blue-400 hover:underline">
-                    Contact Onboarding Desk ({{ setting('support_email', 'kyc@allzone.in') }}) &rarr;
+                <a href="mailto:{{ setting('support_email', 'kyc@onestall.in') }}" class="font-bold text-[#0056D2] dark:text-blue-400 hover:underline">
+                    Contact Onboarding Desk ({{ setting('support_email', 'kyc@onestall.in') }}) &rarr;
                 </a>
             </div>
         </div>
@@ -1094,7 +1094,7 @@
                                 class="mt-0.5 rounded border-slate-300 text-[#0056D2] focus:ring-[#0056D2]"
                             />
                             <span class="text-xs text-slate-700 dark:text-slate-300">
-                                I agree to the <strong>{{ setting('name', 'ALLZONE') }} Merchant Marketplace Agreement</strong>, Marketplace SLA guidelines, and Commission schedule.
+                                I agree to the <strong>{{ setting('name', 'OneStall') }} Merchant Marketplace Agreement</strong>, Marketplace SLA guidelines, and Commission schedule.
                             </span>
                         </label>
 

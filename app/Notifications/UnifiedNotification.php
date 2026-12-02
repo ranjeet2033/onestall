@@ -73,7 +73,7 @@ class UnifiedNotification extends Notification implements ShouldQueue
 
         if ($template) {
             $rendered = $template->render($vars);
-            $subject = $rendered['subject'] ?? ("Notification from " . setting('name', 'ALLZONE'));
+            $subject = $rendered['subject'] ?? ("Notification from " . setting('name', 'OneStall'));
             $body = $rendered['body'];
         } else {
             $subject = $this->getDefaultSubject();
@@ -89,7 +89,7 @@ class UnifiedNotification extends Notification implements ShouldQueue
             $mail->action($this->variables['action_text'] ?? 'View Details', (string) $this->variables['action_url']);
         }
 
-        return $mail->line('Thank you for choosing ' . setting('name', 'ALLZONE') . '!');
+        return $mail->line('Thank you for choosing ' . setting('name', 'OneStall') . '!');
     }
 
     public function toArray(object $notifiable): array
@@ -181,7 +181,7 @@ class UnifiedNotification extends Notification implements ShouldQueue
 
     protected function getDefaultSubject(): string
     {
-        $brandName = setting('name', 'ALLZONE');
+        $brandName = setting('name', 'OneStall');
 
         return match ($this->eventKey) {
             'otp' => "Your {$brandName} Verification Code",

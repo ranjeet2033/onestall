@@ -69,7 +69,10 @@
         <div class="page">
             <div class="label-container">
                 <div class="header">
-                    <div class="logo">{{ strtoupper(setting('name', 'ALLZONE')) }} LOGISTICS</div>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <img src="{{ asset('images/onestall-logo.jpg') }}" alt="OneStall" style="height: 26px; width: auto;">
+                        <span class="logo" style="font-size: 12px;">LOGISTICS</span>
+                    </div>
                     <div style="text-align: right; font-size: 10px; font-weight: bold;">
                         {{ $shipment->courier }}<br>
                         <span style="text-transform: uppercase;">{{ $shipment->service ?? 'Surface' }}</span>

@@ -75,7 +75,7 @@
 
         <!-- Brand Name & Technology Text -->
         <g transform="translate(30, 52)">
-            <text x="0" y="10" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="11" font-weight="900" fill="#334155" letter-spacing="1">ALLZONE INVERTER</text>
+            <text x="0" y="10" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="11" font-weight="900" fill="#334155" letter-spacing="1">ONESTALL INVERTER</text>
             <text x="0" y="22" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="7.5" font-weight="700" fill="#64748B">DUAL ROTARY COMPRESSOR</text>
         </g>
 

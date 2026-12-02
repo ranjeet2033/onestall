@@ -24,8 +24,8 @@ class SeoService
         ?Request $request = null
     ): array {
         $request = $request ?? request();
-        $siteName = (string) setting('name', 'ALLZONE');
-        $defaultTitle = (string) setting('meta_title', "{$siteName} - Multi-Vendor Marketplace | SK Refrigeration");
+        $siteName = (string) setting('name', 'OneStall');
+        $defaultTitle = (string) setting('meta_title', "{$siteName} - Multi-Vendor Marketplace");
         $defaultDesc = (string) setting('meta_description', "Shop groceries, electronics, and daily essentials with instant 10-30 min quick delivery or nationwide cargo shipping.");
         $defaultOgImage = (string) setting('default_og_image', asset('images/og-default.jpg'));
 
@@ -213,11 +213,11 @@ class SeoService
      */
     public function organizationSchema(): array
     {
-        $siteName = (string) setting('name', 'ALLZONE');
+        $siteName = (string) setting('name', 'OneStall');
         $siteUrl = url('/');
-        $logo = (string) setting('logo', asset('images/allzone-logo.svg'));
-        $phone = (string) setting('support_phone', '1800-ALLZONE');
-        $email = (string) setting('support_email', 'support@allzone.in');
+        $logo = (string) setting('logo', asset('images/onestall-logo.jpg'));
+        $phone = (string) setting('support_phone', '1800-ONESTALL');
+        $email = (string) setting('support_email', 'support@onestall.in');
 
         return [
             '@context' => 'https://schema.org',
@@ -272,7 +272,7 @@ class SeoService
             $sku = (string) ($firstVariant->sku ?? $sku);
         }
 
-        $sellerName = setting('name', 'ALLZONE') . ' Assured';
+        $sellerName = setting('name', 'OneStall') . ' Assured';
 
         $schema = [
             '@context' => 'https://schema.org',

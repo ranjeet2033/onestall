@@ -127,7 +127,7 @@ class StorefrontTest extends TestCase
         $response = $this->get(route('home'));
 
         $response->assertStatus(200);
-        $response->assertSee(setting('name', 'ALLZONE'));
+        $response->assertSee(setting('name', 'OneStall'));
         $response->assertSee('Explore Categories');
         $response->assertSee($this->product->title);
         $response->assertSee('FreshFarm Naturals');

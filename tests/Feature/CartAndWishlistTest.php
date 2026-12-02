@@ -419,7 +419,7 @@ class CartAndWishlistTest extends TestCase
         $cartPage->assertStatus(200)
             ->assertSee('Shopping Cart')
             ->assertSee('Fresh Farm Whole Milk 1L')
-            ->assertSee('ALLZONE Assured');
+            ->assertSee('OneStall Assured');
 
         // Test JSON API endpoint /api/storefront/cart/summary
         $apiSummary = $this->getJson(route('storefront.cart.summary'));

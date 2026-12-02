@@ -6,7 +6,7 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | ALLZONE Marketplace AI Engine Configuration & Feature Flags
+    | OneStall Marketplace AI Engine Configuration & Feature Flags
     |--------------------------------------------------------------------------
     |
     | All AI capabilities operate behind strict interfaces, feature flags,

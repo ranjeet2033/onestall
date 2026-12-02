@@ -182,7 +182,7 @@
             <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-xs space-y-4">
                 <div>
                     <h3 class="text-sm font-black text-slate-900 dark:text-white uppercase tracking-wider text-[11px]">Submitted KYC Verification Documents</h3>
-                    <p class="text-xs text-slate-500 mt-0.5">Government ID, GST certificate, and business proof files reviewed by ALLZONE compliance.</p>
+                    <p class="text-xs text-slate-500 mt-0.5">Government ID, GST certificate, and business proof files reviewed by OneStall compliance.</p>
                 </div>
 
                 <div class="divide-y divide-slate-100 dark:divide-slate-800">

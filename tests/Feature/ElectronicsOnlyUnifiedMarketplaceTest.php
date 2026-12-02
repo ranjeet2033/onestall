@@ -50,7 +50,7 @@ class ElectronicsOnlyUnifiedMarketplaceTest extends TestCase
 
         $this->customerUser = User::factory()->create([
             'name' => 'Aditi Sharma',
-            'email' => 'aditi@allzone.in',
+            'email' => 'aditi@onestall.in',
             'phone' => '9876543210',
             'status' => 'active',
         ]);
@@ -177,15 +177,15 @@ class ElectronicsOnlyUnifiedMarketplaceTest extends TestCase
         }
     }
 
-    public function test_api_product_detail_returns_unified_allzone_branding_without_store_names(): void
+    public function test_api_product_detail_returns_unified_onestall_branding_without_store_names(): void
     {
         $response = $this->getJson("/api/v1/products/{$this->product->slug}");
 
         $response->assertStatus(200)
             ->assertJsonPath('success', true)
-            ->assertJsonPath('data.seller.name', 'ALLZONE Verified Partner')
-            ->assertJsonPath('data.seller.fulfilled_by', 'ALLZONE')
-            ->assertJsonPath('data.seller.badge', 'ALLZONE Assured');
+            ->assertJsonPath('data.seller.name', 'OneStall Verified Partner')
+            ->assertJsonPath('data.seller.fulfilled_by', 'OneStall')
+            ->assertJsonPath('data.seller.badge', 'OneStall Assured');
 
         // Internal business name must never be exposed
         $response->assertJsonMissing(['name' => 'Internal Vendor Alpha Electronics Pvt Ltd']);
@@ -195,7 +195,7 @@ class ElectronicsOnlyUnifiedMarketplaceTest extends TestCase
         );
     }
 
-    public function test_api_customer_order_detail_returns_unified_allzone_branding(): void
+    public function test_api_customer_order_detail_returns_unified_onestall_branding(): void
     {
         $order = Order::create([
             'order_number' => 'AZ-' . date('Ymd') . '-UNIFIED1',
@@ -251,7 +251,7 @@ class ElectronicsOnlyUnifiedMarketplaceTest extends TestCase
 
         $packages = $response->json('data.packages');
         $this->assertNotEmpty($packages);
-        $this->assertEquals('ALLZONE Verified Partner', $packages[0]['seller_name']);
+        $this->assertEquals('OneStall Verified Partner', $packages[0]['seller_name']);
         $this->assertStringNotContainsString(
             'Internal Vendor Alpha Electronics Pvt Ltd',
             (string) $response->getContent()
@@ -264,28 +264,30 @@ class ElectronicsOnlyUnifiedMarketplaceTest extends TestCase
         $response->assertRedirect(route('search'));
     }
 
-    public function test_public_quick_portal_redirects_to_search(): void
+    public function test_public_quick_portal_renders_quick_commerce_hub(): void
     {
         $response = $this->get('/quick');
-        $response->assertRedirect(route('search'));
+        $response->assertStatus(200)
+            ->assertSee('Express Electronics')
+            ->assertSee('Stores Delivering Near You');
 
         $legacyResponse = $this->get('/quick-commerce');
         $legacyResponse->assertRedirect('/quick');
     }
 
-    public function test_product_detail_page_hides_vendor_identity_and_shows_allzone_assured(): void
+    public function test_product_detail_page_hides_vendor_identity_and_shows_onestall_assured(): void
     {
         $response = $this->get(route('product.show', $this->product->slug));
 
         $response->assertStatus(200)
-            ->assertSee('Fulfilled by ALLZONE Assured')
+            ->assertSee('Fulfilled by OneStall Assured')
             ->assertSee('Shiprocket Express')
             ->assertSee('100% Genuine')
             ->assertDontSee('Internal Vendor Alpha Electronics Pvt Ltd')
             ->assertDontSee('Visit Store');
     }
 
-    public function test_cart_and_checkout_pages_show_allzone_assured_and_hide_individual_seller_names(): void
+    public function test_cart_and_checkout_pages_show_onestall_assured_and_hide_individual_seller_names(): void
     {
         $this->actingAs($this->customerUser);
 
@@ -297,12 +299,12 @@ class ElectronicsOnlyUnifiedMarketplaceTest extends TestCase
         // Cart Page
         $cartResponse = $this->get(route('cart.index'));
         $cartResponse->assertStatus(200)
-            ->assertSee('ALLZONE Assured')
+            ->assertSee('OneStall Assured')
             ->assertSee('Shiprocket')
             ->assertDontSee('Internal Vendor Alpha Electronics Pvt Ltd');
     }
 
-    public function test_order_success_page_shows_allzone_assured_and_hides_store_names(): void
+    public function test_order_success_page_shows_onestall_assured_and_hides_store_names(): void
     {
         $order = Order::create([
             'order_number' => 'AZ-' . date('Ymd') . '-SUCC1',
@@ -355,7 +357,7 @@ class ElectronicsOnlyUnifiedMarketplaceTest extends TestCase
 
         $response->assertStatus(200)
             ->assertSee('Thank You For Your Order!')
-            ->assertSee('ALLZONE Assured')
+            ->assertSee('OneStall Assured')
             ->assertSee('Shiprocket Express')
             ->assertDontSee('Internal Vendor Alpha Electronics Pvt Ltd');
     }

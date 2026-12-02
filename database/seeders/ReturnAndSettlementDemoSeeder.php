@@ -47,9 +47,9 @@ class ReturnAndSettlementDemoSeeder extends Seeder
 
         // 2. Ensure Admin User
         $adminUser = User::firstOrCreate(
-            ['email' => 'admin@allzone.in'],
+            ['email' => 'admin@onestall.in'],
             [
-                'name' => 'ALLZONE Super Admin',
+                'name' => 'OneStall Super Admin',
                 'password' => bcrypt('password'),
                 'email_verified_at' => now(),
             ]
@@ -60,7 +60,7 @@ class ReturnAndSettlementDemoSeeder extends Seeder
         $sellerUser = User::whereHas('seller')->first();
         if (!$sellerUser) {
             $sellerUser = User::firstOrCreate(
-                ['email' => 'seller@allzone.in'],
+                ['email' => 'seller@onestall.in'],
                 [
                     'name' => 'Bengaluru Electronics Hub',
                     'password' => bcrypt('password'),
@@ -211,7 +211,7 @@ class ReturnAndSettlementDemoSeeder extends Seeder
                 'refund_mode' => 'original',
                 'amount' => 19990.00,
                 'waybill' => 'REV-AZ-789013',
-                'notes' => 'Reverse pickup completed by ALLZONE Cargo courier.',
+                'notes' => 'Reverse pickup completed by OneStall Cargo courier.',
             ],
             [
                 'ord_no' => 'AZ-ORD-RETURN-104',

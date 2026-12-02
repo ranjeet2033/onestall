@@ -156,7 +156,7 @@ class AdminDashboardTest extends TestCase
         $response->assertStatus(200);
         $this->assertStringContainsString('text/csv', (string) $response->headers->get('Content-Type'));
         $this->assertTrue(
-            str_contains((string) $response->headers->get('Content-Disposition'), 'allzone_dashboard_summary_') ||
+            str_contains((string) $response->headers->get('Content-Disposition'), 'onestall_dashboard_summary_') ||
             str_contains((string) $response->headers->get('Content-Disposition'), 'onestall_dashboard_summary_')
         );
 

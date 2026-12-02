@@ -47,6 +47,15 @@
                 </svg>
             </button>
 
+            <!-- Quick Commerce Ops Link -->
+            <a
+                href="{{ route('admin.quick.index') }}"
+                class="inline-flex items-center px-3 py-2 text-xs font-bold rounded-xl text-amber-100 bg-amber-500/25 hover:bg-amber-500/40 border border-amber-300/40 transition-colors"
+            >
+                <svg class="w-3.5 h-3.5 mr-1.5 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                <span>Quick Ops</span>
+            </a>
+
             <!-- Export Summary CSV -->
             <a 
                 :href="exportUrl"
@@ -150,7 +159,7 @@
                     </div>
                 </div>
             </div>
-            <div class="mt-3 pt-2 text-[11px] text-slate-400 dark:text-slate-500">Stores selling actively on {{ setting('name', 'ALLZONE') }}</div>
+            <div class="mt-3 pt-2 text-[11px] text-slate-400 dark:text-slate-500">Stores selling actively on {{ setting('name', 'OneStall') }}</div>
         </div>
     </div>
 

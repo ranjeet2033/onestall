@@ -1,6 +1,6 @@
 @extends('layouts.storefront')
 
-@section('title', 'My Orders - ' . setting('name', 'ALLZONE'))
+@section('title', 'My Orders - ' . setting('name', 'OneStall'))
 
 @section('content')
 <div class="min-h-screen bg-slate-50/70 py-5 sm:py-8">
@@ -79,7 +79,7 @@
                     @if($search || $currentStatus !== 'all')
                         No orders match your filter criteria. Try resetting the search or filter tab.
                     @else
-                        You haven't placed any orders yet. Discover authentic electronics, home appliances, and gadgets on ALLZONE.
+                        You haven't placed any orders yet. Discover authentic electronics, home appliances, and gadgets on OneStall.
                     @endif
                 </p>
                 <div class="pt-2">
@@ -135,7 +135,7 @@
                                                 Package #{{ $fo->fulfilment_order_number }}
                                             </span>
                                             <span class="text-xs text-slate-400 font-medium">
-                                                &bull; {{ setting('name', 'ALLZONE') }} Assured
+                                                &bull; {{ setting('name', 'OneStall') }} Assured
                                             </span>
                                         </div>
 
@@ -156,7 +156,7 @@
                                                         src="{{ $itemImg }}" 
                                                         alt="{{ $item->title }}" 
                                                         class="w-full h-full object-contain"
-                                                        onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 100\'><rect width=\'100\' height=\'100\' fill=\'%23f1f5f9\'/><text x=\'50\' y=\'55\' font-family=\'sans-serif\' font-size=\'10\' fill=\'%2394a3b8\' text-anchor=\'middle\'>ALLZONE</text></svg>';"
+                                                        onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 100\'><rect width=\'100\' height=\'100\' fill=\'%23f1f5f9\'/><text x=\'50\' y=\'55\' font-family=\'sans-serif\' font-size=\'10\' fill=\'%2394a3b8\' text-anchor=\'middle\'>OneStall</text></svg>';"
                                                     >
                                                 </div>
                                                 <div class="min-w-0 flex-1">

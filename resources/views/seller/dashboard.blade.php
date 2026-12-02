@@ -32,6 +32,9 @@
             <x-button variant="primary" size="sm" href="{{ route('seller.products.create') }}" class="shadow-xs font-bold">
                 + Add Product
             </x-button>
+            <x-button variant="outline" size="sm" href="{{ route('seller.quick.live') }}" class="font-bold border-amber-300 text-amber-700 hover:bg-amber-50">
+                ⚡ Quick Live Console
+            </x-button>
             <x-button variant="outline" size="sm" href="{{ route('seller.orders.index') }}" class="font-bold">
                 Orders Console &rarr;
             </x-button>

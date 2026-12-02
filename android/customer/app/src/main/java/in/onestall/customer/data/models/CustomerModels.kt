@@ -1,4 +1,4 @@
-package in.allzone.customer.data.models
+package in.onestall.customer.data.models
 
 import com.google.gson.annotations.SerializedName
 

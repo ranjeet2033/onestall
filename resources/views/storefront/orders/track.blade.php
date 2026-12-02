@@ -1,6 +1,6 @@
 @extends('layouts.storefront')
 
-@section('title', 'Track Package #' . $fo->fulfilment_order_number . ' - ' . setting('name', 'ALLZONE'))
+@section('title', 'Track Package #' . $fo->fulfilment_order_number . ' - ' . setting('name', 'OneStall'))
 
 @section('content')
 <div class="min-h-screen bg-slate-50/70 py-5 sm:py-8" x-data="{
@@ -46,7 +46,7 @@
                     <p class="text-xs text-slate-500 flex flex-wrap items-center gap-1.5 pt-0.5">
                         <span>Courier Partner: <strong class="text-slate-800">{{ $fo->shipment?->courier ?? 'Shiprocket Express' }}</strong></span>
                         <span class="text-slate-300">&bull;</span>
-                        <span>Fulfilled by <strong class="text-slate-800">{{ setting('name', 'ALLZONE') }} Assured</strong></span>
+                        <span>Fulfilled by <strong class="text-slate-800">{{ setting('name', 'OneStall') }} Assured</strong></span>
                     </p>
                 </div>
 

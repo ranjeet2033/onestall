@@ -1,22 +1,38 @@
 @extends('layouts.storefront')
 
-@section('title', 'Complete Payment - ' . setting('name', 'ALLZONE'))
+@section('title', 'Complete Payment - ' . setting('name', 'OneStall'))
 
 @section('content')
 <div class="min-h-screen bg-slate-50 py-10 sm:py-16"
      x-data="{
         loading: false,
         paymentData: @js($paymentData),
-        openRazorpayModal() {
+        openGatewayCheckout() {
             this.loading = true;
+
+            if (this.paymentData.gateway === 'cashfree') {
+                if (typeof Cashfree !== 'undefined' && this.paymentData.payment_session_id) {
+                    const cashfree = Cashfree({
+                        mode: this.paymentData.environment || 'sandbox'
+                    });
+                    cashfree.checkout({
+                        paymentSessionId: this.paymentData.payment_session_id,
+                        redirectTarget: '_self'
+                    });
+                } else {
+                    alert('Cashfree payment gateway failed to initialize. Please verify your Cashfree credentials or check your connection.');
+                    this.loading = false;
+                }
+                return;
+            }
             
-            // If Razorpay SDK is loaded, open popup
+            // Razorpay fallback
             if (typeof Razorpay !== 'undefined') {
                 const options = {
                     key: this.paymentData.key_id,
                     amount: Math.round(this.paymentData.amount * 100),
                     currency: this.paymentData.currency,
-                    name: '{{ setting('name', 'ALLZONE') }}',
+                    name: '{{ setting('name', 'OneStall') }}',
                     description: 'Order #' + this.paymentData.order_number,
                     order_id: this.paymentData.gateway_order_id,
                     handler: function (response) {
@@ -48,7 +64,7 @@
                 });
                 rzp.open();
             } else {
-                alert('Razorpay payment gateway failed to load. Please check your internet connection or disable ad-blockers and refresh the page.');
+                alert('Payment gateway script failed to load. Please check your internet connection or disable ad-blockers and refresh the page.');
                 this.loading = false;
             }
         }
@@ -64,7 +80,7 @@
 
             <div class="space-y-1">
                 <span class="px-3 py-0.5 rounded-full text-[11px] font-black bg-blue-100 text-indigo-800 uppercase tracking-wider">
-                    Payment Gateway
+                    {{ strtoupper($paymentData['gateway'] ?? 'cashfree') }} Secure Gateway
                 </span>
                 <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Complete Your Payment</h1>
                 <p class="text-xs text-slate-500 font-medium">Order: <strong class="text-slate-800">{{ $order->order_number }}</strong></p>
@@ -101,11 +117,11 @@
 
             <!-- Action Button -->
             <div class="space-y-3 pt-2">
-                <button type="button" @click="openRazorpayModal()"
+                <button type="button" @click="openGatewayCheckout()"
                         :disabled="loading"
                         class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-indigo-800 text-white font-black text-sm flex items-center justify-center space-x-2 shadow-lg shadow-blue-600/25 active:scale-95 transition disabled:opacity-50">
                     <span x-show="!loading">Pay Securely {{ format_currency((float) $order->total) }}</span>
-                    <span x-show="loading" class="animate-pulse">Opening Gateway Modal...</span>
+                    <span x-show="loading" class="animate-pulse">Opening {{ ucfirst($paymentData['gateway'] ?? 'Cashfree') }} Checkout...</span>
                 </button>
 
                 <div class="text-center">
@@ -144,6 +160,11 @@
 
 </div>
 
-<!-- Razorpay Checkout Script -->
-<script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
+@if(($paymentData['gateway'] ?? 'cashfree') === 'cashfree')
+    <!-- Cashfree JS SDK v3 -->
+    <script src="https://sdk.cashfree.com/js/v3/cashfree.js" defer></script>
+@else
+    <!-- Razorpay Checkout Script -->
+    <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
+@endif
 @endsection

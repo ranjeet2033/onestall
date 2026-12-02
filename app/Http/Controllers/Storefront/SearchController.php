@@ -91,7 +91,7 @@ class SearchController extends Controller
         // Applied Filter Chips
         $appliedChips = $this->buildAppliedChips($request, $filters);
 
-        $brandName = setting('name', 'ALLZONE');
+        $brandName = setting('name', 'OneStall');
 
         return view('storefront.search', [
             'query' => $query,

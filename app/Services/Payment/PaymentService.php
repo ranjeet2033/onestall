@@ -59,6 +59,11 @@ class PaymentService
             ]
         );
 
+        // Ensure gateway identifier matches currently selected gateway driver
+        if ($payment->gateway !== $gateway->getIdentifier()) {
+            $payment->gateway = $gateway->getIdentifier();
+        }
+
         // Call Gateway createOrder
         $result = $gateway->createOrder($order, $payment);
 
@@ -66,12 +71,18 @@ class PaymentService
         $payment->raw_response = array_merge($payment->raw_response ?? [], ['order_create' => $result['raw']]);
         $payment->save();
 
-        $keyId = method_exists($gateway, 'getKeyId') ? $gateway->getKeyId() : ($gateway->getAppId() ?? '');
+        $keyId = method_exists($gateway, 'getKeyId')
+            ? $gateway->getKeyId()
+            : (method_exists($gateway, 'getAppId') ? $gateway->getAppId() : '');
+
+        $environment = method_exists($gateway, 'getEnvironment') ? $gateway->getEnvironment() : 'sandbox';
 
         return [
             'payment' => $payment,
             'gateway' => $gateway->getIdentifier(),
             'gateway_order_id' => $payment->gateway_order_id,
+            'payment_session_id' => $result['payment_session_id'] ?? ($result['raw']['payment_session_id'] ?? null),
+            'environment' => $result['environment'] ?? $environment,
             'key_id' => $keyId,
             'amount' => (float) $payment->amount,
             'currency' => $payment->currency ?: 'INR',

@@ -50,7 +50,7 @@ class StoreService
             $store = $seller->stores()->create([
                 'name' => $seller->business_name ?: 'Default Storefront',
                 'slug' => $slug,
-                'description' => 'Official ' . setting('name', 'ALLZONE') . ' storefront for ' . ($seller->business_name ?: 'merchant partner'),
+                'description' => 'Official ' . setting('name', 'OneStall') . ' storefront for ' . ($seller->business_name ?: 'merchant partner'),
                 'status' => StoreStatus::ACTIVE,
                 'accepts_quick_commerce' => true,
                 'accepts_pickup' => true,
@@ -93,7 +93,7 @@ class StoreService
             return ['available' => false, 'message' => "Store URL '{$cleanSlug}' is already claimed."];
         }
 
-        $host = parse_url(config('app.url', 'http://allzone.in'), PHP_URL_HOST) ?: 'allzone.in';
+        $host = parse_url(config('app.url', 'http://onestall.in'), PHP_URL_HOST) ?: 'onestall.in';
         return ['available' => true, 'message' => "Store URL '{$host}/store/{$cleanSlug}' is available!"];
     }
 
@@ -292,7 +292,7 @@ class StoreService
             '@context' => 'https://schema.org',
             '@type' => 'Store',
             'name' => $store->name,
-            'description' => $store->description ?? ("Shop online from {$store->name} on " . setting('name', 'ALLZONE')),
+            'description' => $store->description ?? ("Shop online from {$store->name} on " . setting('name', 'OneStall')),
             'url' => url("/store/{$store->slug}"),
             'telephone' => $store->phone,
             'image' => $store->logo ? url($store->logo) : url('/images/placeholder-store.png'),

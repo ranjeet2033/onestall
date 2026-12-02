@@ -43,19 +43,19 @@ class SearchFilterSortingPaginationTest extends TestCase
     {
         parent::setUp();
 
-        $sellerUser = User::factory()->create(['email' => 'techseller@allzone.in']);
+        $sellerUser = User::factory()->create(['email' => 'techseller@onestall.in']);
         $this->seller = Seller::create([
             'user_id' => $sellerUser->id,
-            'business_name' => 'Allzone Electronics Hub',
-            'legal_name' => 'Allzone Electronics India Pvt Ltd',
+            'business_name' => 'OneStall Electronics Hub',
+            'legal_name' => 'OneStall Electronics India Pvt Ltd',
             'seller_type' => SellerType::MARKETPLACE,
             'status' => 'approved',
         ]);
 
         $this->store = Store::create([
             'seller_id' => $this->seller->id,
-            'name' => 'Allzone Electronics Mega Store',
-            'slug' => 'allzone-electronics-mega-store',
+            'name' => 'OneStall Electronics Mega Store',
+            'slug' => 'onestall-electronics-mega-store',
             'status' => StoreStatus::ACTIVE,
             'is_onestall_owned' => true,
             'accepts_quick_commerce' => true,

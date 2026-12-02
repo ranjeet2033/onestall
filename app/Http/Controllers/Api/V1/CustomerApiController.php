@@ -556,12 +556,12 @@ class CustomerApiController extends ApiController
                 [
                     'id' => 'online',
                     'title' => 'Online Payment (UPI, Cards, NetBanking)',
-                    'subtitle' => 'Secured via Razorpay Instant Checkout',
+                    'subtitle' => 'Secured via Cashfree Instant Checkout',
                     'is_available' => true,
                 ],
                 [
                     'id' => 'wallet',
-                    'title' => 'ALLZONE Digital Wallet',
+                    'title' => 'OneStall Digital Wallet',
                     'subtitle' => "Available Balance: ₹" . number_format($walletBalance, 2),
                     'is_available' => $isWalletEligible,
                 ],
@@ -654,7 +654,7 @@ class CustomerApiController extends ApiController
                 'total' => (float) $order->total,
                 'packages' => $order->fulfilmentOrders->map(fn ($fo) => [
                     'package_number' => $fo->fulfilment_order_number,
-                    'seller_name' => 'ALLZONE Verified Partner',
+                    'seller_name' => 'OneStall Verified Partner',
                     'status' => $fo->status instanceof OrderStatus ? $fo->status->value : (string) $fo->status,
                     'items_count' => $fo->items->count(),
                     'items' => $fo->items->map(fn ($it) => [
@@ -708,9 +708,9 @@ class CustomerApiController extends ApiController
             return [
                 'package_number' => $fo->fulfilment_order_number,
                 'status' => $fo->status instanceof OrderStatus ? $fo->status->value : (string) $fo->status,
-                'courier' => $shipment?->courier ?? 'ALLZONE Express (Shiprocket)',
-                'seller_name' => 'ALLZONE Verified Partner',
-                'fulfilled_by' => 'ALLZONE Assured',
+                'courier' => $shipment?->courier ?? 'OneStall Express (Shiprocket)',
+                'seller_name' => 'OneStall Verified Partner',
+                'fulfilled_by' => 'OneStall Assured',
                 'awb' => $shipment?->awb,
                 'tracking' => $tracking,
                 'items' => $fo->items->map(fn ($i) => [

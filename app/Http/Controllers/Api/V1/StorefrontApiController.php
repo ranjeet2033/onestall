@@ -26,13 +26,13 @@ class StorefrontApiController extends ApiController
     public function config(): JsonResponse
     {
         return $this->success([
-            'platform_name' => setting('name', 'ALLZONE'),
+            'platform_name' => setting('name', 'OneStall'),
             'currency' => setting('currency', 'INR'),
             'currency_symbol' => setting('currency_symbol', '₹'),
             'quick_commerce_radius_km' => (float) setting('default_delivery_radius_km', 8.00),
             'free_delivery_threshold' => (float) setting('free_delivery_threshold', 499.00),
             'base_delivery_fee' => (float) setting('base_delivery_fee', 40.00),
-            'support_email' => setting('support_email', 'support@allzone.in'),
+            'support_email' => setting('support_email', 'support@onestall.in'),
             'support_phone' => setting('support_phone', '+91 98765 43210'),
         ]);
     }
@@ -344,10 +344,10 @@ class StorefrontApiController extends ApiController
                 ] : null,
             ] : null,
             'seller' => [
-                'name' => 'ALLZONE Verified Partner',
-                'fulfilled_by' => setting('name', 'ALLZONE'),
+                'name' => 'OneStall Verified Partner',
+                'fulfilled_by' => setting('name', 'OneStall'),
                 'is_verified' => true,
-                'badge' => 'ALLZONE Assured',
+                'badge' => 'OneStall Assured',
             ],
             'gallery' => $gallery,
             'variants' => $variants,
@@ -397,7 +397,7 @@ class StorefrontApiController extends ApiController
             'is_quick_capable' => (bool) $product->is_quick_capable,
             'in_stock' => $inStock,
             'default_variant_id' => $variant?->id,
-            'brand_name' => $product->brand?->name ?? setting('name', 'ALLZONE'),
+            'brand_name' => $product->brand?->name ?? setting('name', 'OneStall'),
             'category_name' => $product->category?->name,
         ];
     }

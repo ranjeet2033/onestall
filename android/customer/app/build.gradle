@@ -5,11 +5,11 @@ plugins {
 }
 
 android {
-    namespace 'in.allzone.customer'
+    namespace 'in.onestall.customer'
     compileSdk 34
 
     defaultConfig {
-        applicationId "in.allzone.customer"
+        applicationId "in.onestall.customer"
         minSdk 24
         targetSdk 34
         versionCode 1
@@ -17,7 +17,7 @@ android {
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         
-        buildConfigField "String", "BASE_URL", "\"https://api.allzone.in/api/v1/\""
+        buildConfigField "String", "BASE_URL", "\"https://api.onestall.in/api/v1/\""
     }
 
     buildTypes {

@@ -119,7 +119,7 @@
         <!-- Brand Name & Rating Badge Row -->
         <div class="flex items-center justify-between gap-1 text-[11px] mb-1">
             <a href="{{ $product->brand ? route('brand.show', $product->brand->slug) : '#' }}" class="truncate font-bold uppercase tracking-wider text-slate-500 hover:text-blue-600 max-w-[85px] sm:max-w-[110px]">
-                {{ $product->brand?->name ?? 'ALLZONE' }}
+                {{ $product->brand?->name ?? 'OneStall' }}
             </a>
 
             <div class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold shadow-2xs flex-shrink-0">

@@ -10,7 +10,7 @@
     <!-- Header -->
     <div>
         <div class="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-blue-50 text-[#0056D2] border border-blue-100 text-xs font-bold mb-3">
-            <span>🏪 {{ setting('name', 'ALLZONE') }} Merchant Network</span>
+            <span>🏪 {{ setting('name', 'OneStall') }} Merchant Network</span>
         </div>
         <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
             Register as a Seller

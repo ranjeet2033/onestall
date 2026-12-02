@@ -30,7 +30,7 @@ class SellerAiAssistantService implements SellerAiAssistantInterface
         $start = microtime(true);
         $cleanTitle = trim($title);
 
-        $brandName = setting('name', 'ALLZONE');
+        $brandName = setting('name', 'OneStall');
 
         if (!$this->aiManager->isFeatureEnabled('seller_assistant')) {
             return [

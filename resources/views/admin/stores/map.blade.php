@@ -49,10 +49,10 @@
         </div>
 
         <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">Express Dispatch</span>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">Quick Commerce (10-30m)</span>
             <div class="flex items-baseline justify-between mt-1">
                 <span class="text-2xl font-black text-amber-500 font-mono">{{ $metrics['quick_commerce'] }}</span>
-                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">Express Delivery</span>
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">Hyperlocal Delivery</span>
             </div>
         </div>
 

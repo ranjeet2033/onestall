@@ -58,7 +58,7 @@
                     <div class="flex items-center justify-between text-xs">
                         <div class="font-bold flex items-center space-x-2">
                             @if($isFromAdmin)
-                                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-600 text-white">ALLZONE Support</span>
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-600 text-white">OneStall Support</span>
                                 <span class="text-slate-900 dark:text-white">{{ $msg->user?->name ?: 'Support Representative' }}</span>
                             @else
                                 <span class="text-slate-900 dark:text-white">{{ $msg->user?->name ?: 'You' }} (Merchant)</span>
@@ -86,7 +86,7 @@
                     name="message" 
                     rows="4" 
                     required 
-                    placeholder="Type your message to ALLZONE Support..."
+                    placeholder="Type your message to OneStall Support..."
                     class="w-full text-xs rounded-xl border border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white p-2.5 focus:ring-1 focus:ring-emerald-500"
                 ></textarea>
                 @error('message')

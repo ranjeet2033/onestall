@@ -95,7 +95,7 @@
                         type="email" 
                         name="shiprocket_email" 
                         value="{{ old('shiprocket_email', $settings['shiprocket_email'] ?? '') }}" 
-                        placeholder="logistics@allzone.in"
+                        placeholder="logistics@onestall.in"
                         class="w-full text-xs rounded-lg border border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white p-2.5 focus:ring-1 focus:ring-[#0056D2]"
                     >
                 </div>
@@ -292,10 +292,10 @@
                             @endif
                         </td>
                         <td class="px-6 py-4 text-slate-800 dark:text-slate-200">
-                            {{ $fo?->seller?->business_name ?? $fo?->seller?->legal_name ?? (setting('name', 'ALLZONE') . ' Direct') }}
+                            {{ $fo?->seller?->business_name ?? $fo?->seller?->legal_name ?? (setting('name', 'OneStall') . ' Direct') }}
                         </td>
                         <td class="px-6 py-4">
-                            <div class="font-semibold text-slate-900 dark:text-white">{{ $shp->courier ?: (setting('name', 'ALLZONE') . ' Cargo') }}</div>
+                            <div class="font-semibold text-slate-900 dark:text-white">{{ $shp->courier ?: (setting('name', 'OneStall') . ' Cargo') }}</div>
                             <div class="font-mono text-[10px] text-slate-400 mt-0.5">
                                 {{ $shp->awb ? 'AWB: ' . $shp->awb : 'Missing AWB' }}
                             </div>

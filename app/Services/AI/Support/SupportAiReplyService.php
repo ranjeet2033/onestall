@@ -71,7 +71,7 @@ class SupportAiReplyService implements SupportAiReplyInterface
                     $replyText = "Hello {$ticket->user?->name},\n\nYour order #{$order->order_number} has not yet been marked delivered. Return and replacement requests can be submitted immediately once the package is received and inspected.";
                 }
             } else {
-                $brand = setting('name', 'ALLZONE');
+                $brand = setting('name', 'OneStall');
                 $replyText = "Hello {$ticket->user?->name},\n\n{$brand} offers a 7-day easy return and replacement policy on all eligible marketplace products. Please mention your Order Number so we can immediately guide you through the process.";
             }
         } elseif (preg_match('/\b(refund|money back|account|double charge|debited|deducted|payment failed)\b/i', $textToAnalyze)) {
@@ -104,7 +104,7 @@ class SupportAiReplyService implements SupportAiReplyInterface
                 $replyText = "Hello {$ticket->user?->name},\n\nPlease specify which Order Number you would like to cancel so we can check if it can still be stopped before dispatch.";
             }
         } else {
-            $brand = setting('name', 'ALLZONE');
+            $brand = setting('name', 'OneStall');
             $replyText = "Hello {$ticket->user?->name},\n\nThank you for reaching out to {$brand} Customer Care! We have received your query regarding '{$ticket->subject}'. Our support specialist will review your ticket and reply shortly.";
         }
 

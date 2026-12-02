@@ -5,7 +5,7 @@
     <!-- Page Header -->
     <x-page-header 
         title="Open Support Ticket" 
-        subtitle="Submit a formal query or issue ticket to ALLZONE platform administrators."
+        subtitle="Submit a formal query or issue ticket to OneStall platform administrators."
         :breadcrumbs="['Seller Studio' => route('seller.dashboard'), 'Support Desk' => route('seller.support.index'), 'New Ticket' => '#']"
     />
 

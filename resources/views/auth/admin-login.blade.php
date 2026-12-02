@@ -12,7 +12,7 @@
             Admin Sign In
         </h2>
         <p class="text-xs sm:text-sm text-slate-500 mt-1">
-            Access {{ setting('name', 'ALLZONE') }} platform administration, moderation queues, settlements, and master configs.
+            Access {{ setting('name', 'OneStall') }} platform administration, moderation queues, settlements, and master configs.
         </p>
     </div>
 
@@ -53,7 +53,7 @@
                     id="email"
                     name="email" 
                     value="{{ old('email') }}" 
-                    placeholder="admin@allzone.in" 
+                    placeholder="admin@onestall.in" 
                     required 
                     autofocus 
                     class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-slate-900 text-xs sm:text-sm font-medium focus:bg-white focus:border-[#0056D2] focus:ring-2 focus:ring-[#0056D2]/20 transition outline-none"

@@ -728,11 +728,73 @@ class PaymentGatewayTest extends TestCase
         $this->assertEquals(PaymentStatus::PAID, $order->payment_status);
     }
 
-    public function test_cashfree_driver_is_unsupported_enforcing_razorpay_only(): void
+    public function test_cashfree_driver_is_registered_and_supports_full_payment_lifecycle(): void
     {
-        $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('Unsupported payment gateway driver: [cashfree].');
-        $this->gatewayManager->driver('cashfree');
+        Setting::set('payment_gateway_default', 'cashfree');
+        Setting::set('cashfree_app_id', 'cf_test_app_123');
+        Setting::set('cashfree_secret_key', 'cf_test_secret_xyz');
+        Setting::set('cashfree_environment', 'sandbox');
+
+        $this->assertEquals('cashfree', $this->gatewayManager->getDefaultDriver());
+        $gateway = $this->gatewayManager->driver('cashfree');
+        $this->assertEquals('cashfree', $gateway->getIdentifier());
+
+        $order = $this->createTestOrder(1499.00);
+
+        Http::fake([
+            'https://sandbox.cashfree.com/pg/orders' => Http::response([
+                'order_id' => $order->order_number,
+                'cf_order_id' => 987654321,
+                'order_currency' => 'INR',
+                'order_amount' => 1499.00,
+                'payment_session_id' => 'session_cf_test_token_123',
+            ], 200),
+            "https://sandbox.cashfree.com/pg/orders/{$order->order_number}/payments" => Http::response([
+                [
+                    'cf_payment_id' => 555666777,
+                    'order_id' => $order->order_number,
+                    'payment_status' => 'SUCCESS',
+                    'payment_amount' => 1499.00,
+                    'payment_message' => 'Transaction successful',
+                ],
+            ], 200),
+            "https://sandbox.cashfree.com/pg/orders/{$order->order_number}/refunds" => Http::response([
+                'refund_id' => 'ref_cf_123',
+                'refund_status' => 'SUCCESS',
+            ], 200),
+        ]);
+
+        // 1. Initiate payment via Cashfree default driver
+        $initData = $this->paymentService->initiateOnlinePayment($order);
+        $this->assertEquals('cashfree', $initData['gateway']);
+        $this->assertEquals($order->order_number, $initData['gateway_order_id']);
+        $this->assertEquals('session_cf_test_token_123', $initData['payment_session_id']);
+        $this->assertEquals('sandbox', $initData['environment']);
+
+        // 2. Callback redirect verification (?order_id=...)
+        $callbackRes = $this->get(route('payment.callback', ['order_id' => $order->order_number]));
+        $callbackRes->assertRedirect(route('checkout.success', $order->order_number));
+
+        $payment = $initData['payment']->fresh();
+        $this->assertEquals(PaymentStatus::PAID, $payment->status);
+        $this->assertEquals('555666777', $payment->gateway_payment_id);
+
+        // 3. Refund via Cashfree
+        $refund = $this->paymentService->processRefund($payment, 500.00, 'Partial refund');
+        $this->assertEquals('ref_cf_123', $refund->gateway_refund_id);
+        $this->assertEquals(PaymentStatus::PARTIALLY_REFUNDED, $payment->fresh()->status);
+
+        // 4. Webhook signature with x-webhook-timestamp
+        $timestamp = (string) time();
+        $rawBody = json_encode([
+            'type' => 'PAYMENT_SUCCESS_WEBHOOK',
+            'data' => [
+                'order' => ['order_id' => $order->order_number],
+                'payment' => ['cf_payment_id' => '555666777', 'payment_amount' => 1499.00, 'payment_status' => 'SUCCESS'],
+            ],
+        ]);
+        $sig = base64_encode(hash_hmac('sha256', $timestamp . $rawBody, 'cf_test_secret_xyz', true));
+        $this->assertTrue($gateway->verifyWebhookSignature($rawBody, $sig, null, $timestamp));
     }
 
     public function test_sensitive_card_details_are_sanitized_in_gateway_responses(): void

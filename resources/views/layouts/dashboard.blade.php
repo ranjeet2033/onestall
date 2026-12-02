@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ $title ?? 'Dashboard' }} - {{ setting('name', 'ALLZONE') }}</title>
+    <title>{{ $title ?? 'Dashboard' }} - {{ setting('name', 'OneStall') }}</title>
 
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}?v=2">
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon.png') }}?v=2">
@@ -33,7 +33,7 @@
         <script type="module" src="{{ asset('build/' . $buildJs) }}"></script>
     @endif
 
-    <!-- Tailwind CSS with ALLZONE Royal Blue Brand System -->
+    <!-- Tailwind CSS with OneStall Royal Blue Brand System -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -356,20 +356,22 @@
             }"
             class="fixed inset-y-0 left-0 z-50 w-72 bg-white border-r border-slate-200/80 transition-all duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-auto flex flex-col shrink-0 select-none shadow-xs"
         >
-            <!-- Sidebar Header / Logo (Matches Reference Design: Official ALLZONE Badge + Name + Tagline) -->
+            <!-- Sidebar Header / Logo -->
             <div class="h-16 flex items-center justify-between px-3.5 border-b border-slate-200/80 bg-white shrink-0">
                 <a href="{{ $isSeller ? route('seller.dashboard') : route('admin.dashboard') }}" class="flex items-center space-x-2.5 overflow-hidden">
                     <img 
-                        src="{{ $isSeller ? asset('images/allzone-seller-logo.jpg') : asset('images/allzone-admin-logo.jpg') }}" 
-                        alt="ALLZONE" 
-                        class="w-10 h-10 rounded-xl object-contain border border-blue-100 shadow-xs shrink-0 bg-white p-0.5"
+                        x-show="!sidebarCollapsed"
+                        src="{{ asset('images/onestall-logo.jpg') }}" 
+                        alt="{{ setting('name', 'OneStall') }}" 
+                        class="h-10 w-auto rounded-xl object-contain border border-slate-200/80 shadow-xs shrink-0 bg-white px-2 py-1"
                     >
-                    <div x-show="!sidebarCollapsed" x-transition class="whitespace-nowrap min-w-0">
-                        <span class="text-xl font-black text-[#0056D2] tracking-tight block leading-none">ALLZONE</span>
-                        <span class="block text-[10px] font-bold text-slate-500 mt-1 truncate">
-                            {{ $isSeller ? 'Sell Smart • Grow Business' : 'Admin Control Center' }}
-                        </span>
-                    </div>
+                    <img 
+                        x-show="sidebarCollapsed"
+                        x-cloak
+                        src="{{ asset('images/onestall-icon.png') }}" 
+                        alt="{{ setting('name', 'OneStall') }}" 
+                        class="w-10 h-10 rounded-xl object-contain border border-slate-200/80 shadow-xs shrink-0 bg-white p-0.5"
+                    >
                 </a>
 
                 <!-- Desktop Collapse Button -->
@@ -549,6 +551,21 @@
                                     <svg class="w-4 h-4 mr-2.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
                                     <span>Orders Console</span>
                                 </div>
+                            </a>
+
+                            <a 
+                                href="{{ route('seller.quick.live') }}" 
+                                class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-all duration-150 {{ $isQuickLive ? 'bg-amber-50 text-amber-800 font-black border border-amber-200 shadow-2xs' : 'text-slate-700 hover:text-amber-700 hover:bg-amber-50/70' }}"
+                            >
+                                <div class="flex items-center">
+                                    <svg class="w-4 h-4 mr-2.5 {{ $isQuickLive ? 'text-amber-600' : 'text-amber-500' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                                    <span>Quick Live Console</span>
+                                </div>
+                                @if($quickLiveCount > 0)
+                                    <span class="px-1.5 py-0.5 text-[10px] font-black rounded-full bg-amber-500 text-white">
+                                        {{ $quickLiveCount }}
+                                    </span>
+                                @endif
                             </a>
 
                             <a 
@@ -878,6 +895,8 @@
                                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"/></svg>
                                                 @elseif($item['icon'] === 'sparkles')
                                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
+                                                @elseif($item['icon'] === 'bolt')
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
                                                 @elseif($item['icon'] === 'refresh')
                                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
                                                 @elseif($item['icon'] === 'map-pin')
@@ -944,7 +963,7 @@
                     </svg>
                 </div>
                 <p class="text-xs font-bold text-slate-800 leading-snug">
-                    Grow Your Business<br><span class="text-[#0056D2]">with ALLZONE</span>
+                    Grow Your Business<br><span class="text-[#0056D2]">with OneStall</span>
                 </p>
                 <a 
                     href="{{ $isSeller ? route('seller.products.create') : route('admin.reports.index') }}" 

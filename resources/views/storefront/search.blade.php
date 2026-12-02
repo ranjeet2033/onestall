@@ -11,11 +11,11 @@
                     @if($query)
                         Search results for "<span class="text-blue-600">{{ $query }}</span>"
                     @else
-                        Explore {{ setting('name', 'ALLZONE') }} Catalog
+                        Explore {{ setting('name', 'OneStall') }} Catalog
                     @endif
                 </h1>
                 <p class="text-xs text-slate-500 mt-0.5">
-                    Showing {{ $results->total() }} results across {{ setting('name', 'ALLZONE') }} network
+                    Showing {{ $results->total() }} results across {{ setting('name', 'OneStall') }} network
                 </p>
             </div>
 

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="in.allzone.customer">
+    package="in.onestall.customer">
 
-    <!-- Permissions required for ALLZONE Customer E-Commerce App -->
+    <!-- Permissions required for OneStall Customer E-Commerce App -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -10,20 +10,20 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
     <application
-        android:name=".AllZoneCustomerApp"
+        android:name=".OneStallCustomerApp"
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.AllZone.NoActionBar"
+        android:theme="@style/Theme.OneStall.NoActionBar"
         android:usesCleartextTraffic="true">
 
         <!-- 1. Splash Screen -->
         <activity
             android:name=".ui.splash.SplashActivity"
             android:exported="true"
-            android:theme="@style/Theme.AllZone.Splash">
+            android:theme="@style/Theme.OneStall.Splash">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -73,7 +73,7 @@
 
         <!-- 10. Firebase Cloud Messaging Service (Push Notifications) -->
         <service
-            android:name=".service.AllZoneFcmService"
+            android:name=".service.OneStallFcmService"
             android:exported="false">
             <intent-filter>
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />

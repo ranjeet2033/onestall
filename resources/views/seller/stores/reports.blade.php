@@ -7,7 +7,7 @@
     rangeLabel: '{{ $range }}'
 })">
 
-    <!-- ALLZONE Royal Blue Header Banner -->
+    <!-- OneStall Royal Blue Header Banner -->
     <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0044A8] via-[#0056D2] to-[#1D74F5] p-5 sm:p-6 text-white shadow-md shadow-blue-700/15 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div class="flex items-center space-x-4">
             <div class="w-14 h-14 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center shrink-0 shadow-inner">

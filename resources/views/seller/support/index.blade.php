@@ -5,7 +5,7 @@
     <!-- Page Header -->
     <x-page-header 
         title="Seller Support Desk" 
-        subtitle="Submit queries, resolve settlement discrepancies, and communicate directly with ALLZONE marketplace operations."
+        subtitle="Submit queries, resolve settlement discrepancies, and communicate directly with OneStall marketplace operations."
         :breadcrumbs="['Seller Studio' => route('seller.dashboard'), 'Support Desk' => '#']"
     >
         <x-slot name="actions">

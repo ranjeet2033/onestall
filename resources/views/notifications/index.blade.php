@@ -8,7 +8,7 @@
 
 @extends($useDashboard ? 'layouts.dashboard' : 'layouts.storefront', [
     'portal' => $portal,
-    'title' => 'Notifications & Preferences - ' . setting('name', 'ALLZONE')
+    'title' => 'Notifications & Preferences - ' . setting('name', 'OneStall')
 ])
 
 @section('content')
@@ -47,7 +47,7 @@
             </div>
         @endif
 
-        <!-- Page Header Banner (ALLZONE Royal Blue Gradient Theme) -->
+        <!-- Page Header Banner (OneStall Royal Blue Gradient Theme) -->
         <div class="bg-gradient-to-r from-[#0056D2] via-[#004bb8] to-[#003882] rounded-2xl sm:rounded-3xl p-5 sm:p-7 text-white flex flex-col md:flex-row md:items-center justify-between gap-5 shadow-sm relative overflow-hidden">
             <!-- Background Decorative Accents -->
             <div class="absolute -right-6 -bottom-6 w-44 h-44 rounded-full bg-white/5 pointer-events-none"></div>
@@ -286,7 +286,7 @@
                                     class="w-4 h-4 rounded text-[#0056D2] focus:ring-[#0056D2] border-blue-300 cursor-pointer"
                                 >
                                 <label for="promotional_consent" class="text-xs font-semibold text-slate-800 cursor-pointer">
-                                    I agree to receive seller growth updates, campaign invitations, and platform offers from {{ setting('name', 'ALLZONE') }}.
+                                    I agree to receive seller growth updates, campaign invitations, and platform offers from {{ setting('name', 'OneStall') }}.
                                 </label>
                             </div>
 

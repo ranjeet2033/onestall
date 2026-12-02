@@ -1,6 +1,6 @@
 @extends('layouts.storefront')
 
-@section('title', 'Order Confirmed - ' . setting('name', 'ALLZONE'))
+@section('title', 'Order Confirmed - ' . setting('name', 'OneStall'))
 
 @section('content')
 <div class="min-h-screen bg-slate-50 py-8 sm:py-12">
@@ -72,7 +72,7 @@
                                     Package: {{ $fo->fulfilment_order_number }}
                                 </div>
                                 <div class="text-[11px] text-slate-500">
-                                    Fulfilled by: <strong>ALLZONE Assured</strong> • Dispatched via Shiprocket Express
+                                    Fulfilled by: <strong>OneStall Assured</strong> • Dispatched via Shiprocket Express
                                 </div>
                             </div>
                         </div>

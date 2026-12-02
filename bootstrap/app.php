@@ -69,7 +69,7 @@ return Application::configure(basePath: dirname(__DIR__))
             }
 
             $redirectUrl = $request->fullUrl();
-            $sessionCookie = config('session.cookie', 'allzone_session');
+            $sessionCookie = config('session.cookie', 'onestall_session');
             $response = redirect()->to($redirectUrl);
 
             $response->withCookie(cookie()->forget($sessionCookie));
@@ -79,7 +79,7 @@ return Application::configure(basePath: dirname(__DIR__))
             $response->withCookie(cookie()->forget('XSRF-TOKEN'));
 
             foreach ($request->cookies->keys() as $cKey) {
-                if (str_starts_with($cKey, 'remember_') || str_starts_with($cKey, 'allzone_') || str_starts_with($cKey, 'laravel_') || $cKey === 'XSRF-TOKEN') {
+                if (str_starts_with($cKey, 'remember_') || str_starts_with($cKey, 'onestall_') || str_starts_with($cKey, 'laravel_') || $cKey === 'XSRF-TOKEN') {
                     $response->withCookie(cookie()->forget($cKey));
                 }
             }

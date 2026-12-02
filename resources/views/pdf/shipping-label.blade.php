@@ -41,11 +41,19 @@
 </head>
 <body>
 
+@php
+    $officialLogoPath = public_path('images/onestall-logo.jpg');
+    $labelLogoBase64 = file_exists($officialLogoPath) ? 'data:image/jpeg;base64,' . base64_encode(file_get_contents($officialLogoPath)) : null;
+@endphp
+
     <div class="label-container">
         <table width="100%" class="header">
             <tr>
                 <td>
-                    <div style="font-size: 16px; font-weight: 900; letter-spacing: -0.5px;">{{ strtoupper(setting('name', 'ALLZONE')) }} LOGISTICS</div>
+                    @if($labelLogoBase64)
+                        <img src="{{ $labelLogoBase64 }}" alt="OneStall" style="height: 28px; width: auto; margin-bottom: 2px;">
+                    @endif
+                    <div style="font-size: 13px; font-weight: 900; letter-spacing: -0.5px;">{{ strtoupper(setting('name', 'OneStall')) }} LOGISTICS</div>
                     <div style="font-size: 9px; font-weight: bold;">PARCEL &amp; EXPRESS DISPATCH</div>
                 </td>
                 <td style="text-align: right;">
@@ -94,7 +102,7 @@
         <div style="padding-top: 6px; font-size: 9px;">
             <div style="font-weight: bold;">SHIPPER / RETURN TO:</div>
             <div>{{ $fo->store?->name ?? $fo->seller?->business_name }}</div>
-            <div>{{ setting('company_name', 'SK Refrigeration') }} - {{ setting('name', 'ALLZONE') }} Logistics Network</div>
+            <div>{{ setting('name', 'OneStall') }} Logistics Network</div>
         </div>
     </div>
 

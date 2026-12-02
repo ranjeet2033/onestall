@@ -27,8 +27,8 @@ Route::get('/healthz', [\App\Http\Controllers\HealthCheckController::class, 'che
 // Storefront Home
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
-// Quick Commerce Discovery (Disabled - redirects to home)
-Route::get('/quick', fn () => redirect()->route('home'))->name('quick.index');
+// Quick Commerce Hyperlocal Discovery Portal
+Route::get('/quick', [\App\Http\Controllers\Storefront\QuickCommerceController::class, 'index'])->name('quick.index');
 Route::get('/api/v1/quick/nearby', [\App\Http\Controllers\Storefront\QuickCommerceController::class, 'nearbyStoresApi'])->name('quick.nearby_api');
 // Order Tracking Redirect for Legacy URLs
 Route::get('/orders/{order}/live-tracking', function (\App\Models\Order $order) {
@@ -276,7 +276,7 @@ Route::get('/link-storage', function () {
     <head>
         <meta charset='UTF-8'>
         <meta name='viewport' content='width=device-width, initial-scale=1.0'>
-        <title>Storage Link Status - ALLZONE</title>
+        <title>Storage Link Status - OneStall</title>
         <style>
             body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #F8FAFC; color: #1E293B; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; padding: 20px; box-sizing: border-box; }
             .card { background: white; border-radius: 16px; border: 1px solid #E2E8F0; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.08); max-width: 600px; width: 100%; padding: 32px; }
@@ -290,7 +290,7 @@ Route::get('/link-storage', function () {
     </head>
     <body>
         <div class='card'>
-            <span class='badge'>ALLZONE SYSTEM UTILITY</span>
+            <span class='badge'>ONESTALL SYSTEM UTILITY</span>
             <h1>Storage Linked Successfully</h1>
             <p>Your storage folder is now connected with public directory. Product images are now accessible.</p>
             <div class='log'>{$statusHtml}</div>

@@ -151,7 +151,7 @@ class ProductRequest extends FormRequest
                 if (preg_match('/\b' . preg_quote($prohibited, '/') . '\b/i', $textToCheck)) {
                     $validator->errors()->add(
                         'title',
-                        "ALLZONE is an exclusive Electronics & Home Appliances marketplace. Non-electronics items ('{$prohibited}') are strictly prohibited."
+                        "OneStall is an exclusive Electronics & Home Appliances marketplace. Non-electronics items ('{$prohibited}') are strictly prohibited."
                     );
                     break;
                 }

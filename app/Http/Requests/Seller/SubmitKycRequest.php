@@ -27,7 +27,7 @@ class SubmitKycRequest extends FormRequest
 
     public function messages(): array
     {
-        $brand = function_exists('setting') ? setting('name', 'ALLZONE') : 'ALLZONE';
+        $brand = function_exists('setting') ? setting('name', 'OneStall') : 'OneStall';
 
         return [
             'terms_accepted.accepted' => "You must accept the {$brand} Merchant Marketplace Terms of Service.",

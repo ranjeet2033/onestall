@@ -1,6 +1,6 @@
 @extends('layouts.storefront')
 
-@section('title', 'Quick Commerce - 10-30 Minute Delivery | ' . setting('name', 'ALLZONE'))
+@section('title', 'Quick Commerce - 10-30 Minute Delivery | ' . setting('name', 'OneStall'))
 
 @section('content')
 <div class="bg-slate-50 min-h-screen py-4 sm:py-8" x-data="{
@@ -31,11 +31,11 @@
                 </div>
 
                 <h1 class="text-2xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight leading-tight">
-                    Superfast Groceries &amp; Essentials
+                    Express Electronics &amp; Essentials
                 </h1>
 
                 <p class="text-amber-100 text-xs sm:text-sm sm:leading-relaxed max-w-xl font-medium">
-                    Fresh produce, dairy, snacks, and daily necessities delivered from nearby partner dark stores directly to your doorstep in minutes.
+                    Smartphones, accessories, appliances, and daily tech essentials dispatched immediately from nearby {{ setting('name', 'OneStall') }} partner dark hubs directly to your doorstep in minutes.
                 </p>
 
                 <!-- Location Selector Bar -->
@@ -192,7 +192,7 @@
                         <input type="text"
                                name="q"
                                value="{{ $searchQuery }}"
-                               placeholder="Search milk, bread, chips..."
+                               placeholder="Search phones, earbuds, chargers..."
                                class="pl-9 pr-4 py-2 text-xs rounded-xl border border-slate-200 focus:ring-2 focus:ring-orange-500 w-full sm:w-64 bg-white shadow-2xs">
                         <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>

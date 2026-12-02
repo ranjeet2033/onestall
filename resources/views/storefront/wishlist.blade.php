@@ -1,6 +1,6 @@
 @extends('layouts.storefront')
 
-@section('title', $isSharedView ? ($sharedOwner . '\'s Wishlist - ' . setting('name', 'ALLZONE')) : ('My Wishlist - ' . setting('name', 'ALLZONE')))
+@section('title', $isSharedView ? ($sharedOwner . '\'s Wishlist - ' . setting('name', 'OneStall')) : ('My Wishlist - ' . setting('name', 'OneStall')))
 
 @section('content')
 <div class="min-h-screen bg-slate-50/60 py-6 sm:py-10"
@@ -54,7 +54,7 @@
                 </div>
 
                 <a href="{{ route('home') }}" class="px-5 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-800 font-bold text-xs shadow-xs transition">
-                    Explore {{ setting('name', 'ALLZONE') }}
+                    Explore {{ setting('name', 'OneStall') }}
                 </a>
             </div>
         @endif
@@ -135,7 +135,7 @@
                                         alt="{{ $product->title }}" 
                                         class="w-full h-full object-contain group-hover:scale-105 transition duration-300"
                                         loading="lazy"
-                                        onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 100\'><rect width=\'100\' height=\'100\' fill=\'%23f1f5f9\'/><text x=\'50\' y=\'55\' font-family=\'sans-serif\' font-size=\'10\' fill=\'%2394a3b8\' text-anchor=\'middle\'>ALLZONE</text></svg>';"
+                                        onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 100\'><rect width=\'100\' height=\'100\' fill=\'%23f1f5f9\'/><text x=\'50\' y=\'55\' font-family=\'sans-serif\' font-size=\'10\' fill=\'%2394a3b8\' text-anchor=\'middle\'>OneStall</text></svg>';"
                                     >
                                 </a>
 
@@ -161,7 +161,7 @@
                             <!-- Product Info -->
                             <div class="space-y-1">
                                 <div class="text-[10px] sm:text-[11px] text-blue-600 font-black uppercase tracking-wider truncate">
-                                    {{ $product->brand?->name ?? 'ALLZONE' }}
+                                    {{ $product->brand?->name ?? 'OneStall' }}
                                 </div>
                                 <a href="{{ route('product.show', $product->slug) }}" class="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-blue-600 line-clamp-2 transition leading-snug" title="{{ $product->title }}">
                                     {{ $product->title }}

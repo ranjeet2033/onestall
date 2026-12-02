@@ -1,6 +1,6 @@
 @extends('layouts.storefront')
 
-@section('title', 'My Account - ' . setting('name', 'ALLZONE'))
+@section('title', 'My Account - ' . setting('name', 'OneStall'))
 
 @section('content')
 <div class="min-h-screen bg-slate-50/70 py-5 sm:py-8" x-data="{
@@ -74,7 +74,7 @@
                     <div class="space-y-1 min-w-0 flex-1">
                         <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
                             <span class="px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-100">
-                                ALLZONE Member
+                                OneStall Member
                             </span>
                             @if($user->email_verified_at)
                                 <span class="inline-flex items-center space-x-1 px-2 py-0.5 rounded-md text-[10px] font-black bg-emerald-50 text-emerald-700 border border-emerald-200">
@@ -198,7 +198,7 @@
                         <div class="p-8 text-center bg-white rounded-2xl sm:rounded-3xl border border-slate-200 space-y-2">
                             <span class="text-3xl block">🛍️</span>
                             <h4 class="text-sm font-bold text-slate-800">No orders placed yet</h4>
-                            <p class="text-xs text-slate-500">Explore electronics, appliances, and gadgets on ALLZONE.</p>
+                            <p class="text-xs text-slate-500">Explore electronics, appliances, and gadgets on OneStall.</p>
                             <a href="{{ route('home') }}" class="inline-block mt-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-sm transition">
                                 Start Shopping
                             </a>

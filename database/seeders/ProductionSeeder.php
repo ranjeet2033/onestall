@@ -26,13 +26,13 @@ class ProductionSeeder extends Seeder
         $this->call(RolesAndPermissionsSeeder::class);
 
         // 2. Super Admin User
-        $superAdminEmail = env('ADMIN_EMAIL', 'admin@allzone.in');
+        $superAdminEmail = env('ADMIN_EMAIL', 'admin@onestall.in');
         $superAdminPassword = env('ADMIN_PASSWORD', 'Password@123');
 
         $superAdmin = User::firstOrCreate(
             ['email' => $superAdminEmail],
             [
-                'name' => 'ALLZONE Super Admin',
+                'name' => 'OneStall Super Admin',
                 'phone' => '+919999900000',
                 'password' => Hash::make($superAdminPassword),
                 'status' => UserStatus::ACTIVE,
@@ -95,7 +95,7 @@ class ProductionSeeder extends Seeder
                 'type' => 'string',
                 'group' => 'cargo',
                 'label' => 'Cargo Waybill Prefix',
-                'description' => 'Tracking number prefix for ALLZONE Cargo logistics consignments',
+                'description' => 'Tracking number prefix for OneStall Cargo logistics consignments',
                 'is_public' => true,
             ],
             [
@@ -103,7 +103,7 @@ class ProductionSeeder extends Seeder
                 'value' => json_encode([
                     'Nearby Store',
                     'Nearby Seller',
-                    'ALLZONE Store',
+                    'OneStall Store',
                     'Regional Warehouse',
                     'National Seller',
                 ]),
@@ -159,8 +159,8 @@ class ProductionSeeder extends Seeder
                 'image' => 'categories/refrigerators-freezers.svg',
                 'commission' => 5.00,
                 'quick' => false,
-                'meta_title' => 'Refrigerators & Freezers | ALLZONE Electronics & Appliances',
-                'meta_description' => 'Shop verified Refrigerators & Freezers with brand warranty and fast delivery on ALLZONE.',
+                'meta_title' => 'Refrigerators & Freezers | OneStall Electronics & Appliances',
+                'meta_description' => 'Shop verified Refrigerators & Freezers with brand warranty and fast delivery on OneStall.',
                 'children' => [],
             ],
             [
@@ -169,8 +169,8 @@ class ProductionSeeder extends Seeder
                 'image' => 'categories/mobiles-smartphones.svg',
                 'commission' => 5.00,
                 'quick' => true,
-                'meta_title' => 'Mobiles & Smartphones | ALLZONE Electronics & Appliances',
-                'meta_description' => 'Shop verified Mobiles & Smartphones with brand warranty and fast delivery on ALLZONE.',
+                'meta_title' => 'Mobiles & Smartphones | OneStall Electronics & Appliances',
+                'meta_description' => 'Shop verified Mobiles & Smartphones with brand warranty and fast delivery on OneStall.',
                 'children' => [],
             ],
             [
@@ -179,8 +179,8 @@ class ProductionSeeder extends Seeder
                 'image' => 'categories/televisions.svg',
                 'commission' => 5.00,
                 'quick' => false,
-                'meta_title' => 'Televisions | ALLZONE Electronics & Appliances',
-                'meta_description' => 'Shop verified Televisions with brand warranty and fast delivery on ALLZONE.',
+                'meta_title' => 'Televisions | OneStall Electronics & Appliances',
+                'meta_description' => 'Shop verified Televisions with brand warranty and fast delivery on OneStall.',
                 'children' => [],
             ],
             [
@@ -189,8 +189,8 @@ class ProductionSeeder extends Seeder
                 'image' => 'categories/air-conditioners.svg',
                 'commission' => 5.00,
                 'quick' => false,
-                'meta_title' => 'Air Conditioners | ALLZONE Electronics & Appliances',
-                'meta_description' => 'Shop verified Air Conditioners with brand warranty and fast delivery on ALLZONE.',
+                'meta_title' => 'Air Conditioners | OneStall Electronics & Appliances',
+                'meta_description' => 'Shop verified Air Conditioners with brand warranty and fast delivery on OneStall.',
                 'children' => [],
             ],
             [
@@ -199,8 +199,8 @@ class ProductionSeeder extends Seeder
                 'image' => 'categories/laptops-computers.svg',
                 'commission' => 5.00,
                 'quick' => false,
-                'meta_title' => 'Laptops & Computers | ALLZONE Electronics & Appliances',
-                'meta_description' => 'Shop verified Laptops & Computers with brand warranty and fast delivery on ALLZONE.',
+                'meta_title' => 'Laptops & Computers | OneStall Electronics & Appliances',
+                'meta_description' => 'Shop verified Laptops & Computers with brand warranty and fast delivery on OneStall.',
                 'children' => [],
             ],
             [
@@ -209,8 +209,8 @@ class ProductionSeeder extends Seeder
                 'image' => 'categories/audio-headphones.svg',
                 'commission' => 8.00,
                 'quick' => false,
-                'meta_title' => 'Audio & Headphones | ALLZONE Electronics & Appliances',
-                'meta_description' => 'Shop verified Audio & Headphones with brand warranty and fast delivery on ALLZONE.',
+                'meta_title' => 'Audio & Headphones | OneStall Electronics & Appliances',
+                'meta_description' => 'Shop verified Audio & Headphones with brand warranty and fast delivery on OneStall.',
                 'children' => [],
             ],
             [
@@ -219,8 +219,8 @@ class ProductionSeeder extends Seeder
                 'image' => 'categories/home-appliances.svg',
                 'commission' => 5.00,
                 'quick' => false,
-                'meta_title' => 'Home Appliances | ALLZONE Electronics & Appliances',
-                'meta_description' => 'Shop verified Home Appliances with brand warranty and fast delivery on ALLZONE.',
+                'meta_title' => 'Home Appliances | OneStall Electronics & Appliances',
+                'meta_description' => 'Shop verified Home Appliances with brand warranty and fast delivery on OneStall.',
                 'children' => [],
             ],
             [
@@ -229,8 +229,8 @@ class ProductionSeeder extends Seeder
                 'image' => 'categories/computer-accessories.svg',
                 'commission' => 8.00,
                 'quick' => false,
-                'meta_title' => 'Computer Accessories | ALLZONE Electronics & Appliances',
-                'meta_description' => 'Shop verified Computer Accessories with brand warranty and fast delivery on ALLZONE.',
+                'meta_title' => 'Computer Accessories | OneStall Electronics & Appliances',
+                'meta_description' => 'Shop verified Computer Accessories with brand warranty and fast delivery on OneStall.',
                 'children' => [],
             ],
         ];

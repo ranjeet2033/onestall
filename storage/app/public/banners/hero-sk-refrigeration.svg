@@ -29,7 +29,7 @@
     <!-- Left text -->
     <g transform="translate(80, 110)">
         <rect x="0" y="0" width="270" height="32" rx="16" fill="#0284C7" fill-opacity="0.3" stroke="#38BDF8" stroke-width="1.5"/>
-        <text x="15" y="21" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="900" fill="#38BDF8" letter-spacing="1.5">❄️ SK REFRIGERATION EXCLUSIVE</text>
+        <text x="15" y="21" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="900" fill="#38BDF8" letter-spacing="1.5">❄️ ONESTALL EXCLUSIVE</text>
         <text x="0" y="90" font-family="'Plus Jakarta Sans', sans-serif" font-size="44" font-weight="900" fill="#FFFFFF">Premium Refrigerators &amp;</text>
         <text x="0" y="145" font-family="'Plus Jakarta Sans', sans-serif" font-size="44" font-weight="900" fill="#38BDF8">Cooling Solutions</text>
         <text x="0" y="195" font-family="'Plus Jakarta Sans', sans-serif" font-size="17" font-weight="500" fill="#E2E8F0">Double-door refrigerators, deep freezers &amp; 5-star inverter ACs with expert installation.</text>

@@ -30,7 +30,7 @@ Route::get('/recommendations/personalized', function (\Illuminate\Http\Request $
 // Quick Commerce Hyperlocal Store Discovery
 Route::get('/quick/stores', [\App\Http\Controllers\Storefront\QuickCommerceController::class, 'nearbyStoresApi'])->name('api.quick.stores');
 
-// ALLZONE Cargo & Shiprocket Logistics Webhook Receivers
+// OneStall Cargo & Shiprocket Logistics Webhook Receivers
 Route::post('/cargo/webhook', [\App\Http\Controllers\Api\CargoWebhookController::class, 'handle'])->name('cargo.webhook');
 Route::post('/shiprocket/webhook', [\App\Http\Controllers\Api\ShiprocketWebhookController::class, 'handle'])->name('shiprocket.webhook');
 
@@ -56,7 +56,7 @@ Route::middleware('auth:sanctum')->group(function () {
     })->name('user');
 });
 
-// Customer Mobile App Routes (ALLZONE Customer Android)
+// Customer Mobile App Routes (OneStall Customer Android)
 Route::prefix('customer')->group(function () {
     Route::post('/register', [\App\Http\Controllers\Api\V1\CustomerApiController::class, 'register'])->name('api.customer.register');
     Route::post('/login', [\App\Http\Controllers\Api\V1\CustomerApiController::class, 'login'])->name('api.customer.login');
@@ -90,7 +90,7 @@ Route::prefix('customer')->group(function () {
     });
 });
 
-// Vendor / Merchant Mobile App Routes (ALLZONE Seller Partner Android)
+// Vendor / Merchant Mobile App Routes (OneStall Seller Partner Android)
 Route::prefix('vendor')->group(function () {
     Route::post('/login', [\App\Http\Controllers\Api\V1\VendorApiController::class, 'login'])->name('api.vendor.login');
     Route::post('/register', [\App\Http\Controllers\Api\V1\VendorApiController::class, 'register'])->name('api.vendor.register');

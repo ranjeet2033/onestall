@@ -80,7 +80,7 @@ class ShiprocketWebhookController extends Controller
                 'raw' => $payload,
             ]);
 
-            // 2. Map Shiprocket status to ALLZONE shipment & order status
+            // 2. Map Shiprocket status to OneStall shipment & order status
             if ($statusCode === 19 || str_contains($currentStatus, 'PICKED UP')) {
                 $shipment->status = ShipmentStatus::PICKED_UP;
                 $shipment->pickup_status = 'completed';

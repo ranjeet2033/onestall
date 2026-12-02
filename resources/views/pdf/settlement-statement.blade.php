@@ -129,11 +129,18 @@
     </style>
 </head>
 <body>
+@php
+    $officialLogoPath = public_path('images/onestall-logo.jpg');
+    $stmtLogoBase64 = file_exists($officialLogoPath) ? 'data:image/jpeg;base64,' . base64_encode(file_get_contents($officialLogoPath)) : null;
+@endphp
     <table class="meta-table header">
         <tr>
             <td>
-                <div class="company-name">{{ setting('name', 'ALLZONE') }} Marketplace</div>
-                <div class="company-sub">Operated by {{ setting('company_name', 'SK Refrigeration') }}</div>
+                @if($stmtLogoBase64)
+                    <img src="{{ $stmtLogoBase64 }}" alt="OneStall" style="height: 34px; width: auto; margin-bottom: 4px;"><br>
+                @endif
+                <div class="company-name">{{ setting('name', 'OneStall') }} Marketplace</div>
+                <div class="company-sub">Merchant Settlement Statement</div>
             </td>
             <td>
                 <div class="statement-title">Settlement Statement</div>
@@ -257,7 +264,7 @@
 
     <div class="footer">
         This is a computer generated settlement statement and does not require a physical signature.<br>
-        For settlement inquiries or disputes, contact {{ setting('name', 'ALLZONE') }} Merchant Support at {{ setting('support_email', 'gatimaan.enterprises1986@gmail.com') }} | Helpline: {{ setting('support_phone', '9839991773') }}.
+        For settlement inquiries or disputes, contact {{ setting('name', 'OneStall') }} Merchant Support at {{ setting('support_email', 'gatimaan.enterprises1986@gmail.com') }} | Helpline: {{ setting('support_phone', '9839991773') }}.
     </div>
 </body>
 </html>

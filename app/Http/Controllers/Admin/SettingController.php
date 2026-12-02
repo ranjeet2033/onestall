@@ -88,8 +88,8 @@ class SettingController extends Controller
     {
         $defaults = [
             // General
-            ['key' => 'name', 'value' => 'ALLZONE', 'group' => 'general', 'label' => 'Platform Store Name', 'type' => 'string'],
-            ['key' => 'company_name', 'value' => 'SK Refrigeration', 'group' => 'general', 'label' => 'Operating Company / Entity Name', 'type' => 'string'],
+            ['key' => 'name', 'value' => 'OneStall', 'group' => 'general', 'label' => 'Platform Store Name', 'type' => 'string'],
+            ['key' => 'company_name', 'value' => 'OneStall', 'group' => 'general', 'label' => 'Operating Company / Entity Name', 'type' => 'string'],
             ['key' => 'company_address', 'value' => 'Plot No 5326 Street no 1 preet nagar tajpur road Ludhiana Punjab 141010', 'group' => 'general', 'label' => 'Official Registered Address', 'type' => 'textarea'],
             ['key' => 'office_address', 'value' => 'Plot No 5326 Street no 1 preet nagar tajpur road Ludhiana Punjab 141010', 'group' => 'general', 'label' => 'Business Office Address', 'type' => 'textarea'],
             ['key' => 'company_gstin', 'value' => '03ASJPM4611Q1ZH', 'group' => 'general', 'label' => 'Company GSTIN Number', 'type' => 'string'],
@@ -100,13 +100,13 @@ class SettingController extends Controller
             ['key' => 'support_email', 'value' => 'gatimaan.enterprises1986@gmail.com', 'group' => 'general', 'label' => 'Customer Support Email', 'type' => 'string'],
             ['key' => 'support_phone', 'value' => '9839991773', 'group' => 'general', 'label' => 'Customer Support Phone / Helpline', 'type' => 'string'],
             ['key' => 'support_whatsapp', 'value' => '9839991773', 'group' => 'general', 'label' => 'Official WhatsApp Contact', 'type' => 'string'],
-            ['key' => 'brand_tagline', 'value' => 'Shop Smart • Live Better', 'group' => 'general', 'label' => 'Brand Tagline / Slogan', 'type' => 'string'],
+            ['key' => 'brand_tagline', 'value' => 'Electronics, Appliances & Express Delivery', 'group' => 'general', 'label' => 'Brand Tagline / Slogan', 'type' => 'string'],
             ['key' => 'default_city', 'value' => 'Ludhiana', 'group' => 'general', 'label' => 'Default Operational City', 'type' => 'string'],
             ['key' => 'default_state', 'value' => 'Punjab', 'group' => 'general', 'label' => 'Default Operational State', 'type' => 'string'],
             ['key' => 'default_pincode', 'value' => '141010', 'group' => 'general', 'label' => 'Default Pincode', 'type' => 'string'],
 
             // SEO
-            ['key' => 'meta_title', 'value' => 'ALLZONE - Multi-Vendor Marketplace | SK Refrigeration', 'group' => 'seo', 'label' => 'Default SEO Meta Title', 'type' => 'string'],
+            ['key' => 'meta_title', 'value' => 'OneStall - Multi-Vendor Marketplace', 'group' => 'seo', 'label' => 'Default SEO Meta Title', 'type' => 'string'],
             ['key' => 'meta_description', 'value' => 'Shop groceries, electronics, and daily essentials with instant 10-30 min quick delivery or nationwide cargo shipping.', 'group' => 'seo', 'label' => 'Default Meta Description', 'type' => 'textarea'],
             ['key' => 'google_site_verification', 'value' => '', 'group' => 'seo', 'label' => 'Google Search Console Verification Code', 'type' => 'string'],
             ['key' => 'bing_site_verification', 'value' => '', 'group' => 'seo', 'label' => 'Bing Webmaster Verification Code', 'type' => 'string'],
@@ -118,8 +118,13 @@ class SettingController extends Controller
             ['key' => 'social_linkedin', 'value' => '', 'group' => 'seo', 'label' => 'LinkedIn Company URL', 'type' => 'string'],
 
             // Payment
-            ['key' => 'razorpay_key_id', 'value' => 'rzp_test_sample', 'group' => 'payment', 'label' => 'Razorpay Key ID', 'type' => 'string'],
-            ['key' => 'razorpay_key_secret', 'value' => 'rzp_secret_sample', 'group' => 'payment', 'label' => 'Razorpay Secret Key', 'type' => 'string'],
+            ['key' => 'payment_gateway_default', 'value' => 'cashfree', 'group' => 'payment', 'label' => 'Default Payment Gateway', 'type' => 'string'],
+            ['key' => 'cashfree_app_id', 'value' => '', 'group' => 'payment', 'label' => 'Cashfree App ID (Client ID)', 'type' => 'string'],
+            ['key' => 'cashfree_secret_key', 'value' => '', 'group' => 'payment', 'label' => 'Cashfree Secret Key', 'type' => 'string'],
+            ['key' => 'cashfree_environment', 'value' => 'sandbox', 'group' => 'payment', 'label' => 'Cashfree Environment (sandbox/production)', 'type' => 'string'],
+            ['key' => 'cashfree_api_version', 'value' => '2023-08-01', 'group' => 'payment', 'label' => 'Cashfree API Version', 'type' => 'string'],
+            ['key' => 'razorpay_key_id', 'value' => 'rzp_test_sample', 'group' => 'payment', 'label' => 'Razorpay Key ID (Backup)', 'type' => 'string'],
+            ['key' => 'razorpay_key_secret', 'value' => 'rzp_secret_sample', 'group' => 'payment', 'label' => 'Razorpay Secret Key (Backup)', 'type' => 'string'],
             ['key' => 'cod_allowed', 'value' => '1', 'group' => 'payment', 'label' => 'Enable Cash On Delivery (COD)', 'type' => 'boolean'],
             ['key' => 'cod_max_limit_amount', 'value' => '5000', 'group' => 'payment', 'label' => 'Maximum COD Order Limit (INR)', 'type' => 'number'],
 

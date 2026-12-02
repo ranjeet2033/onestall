@@ -4,7 +4,7 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | ALLZONE Data-Driven Navigation Menus
+    | OneStall Data-Driven Navigation Menus
     |--------------------------------------------------------------------------
     |
     | Used by layouts/dashboard.blade.php to dynamically render sidebar
@@ -104,6 +104,14 @@ return [
             'section' => 'Commerce & Operations',
             'items' => [
                 [
+                    'title' => 'Quick Commerce Ops',
+                    'route' => 'admin.quick.index',
+                    'active' => 'admin.quick*',
+                    'icon' => 'bolt',
+                    'badge' => 'Live',
+                    'badge_color' => 'emerald',
+                ],
+                [
                     'title' => 'Orders Central',
                     'route' => 'admin.orders.index',
                     'active' => 'admin.orders*',
@@ -131,6 +139,20 @@ return [
                     'icon' => 'users',
                     'badge' => null,
                     'badge_color' => 'slate',
+                ],
+                [
+                    'title' => 'Stores & Dark Hubs',
+                    'route' => 'admin.stores.index',
+                    'active' => 'admin.stores.index',
+                    'icon' => 'building-storefront',
+                    'badge' => null,
+                ],
+                [
+                    'title' => 'Stores Coverage Map',
+                    'route' => 'admin.stores.map',
+                    'active' => 'admin.stores.map',
+                    'icon' => 'map-pin',
+                    'badge' => null,
                 ],
             ],
         ],
@@ -272,6 +294,14 @@ return [
                     'active' => 'seller.orders*',
                     'icon' => 'truck',
                     'badge' => 'New',
+                    'badge_color' => 'amber',
+                ],
+                [
+                    'title' => 'Quick Live Console',
+                    'route' => 'seller.quick.live',
+                    'active' => 'seller.quick*',
+                    'icon' => 'bolt',
+                    'badge' => 'Live',
                     'badge_color' => 'amber',
                 ],
                 [

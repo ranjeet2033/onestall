@@ -219,7 +219,7 @@
 </head>
 <body>
 @php
-    $officialLogoPath = public_path('images/allzone-official-logo.jpg');
+    $officialLogoPath = public_path('images/onestall-logo.jpg');
     $invoiceLogoBase64 = file_exists($officialLogoPath) ? 'data:image/jpeg;base64,' . base64_encode(file_get_contents($officialLogoPath)) : null;
 @endphp
 
@@ -229,16 +229,16 @@
             <td width="60%" style="vertical-align: top;">
                 <table style="width: 100%; border-collapse: collapse;">
                     <tr>
-                        <td style="width: 48px; vertical-align: middle;">
+                        <td style="width: 120px; vertical-align: middle;">
                             @if($invoiceLogoBase64)
-                                <img src="{{ $invoiceLogoBase64 }}" alt="ALLZONE" style="width: 44px; height: 44px; border-radius: 6px; object-fit: contain;">
+                                <img src="{{ $invoiceLogoBase64 }}" alt="OneStall" style="height: 38px; width: auto; border-radius: 6px; object-fit: contain;">
                             @else
-                                <div class="logo-box">AZ</div>
+                                <div class="logo-box">OS</div>
                             @endif
                         </td>
                         <td style="vertical-align: top; padding-left: 8px;">
-                            <div class="brand-title">{{ setting('name', 'ALLZONE') }}</div>
-                            <div class="brand-subtitle">{{ setting('tagline', 'Shop Smart • Live Better') }} | {{ setting('company_name', 'SK Refrigeration') }}</div>
+                            <div class="brand-title">{{ setting('name', 'OneStall') }}</div>
+                            <div class="brand-subtitle">Authorized Multi-Vendor Electronics &amp; Appliances Marketplace</div>
                         </td>
                     </tr>
                 </table>
@@ -293,10 +293,10 @@
                     <div class="meta-card-title">Order &amp; Payment Details:</div>
                     <strong>Order Reference:</strong> #{{ $order->order_number }}<br>
                     <strong>Order Placed:</strong> {{ $order->created_at->format('d M Y, h:i A') }}<br>
-                    <strong>Payment Gateway:</strong> {{ strtoupper($order->payments->first()?->gateway ?? ($order->payment_method === \App\Enums\PaymentMethod::COD ? 'Cash on Delivery' : 'Razorpay')) }}<br>
+                    <strong>Payment Gateway:</strong> {{ strtoupper($order->payments->first()?->gateway ?? ($order->payment_method === \App\Enums\PaymentMethod::COD ? 'Cash on Delivery' : 'Cashfree')) }}<br>
                     <strong>Payment Status:</strong> {{ $order->payment_status->label() }}<br>
-                    <strong>Fulfilment Network:</strong> Shiprocket Express Doorstep Dispatch<br>
-                    <strong>Package Count:</strong> {{ count($packages) }} Shipment Package(s) (ALLZONE Assured)
+                    <strong>Fulfilment Network:</strong> OneStall Assured Express Doorstep Dispatch<br>
+                    <strong>Package Count:</strong> {{ count($packages) }} Shipment Package(s) (OneStall Assured)
                 </div>
             </td>
         </tr>
@@ -336,7 +336,7 @@
                             @if(!empty($item['variant_name']))
                                 <div style="color: #475569; font-size: 7.5pt;">Variant: {{ $item['variant_name'] }}</div>
                             @endif
-                            <div style="color: #64748b; font-size: 7pt;">SKU: {{ $item['sku'] }} &bull; ALLZONE Assured</div>
+                            <div style="color: #64748b; font-size: 7pt;">SKU: {{ $item['sku'] }} &bull; OneStall Assured</div>
                         </td>
                         <td class="text-center font-mono">{{ $item['hsn'] }}</td>
                         <td class="text-center">{{ $item['qty'] }}</td>
@@ -470,12 +470,12 @@
         <table width="100%">
             <tr>
                 <td width="70%" style="vertical-align: top;">
-                    <strong>Warranty &amp; Replacement Policy:</strong> All consumer electronics and home appliances are backed by official brand warranty and eligible for ALLZONE's 7-Day Replacement Guarantee for transit damage or manufacturing defects.<br>
-                    <strong>Declaration:</strong> This is a digitally generated Tax Invoice issued by {{ setting('name', 'ALLZONE') }} (Operated by {{ setting('company_name', 'SK Refrigeration') }}). In accordance with the Information Technology Act, 2000, no physical signature is required.<br>
+                    <strong>Warranty &amp; Replacement Policy:</strong> All consumer electronics and home appliances are backed by official brand warranty and eligible for OneStall's 7-Day Replacement Guarantee for transit damage or manufacturing defects.<br>
+                    <strong>Declaration:</strong> This is a digitally generated Tax Invoice issued by {{ setting('name', 'OneStall') }}. In accordance with the Information Technology Act, 2000, no physical signature is required.<br>
                     <strong>Customer Support:</strong> Email: {{ setting('support_email', 'gatimaan.enterprises1986@gmail.com') }} | Helpline: {{ setting('support_phone', '9839991773') }} | GSTIN: {{ setting('platform_gstin', '03ASJPM4611Q1ZH') }}
                 </td>
                 <td width="30%" class="text-right" style="vertical-align: bottom;">
-                    <div style="font-weight: bold; color: #1e3a8a; font-size: 8pt;">ALLZONE Marketplace</div>
+                    <div style="font-weight: bold; color: #1e3a8a; font-size: 8pt;">OneStall Marketplace</div>
                     <div style="font-size: 6.8pt; color: #64748b;">Genuine Electronics &bull; Assured Delivery</div>
                     <div style="margin-top: 4px; font-size: 6.5pt; color: #94a3b8;">Printed: {{ now()->format('d M Y, h:i A') }}</div>
                 </td>

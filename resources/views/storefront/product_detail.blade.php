@@ -429,7 +429,7 @@
                 </div>
             </div>
 
-            <!-- Unified ALLZONE Assured & Fulfillment Card -->
+            <!-- Unified OneStall Assured & Fulfillment Card -->
             <div class="p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl bg-white border border-slate-200/90 shadow-xs flex items-center justify-between gap-3">
                 <div class="flex items-center space-x-2.5 sm:space-x-3 min-w-0">
                     <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center font-black text-base sm:text-lg shrink-0 border border-blue-100">
@@ -438,7 +438,7 @@
                     <div class="min-w-0">
                         <span class="text-[9px] sm:text-[10px] font-extrabold text-blue-600 uppercase tracking-wider block">Unified Marketplace Guarantee</span>
                         <h4 class="text-xs sm:text-sm font-black text-slate-900 truncate">
-                            Fulfilled by {{ setting('name', 'ALLZONE') }} Assured
+                            Fulfilled by {{ setting('name', 'OneStall') }} Assured
                         </h4>
                         <div class="flex items-center space-x-1.5 text-[10px] sm:text-[11px] text-slate-500 truncate">
                             <span class="text-emerald-600 font-bold">✓ 100% Genuine</span>
@@ -462,7 +462,7 @@
                 <div class="p-4 sm:p-5 rounded-2xl sm:rounded-3xl bg-white border border-slate-200/80 shadow-xs space-y-3">
                     <div class="flex items-center justify-between">
                         <h4 class="text-xs font-bold uppercase tracking-wider text-slate-900">
-                            More Buying Options on ALLZONE
+                            More Buying Options on OneStall
                         </h4>
                         <span class="text-[11px] text-slate-400">{{ $otherSellers->count() }} offers</span>
                     </div>
@@ -471,7 +471,7 @@
                         @foreach($otherSellers as $os)
                             <div class="py-2.5 flex items-center justify-between gap-2 text-xs">
                                 <div>
-                                    <span class="font-bold text-slate-900">{{ setting('name', 'ALLZONE') }} Verified Partner</span>
+                                    <span class="font-bold text-slate-900">{{ setting('name', 'OneStall') }} Verified Partner</span>
                                     <div class="text-[10px] text-slate-400">Shiprocket Express Delivery (2-3 days)</div>
                                 </div>
                                 <div class="text-right">
@@ -647,7 +647,7 @@
                                     <span>{{ $ans->answer }}</span>
                                 </div>
                                 <div class="text-[10px] text-slate-400">
-                                    Answered by {{ $ans->user?->name ?? (setting('name', 'ALLZONE') . ' Electronics Expert') }} &bull; {{ $ans->created_at->format('M d, Y') }}
+                                    Answered by {{ $ans->user?->name ?? (setting('name', 'OneStall') . ' Electronics Expert') }} &bull; {{ $ans->created_at->format('M d, Y') }}
                                 </div>
                             </div>
                         @endforeach

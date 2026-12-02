@@ -62,7 +62,7 @@
         <script type="module" src="{{ asset('build/' . $buildJs) }}"></script>
     @endif
 
-    <!-- Tailwind CSS with ALLZONE Royal Blue Brand System -->
+    <!-- Tailwind CSS with OneStall Royal Blue Brand System -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -149,13 +149,13 @@
             <div class="flex items-center space-x-2 min-w-0">
                 <span class="inline-block w-2 h-2 rounded-full bg-emerald-300 animate-pulse flex-shrink-0"></span>
                 <span class="truncate text-[11px] sm:text-xs">
-                    <span class="sm:hidden">⚡ <strong>ALLZONE:</strong> Genuine Electronics &amp; Appliances by SK Refrigeration</span>
-                    <span class="hidden sm:inline">⚡ <strong>ALLZONE Electronics:</strong> 100% Genuine Products • Brand Warranty • Express Doorstep Dispatch • Certified Installation</span>
+                    <span class="sm:hidden">⚡ <strong>OneStall:</strong> Genuine Electronics &amp; Appliances</span>
+                    <span class="hidden sm:inline">⚡ <strong>OneStall Electronics:</strong> 100% Genuine Products • Brand Warranty • Express Doorstep Dispatch • Certified Installation</span>
                 </span>
             </div>
             <div class="hidden sm:flex items-center space-x-6 text-xs font-medium text-blue-100">
                 <span>Free delivery on orders over <strong class="text-white">{{ format_currency(setting('free_delivery_threshold', 499)) }}</strong></span>
-                <a href="{{ route('seller.dashboard') }}" class="text-white font-bold hover:underline transition">Sell on {{ setting('name', 'ALLZONE') }}</a>
+                <a href="{{ route('seller.dashboard') }}" class="text-white font-bold hover:underline transition">Sell on {{ setting('name', 'OneStall') }}</a>
             </div>
         </div>
     </div>
@@ -192,19 +192,10 @@
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 6h16M4 12h16M4 18h16"/></svg>
                     </button>
 
-                    <a href="{{ route('home') }}" class="flex items-center space-x-3 group shrink-0">
-                        <img src="{{ asset('images/allzone-official-logo.jpg') }}" 
-                             alt="{{ setting('name', 'ALLZONE') }}" 
-                             class="h-12 sm:h-14 w-12 sm:w-14 rounded-xl object-contain shadow-sm group-hover:scale-105 transition-transform shrink-0 border border-slate-200/90 bg-white p-0.5">
-                        <div class="flex flex-col justify-center min-w-0">
-                            <div class="flex items-center space-x-1.5 leading-none">
-                                <span class="text-2xl sm:text-3xl font-black tracking-tight text-[#0056D2] group-hover:text-[#0044A8] transition truncate block">
-                                    {{ setting('name', 'ALLZONE') }}
-                                </span>
-                                <span class="hidden sm:inline-block px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase bg-blue-50 text-[#0056D2] border border-blue-200/80 leading-none">Official</span>
-                            </div>
-                            <span class="hidden sm:block text-[11px] font-semibold text-slate-500 tracking-tight mt-1 leading-none">Shop Smart • Live Better &bull; <strong class="text-slate-700">By {{ setting('company_name', 'SK Refrigeration') }}</strong></span>
-                        </div>
+                    <a href="{{ route('home') }}" class="flex items-center space-x-2.5 group shrink-0">
+                        <img src="{{ asset('images/onestall-logo.jpg') }}" 
+                             alt="{{ setting('name', 'OneStall') }}" 
+                             class="h-10 sm:h-12 w-auto rounded-xl object-contain shadow-sm group-hover:scale-105 transition-transform shrink-0 border border-slate-200/90 bg-white px-2 py-1">
                     </a>
                 </div>
 
@@ -618,7 +609,11 @@
                             @endforeach
                         @endif
 
-                        <a href="{{ route('search', ['sort' => 'discount_desc']) }}" class="px-2.5 py-1 rounded-lg hover:text-rose-600 hover:bg-rose-50 flex-shrink-0 whitespace-nowrap font-bold text-rose-600 transition">⚡ Top Deals</a>
+                        <a href="{{ route('quick.index') }}" class="px-2.5 py-1 rounded-lg hover:text-amber-700 hover:bg-amber-50 flex-shrink-0 whitespace-nowrap font-extrabold text-amber-600 transition flex items-center space-x-1">
+                            <span>⚡</span>
+                            <span>Express 15m</span>
+                        </a>
+                        <a href="{{ route('search', ['sort' => 'discount_desc']) }}" class="px-2.5 py-1 rounded-lg hover:text-rose-600 hover:bg-rose-50 flex-shrink-0 whitespace-nowrap font-bold text-rose-600 transition">🔥 Top Deals</a>
                         <a href="{{ route('search', ['tab' => 'brands']) }}" class="px-2.5 py-1 rounded-lg hover:text-[#0056D2] hover:bg-blue-50/70 flex-shrink-0 whitespace-nowrap transition">Brands</a>
                     </div>
 
@@ -726,11 +721,11 @@
                         <div class="py-3 sm:py-3.5 flex items-center justify-between gap-2.5 sm:gap-3">
                             <!-- Product Image -->
                             <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-center overflow-hidden flex-shrink-0 relative">
-                                <img :src="item.image_url || 'data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 100\' width=\'100\' height=\'100\'><rect width=\'100\' height=\'100\' rx=\'12\' fill=\'%23f1f5f9\'/><text x=\'50\' y=\'55\' font-family=\'sans-serif\' font-size=\'10\' font-weight=\'800\' fill=\'%232563eb\' text-anchor=\'middle\'>ALLZONE</text></svg>'"
+                                <img :src="item.image_url || 'data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 100\' width=\'100\' height=\'100\'><rect width=\'100\' height=\'100\' rx=\'12\' fill=\'%23f1f5f9\'/><text x=\'50\' y=\'55\' font-family=\'sans-serif\' font-size=\'10\' font-weight=\'800\' fill=\'%232563eb\' text-anchor=\'middle\'>OneStall</text></svg>'"
                                      :alt="item.title || 'Product'"
                                      class="w-full h-full object-contain p-1"
                                      loading="lazy"
-                                     onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 100\' width=\'100\' height=\'100\'><rect width=\'100\' height=\'100\' rx=\'12\' fill=\'%23f1f5f9\'/><text x=\'50\' y=\'55\' font-family=\'sans-serif\' font-size=\'10\' font-weight=\'800\' fill=\'%232563eb\' text-anchor=\'middle\'>ALLZONE</text></svg>';" />
+                                     onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 100\' width=\'100\' height=\'100\'><rect width=\'100\' height=\'100\' rx=\'12\' fill=\'%23f1f5f9\'/><text x=\'50\' y=\'55\' font-family=\'sans-serif\' font-size=\'10\' font-weight=\'800\' fill=\'%232563eb\' text-anchor=\'middle\'>OneStall</text></svg>';" />
                             </div>
 
                             <!-- Product Information with controlled text wrapping -->
@@ -982,9 +977,8 @@
                                 <h3 class="font-black text-sm text-white truncate leading-tight mt-0.5">{{ auth()->user()->name }}</h3>
                             </div>
                         @else
-                            <img src="{{ asset('images/allzone-official-logo.jpg') }}" alt="ALLZONE" class="w-10 h-10 rounded-xl object-contain bg-white p-0.5 shadow-md flex-shrink-0">
+                            <img src="{{ asset('images/onestall-logo.jpg') }}" alt="{{ setting('name', 'OneStall') }}" class="h-10 w-auto rounded-xl object-contain bg-white px-2 py-1 shadow-md flex-shrink-0">
                             <div class="min-w-0">
-                                <h3 class="font-extrabold text-sm text-white">{{ setting('name', 'ALLZONE') }}</h3>
                                 <a href="{{ route('login') }}" class="text-[11px] text-amber-300 font-bold hover:underline flex items-center space-x-1">
                                     <span>Sign in for best deals</span>
                                     <span>&rarr;</span>
@@ -1008,9 +1002,9 @@
                         <span class="text-sm mb-0.5">🏠</span>
                         <span class="text-[9px] font-bold text-slate-800">Home</span>
                     </a>
-                    <a href="{{ route('search') }}" @click="mobileCategoryOpen = false" class="p-2 rounded-xl bg-white border border-slate-200/90 hover:border-blue-300 hover:bg-blue-50/50 text-slate-700 transition flex flex-col items-center">
+                    <a href="{{ route('quick.index') }}" @click="mobileCategoryOpen = false" class="p-2 rounded-xl bg-amber-50/80 border border-amber-200/90 hover:border-amber-400 text-amber-700 transition flex flex-col items-center">
                         <span class="text-sm mb-0.5">⚡</span>
-                        <span class="text-[9px] font-bold text-slate-800">Explore</span>
+                        <span class="text-[9px] font-extrabold text-amber-800">Express</span>
                     </a>
                     <a href="{{ route('search', ['sort' => 'discount_desc']) }}" @click="mobileCategoryOpen = false" class="p-2 rounded-xl bg-white border border-slate-200/90 hover:border-rose-300 hover:bg-rose-50/50 text-rose-600 transition flex flex-col items-center">
                         <span class="text-sm mb-0.5">🔥</span>
@@ -1268,7 +1262,7 @@
                     </div>
                     <div>
                         <h4 class="font-bold text-white text-xs">Secure Payments</h4>
-                        <p class="text-[11px] text-slate-400">Razorpay UPI, Cards & COD</p>
+                        <p class="text-[11px] text-slate-400">Cashfree UPI, Cards &amp; COD</p>
                     </div>
                 </div>
 
@@ -1288,22 +1282,17 @@
                 <!-- Brand Info -->
                 <div class="md:col-span-2 space-y-4">
                     <div class="flex items-center space-x-3 text-white">
-                        <img src="{{ asset('images/allzone-official-logo.jpg') }}" alt="ALLZONE" class="w-12 h-12 rounded-xl object-contain bg-white p-0.5 shadow-md shrink-0">
-                        <div class="leading-none">
-                            <span class="block text-xl font-black tracking-tight text-white">{{ setting('name', 'ALLZONE') }}</span>
-                            <span class="block text-[10px] font-bold text-sky-400 tracking-wider uppercase mt-1">{{ setting('tagline', 'Shop Smart • Live Better') }}</span>
-                            <span class="block text-[9px] font-semibold text-slate-400 tracking-wide mt-0.5">Operated by {{ setting('company_name', 'SK Refrigeration') }}</span>
-                        </div>
+                        <img src="{{ asset('images/onestall-logo.jpg') }}" alt="{{ setting('name', 'OneStall') }}" class="h-12 w-auto rounded-xl object-contain bg-white px-2.5 py-1 shadow-md shrink-0">
                     </div>
                     <p class="text-xs text-slate-400 leading-relaxed max-w-sm">
-                        Smart Multi-Vendor Marketplace operated by <strong class="text-slate-300">{{ setting('company_name', 'SK Refrigeration') }}</strong>. Unifying top brand electronics, cooling solutions, certified appliances, and reliable doorstep delivery.
+                        Smart Multi-Vendor Marketplace unifying top brand electronics, cooling solutions, certified appliances, and reliable doorstep delivery.
                     </p>
                     <div class="text-[11px] text-slate-400 space-y-1">
                         <div><strong>Registered Office:</strong> {{ setting('office_address', 'Plot No 5326 Street no 1 preet nagar tajpur road Ludhiana Punjab 141010') }}</div>
                         <div><strong>GSTIN:</strong> {{ setting('platform_gstin', '03ASJPM4611Q1ZH') }}</div>
                     </div>
                     <div class="pt-2">
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-300 block mb-2">Subscribe to ALLZONE Weekly Deals</span>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-300 block mb-2">Subscribe to OneStall Weekly Deals</span>
                         <div class="flex max-w-xs">
                             <input type="email" placeholder="Enter your email" class="w-full bg-slate-800 border-0 rounded-l-xl text-xs text-white placeholder-slate-500 focus:ring-1 focus:ring-blue-500 py-2 px-3" />
                             <button type="button" class="bg-blue-600 hover:bg-blue-500 text-white font-bold px-3 text-xs rounded-r-xl transition">Join</button>
@@ -1337,7 +1326,7 @@
                     <h5 class="text-xs font-bold uppercase tracking-wider text-white mb-4">Customer Care</h5>
                     <ul class="space-y-2 text-xs">
                         <li><a href="{{ route('contact') }}" class="hover:text-white transition">Contact Us &amp; Support</a></li>
-                        <li><a href="{{ route('pages.show', 'about-us') }}" class="hover:text-white transition">About ALLZONE (SK Refrigeration)</a></li>
+                        <li><a href="{{ route('pages.show', 'about-us') }}" class="hover:text-white transition">About {{ setting('name', 'OneStall') }}</a></li>
                         <li><a href="{{ route('orders.index') }}" class="hover:text-white transition">Track Your Order</a></li>
                         <li><a href="{{ route('pages.show', 'returns-and-cancellation') }}" class="hover:text-white transition">Returns &amp; Cancellation</a></li>
                         <li><a href="{{ route('pages.show', 'shipping-policy') }}" class="hover:text-white transition">Shipping Policy</a></li>
@@ -1351,7 +1340,7 @@
             <!-- Bottom Copyright & Payment Badges -->
             <div class="border-t border-slate-800 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-slate-500">
                 <div>
-                    &copy; {{ date('Y') }} {{ setting('name', 'ALLZONE') }} &bull; {{ setting('company_name', 'SK Refrigeration') }}. All rights reserved. &bull; Helpline: <a href="tel:{{ setting('support_phone', '9839991773') }}" class="text-slate-300 font-semibold hover:text-white">{{ setting('support_phone', '9839991773') }}</a> &bull; Email: <a href="mailto:{{ setting('support_email', 'gatimaan.enterprises1986@gmail.com') }}" class="text-slate-300 font-semibold hover:text-white">{{ setting('support_email', 'gatimaan.enterprises1986@gmail.com') }}</a>
+                    &copy; {{ date('Y') }} {{ setting('name', 'OneStall') }}. All rights reserved. &bull; Helpline: <a href="tel:{{ setting('support_phone', '9839991773') }}" class="text-slate-300 font-semibold hover:text-white">{{ setting('support_phone', '9839991773') }}</a> &bull; Email: <a href="mailto:{{ setting('support_email', 'gatimaan.enterprises1986@gmail.com') }}" class="text-slate-300 font-semibold hover:text-white">{{ setting('support_email', 'gatimaan.enterprises1986@gmail.com') }}</a>
                 </div>
                 <div class="flex items-center space-x-3 text-slate-400">
                     <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] font-mono">UPI</span>

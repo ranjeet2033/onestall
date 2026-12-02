@@ -1,6 +1,6 @@
 @extends('layouts.storefront')
 
-@section('title', 'Order #' . $order->order_number . ' - ' . setting('name', 'ALLZONE'))
+@section('title', 'Order #' . $order->order_number . ' - ' . setting('name', 'OneStall'))
 
 @section('content')
 <div class="min-h-screen bg-slate-50/60 py-6 sm:py-10" x-data="{ cancelModal: false, returnModal: false, activeFo: null }">
@@ -213,7 +213,7 @@
                                     @endif
                                 </div>
                                 <div class="text-xs text-slate-500 font-medium mt-0.5">
-                                    Dispatched via <strong>Shiprocket Express</strong> &bull; Fulfilled by <strong>{{ setting('name', 'ALLZONE') }} Assured</strong>
+                                    Dispatched via <strong>Shiprocket Express</strong> &bull; Fulfilled by <strong>{{ setting('name', 'OneStall') }} Assured</strong>
                                     @if($fo->awb_number)
                                         &bull; AWB: <span class="font-mono font-bold text-slate-700">{{ $fo->awb_number }}</span>
                                     @endif
@@ -307,7 +307,7 @@
                                                     src="{{ $itemImg }}" 
                                                     alt="{{ $item->title }}" 
                                                     class="w-full h-full object-contain"
-                                                    onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 100\'><rect width=\'100\' height=\'100\' fill=\'%23f1f5f9\'/><text x=\'50\' y=\'55\' font-family=\'sans-serif\' font-size=\'10\' fill=\'%2394a3b8\' text-anchor=\'middle\'>ALLZONE</text></svg>';"
+                                                    onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 100\'><rect width=\'100\' height=\'100\' fill=\'%23f1f5f9\'/><text x=\'50\' y=\'55\' font-family=\'sans-serif\' font-size=\'10\' fill=\'%2394a3b8\' text-anchor=\'middle\'>OneStall</text></svg>';"
                                                 >
                                             </div>
                                             <div class="min-w-0">
@@ -378,7 +378,7 @@
             </div>
 
             <a 
-                href="mailto:{{ setting('support_email', 'support@allzone.in') }}?subject=Help with Order #{{ $order->order_number }}"
+                href="mailto:{{ setting('support_email', 'support@onestall.in') }}?subject=Help with Order #{{ $order->order_number }}"
                 class="px-5 py-2.5 rounded-xl bg-white text-blue-600 hover:bg-blue-50 border border-blue-200 text-xs font-bold shadow-xs transition whitespace-nowrap text-center"
             >
                 Contact Support &rarr;

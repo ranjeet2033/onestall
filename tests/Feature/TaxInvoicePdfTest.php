@@ -74,7 +74,7 @@ class TaxInvoicePdfTest extends TestCase
             'name' => 'TechZone Flagship Store',
             'slug' => 'techzone-flagship',
             'phone' => '9876543211',
-            'email' => 'techzone@allzone.in',
+            'email' => 'techzone@onestall.in',
             'address' => '100 Feet Rd, Indiranagar',
             'city' => 'Bengaluru',
             'state' => 'Karnataka',

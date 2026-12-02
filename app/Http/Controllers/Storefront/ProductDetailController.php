@@ -176,7 +176,7 @@ class ProductDetailController extends Controller
             'sku' => $defaultVar?->sku ?? ('AZ-' . $product->id),
             'brand' => [
                 '@type' => 'Brand',
-                'name' => $product->brand?->name ?? setting('name', 'ALLZONE'),
+                'name' => $product->brand?->name ?? setting('name', 'OneStall'),
             ],
             'offers' => [
                 '@type' => 'Offer',
@@ -189,7 +189,7 @@ class ProductDetailController extends Controller
                     : 'https://schema.org/OutOfStock',
                 'seller' => [
                     '@type' => 'Organization',
-                    'name' => setting('name', 'ALLZONE') . ' Assured',
+                    'name' => setting('name', 'OneStall') . ' Assured',
                 ],
             ],
             'aggregateRating' => [
@@ -268,7 +268,7 @@ class ProductDetailController extends Controller
             'is_quick_commerce' => false,
             'estimated_delivery' => '📦 Delivery in 2 - 3 business days',
             'delivery_fee' => $baseDeliveryFee,
-            'fulfilled_by' => setting('name', 'ALLZONE') . ' Pan-India Logistics',
+            'fulfilled_by' => setting('name', 'OneStall') . ' Pan-India Logistics',
             'cod_available' => (bool) $product->is_cod_allowed,
             'message' => 'Standard pan-India shipping available to pincode ' . $pincode,
         ]);

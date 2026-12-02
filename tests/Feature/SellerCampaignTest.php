@@ -26,7 +26,7 @@ class SellerCampaignTest extends TestCase
         $this->seed(RolesAndPermissionsSeeder::class);
 
         $this->user = User::factory()->create([
-            'email' => 'meesho.seller@allzone.in',
+            'email' => 'meesho.seller@onestall.in',
         ]);
         $this->user->assignRole('seller_owner');
 

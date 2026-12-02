@@ -38,7 +38,7 @@ class SellerApprovedNotification extends Notification implements ShouldQueue
         $loginUrl = route('seller.login');
         $storeName = $this->store ? $this->store->name : $this->seller->business_name;
 
-        $brandName = setting('name', 'ALLZONE');
+        $brandName = setting('name', 'OneStall');
 
         return (new MailMessage)
             ->subject("Congratulations! Your {$brandName} Merchant Account is Approved")

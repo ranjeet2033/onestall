@@ -54,7 +54,7 @@
                             @else
                                 <div class="w-full h-full flex items-center p-6 sm:p-12 bg-gradient-to-r from-slate-950 via-blue-950 to-slate-900">
                                     <div class="max-w-xl space-y-2">
-                                        <span class="inline-block px-3 py-1 rounded-full text-xs font-black bg-blue-600 text-white">⚡ ALLZONE SPECIAL</span>
+                                        <span class="inline-block px-3 py-1 rounded-full text-xs font-black bg-blue-600 text-white">⚡ OneStall SPECIAL</span>
                                         <h2 class="text-xl sm:text-3xl font-black text-white">{{ $banner->title }}</h2>
                                         <p class="text-xs sm:text-sm text-slate-300">{{ $banner->subtitle }}</p>
                                     </div>
@@ -66,7 +66,7 @@
                     <!-- Fallback hero slide -->
                     <div class="w-full h-full flex items-center p-6 sm:p-12 bg-gradient-to-r from-slate-950 via-blue-950 to-slate-900">
                         <div class="max-w-xl space-y-3">
-                            <span class="inline-block px-3 py-1 rounded-full text-[10px] sm:text-xs font-black bg-blue-600 text-white">⚡ SK REFRIGERATION</span>
+                            <span class="inline-block px-3 py-1 rounded-full text-[10px] sm:text-xs font-black bg-blue-600 text-white">⚡ ONESTALL EXCLUSIVE</span>
                             <h2 class="text-lg sm:text-3xl font-black text-white">Premium Electronics &amp; Appliances</h2>
                             <p class="text-xs sm:text-sm text-slate-300">Shop top smartphones, cooling appliances, laptops, TVs &amp; accessories with brand warranty.</p>
                             <a href="{{ route('search') }}" class="inline-block px-5 py-2.5 rounded-xl bg-blue-600 text-white font-bold text-xs uppercase">Explore Catalog</a>
@@ -104,6 +104,39 @@
         </div>
     </section>
 
+    <!-- 2.5 Quick Commerce Express Delivery Banner -->
+    <section id="quick-commerce-banner" class="max-w-[1520px] 2xl:max-w-[1600px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10">
+        <div class="rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 p-4 sm:p-5 text-white shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5">
+            <div class="flex items-start sm:items-center space-x-3.5 min-w-0">
+                <div class="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur-xs flex items-center justify-center text-2xl shrink-0 shadow-inner">
+                    ⚡
+                </div>
+                <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-slate-950/25 text-amber-100 border border-white/20">
+                            Quick Commerce
+                        </span>
+                        @if(!empty($quickCommerce['is_available']))
+                            <span class="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/30 text-white border border-emerald-200/40">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-200 animate-ping"></span>
+                                <span>{{ $quickCommerce['store_count'] }} Nearby Hubs Live &bull; ~{{ $quickCommerce['eta_minutes'] ?? 15 }} mins</span>
+                            </span>
+                        @endif
+                    </div>
+                    <h3 class="text-sm sm:text-base font-black text-white mt-1 truncate">
+                        10-25 Minute Express Delivery in {{ $location['city'] ?? 'Your Area' }}
+                    </h3>
+                    <p class="text-[11px] sm:text-xs text-amber-100 font-medium line-clamp-1">
+                        Instant dispatch on quick-eligible electronics, accessories &amp; essentials from verified hyperlocal outlets.
+                    </p>
+                </div>
+            </div>
+            <a href="{{ route('quick.index') }}" class="inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-white hover:bg-amber-50 text-orange-700 font-black text-xs shadow-sm transition shrink-0 space-x-1.5 active:scale-[0.98]">
+                <span>Explore Express Store</span>
+                <span>&rarr;</span>
+            </a>
+        </div>
+    </section>
 
     <!-- 3. Available Platform Coupons Showcase Bar (Modern Perforated Ticket Carousel) -->
     @if(isset($availableCoupons) && $availableCoupons->isNotEmpty())
@@ -395,7 +428,7 @@
         <div class="flex items-center justify-between mb-4">
             <div>
                 <span class="text-[10px] font-black uppercase tracking-wider text-blue-600">Top Rated &amp; Trending</span>
-                <h2 class="text-lg sm:text-2xl font-black text-slate-900 tracking-tight">Best Sellers on {{ setting('name', 'ALLZONE') }}</h2>
+                <h2 class="text-lg sm:text-2xl font-black text-slate-900 tracking-tight">Best Sellers on {{ setting('name', 'OneStall') }}</h2>
             </div>
             <a href="{{ route('search', ['sort' => 'rating_desc']) }}" class="text-xs font-bold text-blue-600 hover:text-blue-800 flex items-center">
                 <span>Explore All</span>

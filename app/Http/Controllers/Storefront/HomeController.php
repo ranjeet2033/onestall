@@ -38,7 +38,7 @@ class HomeController extends Controller
         $recommendedProducts = $this->storefrontService->getRecommendedProducts(12);
 
         return view('storefront.home', [
-            'appName' => setting('name', 'ALLZONE'),
+            'appName' => setting('name', 'OneStall'),
             'location' => $location,
             'heroBanners' => $heroBanners,
             'promoBanners' => $promoBanners,

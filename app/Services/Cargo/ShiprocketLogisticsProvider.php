@@ -60,7 +60,7 @@ class ShiprocketLogisticsProvider implements LogisticsProvider
             $shipmentNumber = 'SR-SHP-' . date('Ymd') . '-' . strtoupper(Str::random(6));
 
             // Origin / Pickup address
-            $pickupLocationName = substr($store?->name ?? $seller?->company_name ?? (setting('name', 'ALLZONE') . ' Hub'), 0, 35);
+            $pickupLocationName = substr($store?->name ?? $seller?->company_name ?? (setting('name', 'OneStall') . ' Hub'), 0, 35);
             $originPincode = $store?->pincode ?? '560038';
 
             // Destination address
@@ -110,7 +110,7 @@ class ShiprocketLogisticsProvider implements LogisticsProvider
                 'billing_pincode' => $destPincode,
                 'billing_state' => $destState,
                 'billing_country' => 'India',
-                'billing_email' => $order?->customer?->user?->email ?? 'order@allzone.in',
+                'billing_email' => $order?->customer?->user?->email ?? 'order@onestall.in',
                 'billing_phone' => $destPhone,
                 'shipping_is_billing' => true,
                 'order_items' => $orderItems,

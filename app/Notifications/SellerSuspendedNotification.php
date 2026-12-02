@@ -26,8 +26,8 @@ class SellerSuspendedNotification extends Notification implements ShouldQueue
 
     public function toMail(object $notifiable): MailMessage
     {
-        $brandName = setting('name', 'ALLZONE');
-        $complianceEmail = setting('support_email', 'compliance@allzone.in');
+        $brandName = setting('name', 'OneStall');
+        $complianceEmail = setting('support_email', 'compliance@onestall.in');
 
         return (new MailMessage)
             ->subject("Important Notice: {$brandName} Merchant Account Suspended")

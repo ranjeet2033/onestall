@@ -1,4 +1,4 @@
-package in.allzone.vendor.data.api
+package in.onestall.vendor.data.api
 
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
@@ -8,7 +8,7 @@ import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
 
 object VendorApiClient {
-    private const val BASE_URL = "https://api.allzone.in/api/v1/"
+    private const val BASE_URL = "https://api.onestall.in/api/v1/"
     private var token: String? = null
 
     fun setAuthToken(authToken: String?) {
@@ -20,7 +20,7 @@ object VendorApiClient {
         val requestBuilder = original.newBuilder()
             .header("Accept", "application/json")
             .header("Content-Type", "application/json")
-            .header("X-Client-App", "ALLZONE-Android-Vendor")
+            .header("X-Client-App", "OneStall-Android-Vendor")
 
         token?.let {
             requestBuilder.header("Authorization", "Bearer $it")
@@ -41,12 +41,12 @@ object VendorApiClient {
         .writeTimeout(30, TimeUnit.SECONDS)
         .build()
 
-    val vendorApi: AllZoneVendorApi by lazy {
+    val vendorApi: OneStallVendorApi by lazy {
         Retrofit.Builder()
             .baseUrl(BASE_URL)
             .client(okHttpClient)
             .addConverterFactory(GsonConverterFactory.create())
             .build()
-            .create(AllZoneVendorApi::class.java)
+            .create(OneStallVendorApi::class.java)
     }
 }

@@ -108,7 +108,7 @@ class SupportTicketController extends Controller
         ]);
 
         return redirect()->route('seller.support.show', $ticket)
-            ->with('success', "Support ticket #{$ticket->ticket_number} created. An ALLZONE representative will respond promptly.");
+            ->with('success', "Support ticket #{$ticket->ticket_number} created. An OneStall representative will respond promptly.");
     }
 
     /**

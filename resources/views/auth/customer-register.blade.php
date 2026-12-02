@@ -150,7 +150,7 @@
         </div>
 
         <p class="text-[11px] text-slate-500 leading-normal">
-            By creating an account, you agree to {{ setting('name', 'ALLZONE') }}'s <a href="#" class="text-[#0056D2] font-semibold hover:underline">Terms of Service</a> and <a href="#" class="text-[#0056D2] font-semibold hover:underline">Privacy Policy</a>.
+            By creating an account, you agree to {{ setting('name', 'OneStall') }}'s <a href="#" class="text-[#0056D2] font-semibold hover:underline">Terms of Service</a> and <a href="#" class="text-[#0056D2] font-semibold hover:underline">Privacy Policy</a>.
         </p>
 
         <button 
@@ -173,7 +173,7 @@
             </a>
         </p>
         <p class="text-xs text-slate-400">
-            Want to sell products on {{ setting('name', 'ALLZONE') }}? 
+            Want to sell products on {{ setting('name', 'OneStall') }}? 
             <a href="{{ route('seller.register') }}" class="font-bold text-slate-700 hover:text-[#0056D2]">
                 Join as Seller &rarr;
             </a>

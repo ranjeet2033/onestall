@@ -51,21 +51,21 @@ class EndToEndMarketplaceAuditTest extends TestCase
 
         // Create Admin
         $this->adminUser = User::factory()->create([
-            'email' => 'admin_test@allzone.in',
+            'email' => 'admin_test@onestall.in',
         ]);
         $this->adminUser->assignRole('admin');
 
         // Create Seller & Store
         $this->sellerUser = User::factory()->create([
-            'email' => 'seller_test@allzone.in',
+            'email' => 'seller_test@onestall.in',
         ]);
         $this->sellerUser->assignRole('seller_owner');
 
         $this->seller = Seller::create([
             'user_id' => $this->sellerUser->id,
-            'business_name' => 'SK Refrigeration & Electronics',
-            'company_name' => 'SK Refrigeration',
-            'legal_name' => 'SK Refrigeration Pvt Ltd',
+            'business_name' => 'OneStall Central Electronics',
+            'company_name' => 'OneStall',
+            'legal_name' => 'OneStall Marketplace Pvt Ltd',
             'status' => \App\Enums\SellerStatus::APPROVED,
             'pan' => 'ASJPM4611Q',
             'gstin' => '03ASJPM4611Q1ZH',
@@ -73,8 +73,8 @@ class EndToEndMarketplaceAuditTest extends TestCase
 
         $this->store = Store::create([
             'seller_id' => $this->seller->id,
-            'name' => 'ALLZONE Central Electronics Hub',
-            'slug' => 'allzone-central-hub',
+            'name' => 'OneStall Central Electronics Hub',
+            'slug' => 'onestall-central-hub',
             'phone' => '9839991773',
             'email' => 'gatimaan.enterprises1986@gmail.com',
             'address' => 'Plot No 5326 Street no 1 preet nagar tajpur road',

@@ -123,6 +123,18 @@
                                             </div>
                                         </label>
                                     </div>
+                                @elseif($setting->key === 'payment_gateway_default')
+                                    <select name="settings[{{ $setting->key }}]" class="text-xs rounded-lg border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white p-2.5 max-w-xs w-full font-semibold focus:ring-1 focus:ring-indigo-500">
+                                        @foreach(['cashfree' => 'Cashfree (Primary)', 'razorpay' => 'Razorpay'] as $gwKey => $gwLabel)
+                                            <option value="{{ $gwKey }}" {{ $setting->value === $gwKey ? 'selected' : '' }}>{{ $gwLabel }}</option>
+                                        @endforeach
+                                    </select>
+                                @elseif($setting->key === 'cashfree_environment')
+                                    <select name="settings[{{ $setting->key }}]" class="text-xs rounded-lg border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white p-2.5 max-w-xs w-full font-semibold focus:ring-1 focus:ring-indigo-500">
+                                        @foreach(['sandbox' => 'Sandbox (Test Mode)', 'production' => 'Production (Live)'] as $envKey => $envLabel)
+                                            <option value="{{ $envKey }}" {{ $setting->value === $envKey ? 'selected' : '' }}>{{ $envLabel }}</option>
+                                        @endforeach
+                                    </select>
                                 @elseif($setting->key === 'default_shipping_method')
                                     <select name="settings[{{ $setting->key }}]" class="text-xs rounded-lg border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white p-2.5 max-w-xs w-full font-semibold focus:ring-1 focus:ring-indigo-500">
                                         @foreach(['Standard Shipping', 'Express Delivery (Quick Commerce)', 'Heavy Cargo Courier'] as $sm)

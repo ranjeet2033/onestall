@@ -24,8 +24,8 @@ class ContactController extends Controller
     public function index(): View
     {
         return view('storefront.contact', [
-            'appName' => setting('name', 'ALLZONE'),
-            'companyName' => setting('company_name', 'SK Refrigeration'),
+            'appName' => setting('name', 'OneStall'),
+            'companyName' => setting('company_name', 'OneStall'),
             'supportEmail' => setting('support_email', 'gatimaan.enterprises1986@gmail.com'),
             'supportPhone' => setting('support_phone', '9839991773'),
             'officeAddress' => setting('office_address', 'Plot No 5326 Street no 1 preet nagar tajpur road Ludhiana Punjab 141010'),
@@ -77,6 +77,6 @@ class ContactController extends Controller
         }
 
         return redirect()->route('contact')
-            ->with('success', "Thank you, {$validated['name']}! Your inquiry has been sent to ALLZONE Customer Care.");
+            ->with('success', "Thank you, {$validated['name']}! Your inquiry has been sent to OneStall Customer Care.");
     }
 }

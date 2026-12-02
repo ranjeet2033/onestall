@@ -34,7 +34,7 @@
                     <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-400/30 border border-blue-200/40 text-blue-50 tracking-normal uppercase">Brand Gating</span>
                 </h1>
                 <p class="text-xs sm:text-sm text-blue-100 font-medium mt-0.5">
-                    Submit your authorization proof to list and sell products under registered brands on ALLZONE.
+                    Submit your authorization proof to list and sell products under registered brands on OneStall.
                 </p>
             </div>
         </div>
@@ -102,7 +102,7 @@
                                 </div>
                             </div>
                             <p class="text-xs text-slate-500 font-normal mt-1">
-                                Register your own brand name or private label trademark in ALLZONE.
+                                Register your own brand name or private label trademark in OneStall.
                             </p>
                         </label>
                     </div>
@@ -333,7 +333,7 @@
                     Strict Brand Gating Policy
                 </div>
                 <p class="text-[11px] text-slate-600 leading-relaxed">
-                    ALLZONE protects consumers and brand owners by requiring verified authorization for all listings. No product can be published without an approved brand.
+                    OneStall protects consumers and brand owners by requiring verified authorization for all listings. No product can be published without an approved brand.
                 </p>
             </div>
         </div>

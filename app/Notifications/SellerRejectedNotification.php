@@ -26,8 +26,8 @@ class SellerRejectedNotification extends Notification implements ShouldQueue
 
     public function toMail(object $notifiable): MailMessage
     {
-        $brandName = setting('name', 'ALLZONE');
-        $supportEmail = setting('support_email', 'support@allzone.in');
+        $brandName = setting('name', 'OneStall');
+        $supportEmail = setting('support_email', 'support@onestall.in');
 
         return (new MailMessage)
             ->subject("Important Update Regarding Your {$brandName} Merchant Application")

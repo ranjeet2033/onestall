@@ -37,7 +37,7 @@ class MeeshoAdWorkflowTest extends TestCase
         parent::setUp();
         $this->seed(RolesAndPermissionsSeeder::class);
 
-        $this->sellerUser = User::factory()->create(['email' => 'ad.seller@allzone.in']);
+        $this->sellerUser = User::factory()->create(['email' => 'ad.seller@onestall.in']);
         $this->sellerUser->assignRole('seller_owner');
 
         $this->seller = Seller::factory()->create([

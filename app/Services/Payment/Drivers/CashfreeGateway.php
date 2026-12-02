@@ -19,27 +19,46 @@ class CashfreeGateway implements PaymentGatewayInterface
         return 'cashfree';
     }
 
+    public function getEnvironment(): string
+    {
+        $env = strtolower((string) Setting::get('cashfree_environment', config('services.cashfree.environment', 'sandbox')));
+        return $env === 'production' ? 'production' : 'sandbox';
+    }
+
     protected function getBaseUrl(): string
     {
-        $env = (string) Setting::get('cashfree_environment', config('services.cashfree.environment', 'sandbox'));
-        return $env === 'production'
+        return $this->getEnvironment() === 'production'
             ? 'https://api.cashfree.com/pg'
             : 'https://sandbox.cashfree.com/pg';
     }
 
     public function getAppId(): string
     {
-        return (string) Setting::get('cashfree_app_id', config('services.cashfree.app_id', 'cf_test_app_id'));
+        return (string) (Setting::get('cashfree_app_id') ?: config('services.cashfree.app_id', 'cf_test_app_id'));
     }
 
     public function getSecretKey(): string
     {
-        return (string) Setting::get('cashfree_secret_key', config('services.cashfree.secret_key', 'cf_test_secret_key'));
+        return (string) (Setting::get('cashfree_secret_key') ?: config('services.cashfree.secret_key', 'cf_test_secret_key'));
     }
 
     public function getApiVersion(): string
     {
-        return (string) Setting::get('cashfree_api_version', config('services.cashfree.api_version', '2023-08-01'));
+        return (string) (Setting::get('cashfree_api_version') ?: config('services.cashfree.api_version', '2023-08-01'));
+    }
+
+    /**
+     * Standard Cashfree API headers.
+     *
+     * @return array<string, string>
+     */
+    protected function headers(): array
+    {
+        return [
+            'x-client-id' => $this->getAppId(),
+            'x-client-secret' => $this->getSecretKey(),
+            'x-api-version' => $this->getApiVersion(),
+        ];
     }
 
     /**
@@ -47,15 +66,21 @@ class CashfreeGateway implements PaymentGatewayInterface
      */
     public function createOrder(Order $order, Payment $payment): array
     {
+        $rawPhone = (string) ($order->customer?->user?->phone ?? '9999999999');
+        $digitsPhone = preg_replace('/\D+/', '', $rawPhone) ?: '9999999999';
+        if (strlen($digitsPhone) > 10) {
+            $digitsPhone = substr($digitsPhone, -10);
+        }
+
         $payload = [
             'order_id' => $order->order_number,
-            'order_amount' => (float) $payment->amount,
+            'order_amount' => round((float) $payment->amount, 2),
             'order_currency' => $payment->currency ?: 'INR',
             'customer_details' => [
                 'customer_id' => (string) $order->customer_id,
                 'customer_name' => $order->customer?->user?->name ?? 'Shopper',
-                'customer_email' => $order->customer?->user?->email ?? 'shopper@allzone.in',
-                'customer_phone' => $order->customer?->user?->phone ?? '9999999999',
+                'customer_email' => $order->customer?->user?->email ?? 'shopper@onestall.in',
+                'customer_phone' => $digitsPhone,
             ],
             'order_meta' => [
                 'return_url' => route('payment.callback') . '?order_id={order_id}',
@@ -63,11 +88,8 @@ class CashfreeGateway implements PaymentGatewayInterface
             ],
         ];
 
-        $response = Http::withHeaders([
-            'x-client-id' => $this->getAppId(),
-            'x-client-secret' => $this->getSecretKey(),
-            'x-api-version' => $this->getApiVersion(),
-        ])->post("{$this->getBaseUrl()}/orders", $payload);
+        $response = Http::withHeaders($this->headers())
+            ->post("{$this->getBaseUrl()}/orders", $payload);
 
         if (!$response->successful()) {
             Log::error('Cashfree order creation failed', [
@@ -78,10 +100,12 @@ class CashfreeGateway implements PaymentGatewayInterface
             throw new RuntimeException('Failed to create Cashfree payment order: ' . ($response->json('message') ?? 'Gateway error'));
         }
 
-        $data = $response->json();
+        $data = (array) $response->json();
 
         return [
             'gateway_order_id' => (string) ($data['order_id'] ?? $order->order_number),
+            'payment_session_id' => $data['payment_session_id'] ?? null,
+            'environment' => $this->getEnvironment(),
             'amount' => (float) $payment->amount,
             'currency' => (string) ($data['order_currency'] ?? 'INR'),
             'raw' => $data,
@@ -89,7 +113,68 @@ class CashfreeGateway implements PaymentGatewayInterface
     }
 
     /**
-     * Verify payment signature.
+     * Fetch all payment attempts for a Cashfree order.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function fetchOrderPayments(string $orderId): array
+    {
+        $response = Http::withHeaders($this->headers())
+            ->get("{$this->getBaseUrl()}/orders/{$orderId}/payments");
+
+        if (!$response->successful()) {
+            Log::warning('Cashfree fetchOrderPayments failed', [
+                'order_id' => $orderId,
+                'status' => $response->status(),
+            ]);
+            return [];
+        }
+
+        $json = $response->json();
+        if (is_array($json) && array_is_list($json)) {
+            return $json;
+        }
+
+        return is_array($json) ? [$json] : [];
+    }
+
+    /**
+     * Resolve latest payment status for an order directly from Cashfree PG API.
+     *
+     * @return array{paid: bool, failed: bool, gateway_payment_id: ?string, message: string, raw: array<string, mixed>}
+     */
+    public function resolveVerifiedPayment(string $orderId): array
+    {
+        $attempts = $this->fetchOrderPayments($orderId);
+
+        foreach ($attempts as $attempt) {
+            $status = strtoupper((string) ($attempt['payment_status'] ?? ''));
+            if ($status === 'SUCCESS') {
+                return [
+                    'paid' => true,
+                    'failed' => false,
+                    'gateway_payment_id' => isset($attempt['cf_payment_id']) ? (string) $attempt['cf_payment_id'] : null,
+                    'message' => 'Cashfree payment verified successfully.',
+                    'raw' => $attempt,
+                ];
+            }
+        }
+
+        $latest = $attempts[0] ?? [];
+        $latestStatus = strtoupper((string) ($latest['payment_status'] ?? 'PENDING'));
+        $isFailed = in_array($latestStatus, ['FAILED', 'CANCELLED', 'USER_DROPPED', 'VOID'], true);
+
+        return [
+            'paid' => false,
+            'failed' => $isFailed,
+            'gateway_payment_id' => isset($latest['cf_payment_id']) ? (string) $latest['cf_payment_id'] : null,
+            'message' => $latest['payment_message'] ?? "Cashfree payment status: {$latestStatus}",
+            'raw' => $latest,
+        ];
+    }
+
+    /**
+     * Verify payment signature or server-side order status.
      */
     public function verifyPaymentSignature(array $attributes): bool
     {
@@ -97,24 +182,35 @@ class CashfreeGateway implements PaymentGatewayInterface
         $orderAmount = $attributes['order_amount'] ?? null;
         $signature = $attributes['signature'] ?? null;
 
-        if (!$orderId || !$signature) {
+        if (!$orderId) {
             return false;
         }
 
-        $dataToSign = "{$orderId}{$orderAmount}";
-        $expected = base64_encode(hash_hmac('sha256', $dataToSign, $this->getSecretKey(), true));
+        if ($signature) {
+            $dataToSign = "{$orderId}{$orderAmount}";
+            $expected = base64_encode(hash_hmac('sha256', $dataToSign, $this->getSecretKey(), true));
+            return hash_equals($expected, (string) $signature);
+        }
 
-        return hash_equals($expected, (string) $signature);
+        $resolved = $this->resolveVerifiedPayment((string) $orderId);
+        return $resolved['paid'];
     }
 
     /**
-     * Verify webhook signature.
+     * Verify webhook signature (supports Cashfree x-webhook-timestamp + rawBody and rawBody fallback).
      */
-    public function verifyWebhookSignature(string $rawBody, string $signature, ?string $secret = null): bool
+    public function verifyWebhookSignature(string $rawBody, string $signature, ?string $secret = null, ?string $timestamp = null): bool
     {
         $secretKey = $secret ?: $this->getSecretKey();
         if (empty($signature) || empty($secretKey)) {
             return false;
+        }
+
+        if (!empty($timestamp)) {
+            $expectedWithTimestamp = base64_encode(hash_hmac('sha256', $timestamp . $rawBody, $secretKey, true));
+            if (hash_equals($expectedWithTimestamp, $signature)) {
+                return true;
+            }
         }
 
         $expected = base64_encode(hash_hmac('sha256', $rawBody, $secretKey, true));
@@ -189,13 +285,18 @@ class CashfreeGateway implements PaymentGatewayInterface
 
     public function fetchPayment(string $gatewayPaymentId): array
     {
-        $response = Http::withHeaders([
-            'x-client-id' => $this->getAppId(),
-            'x-client-secret' => $this->getSecretKey(),
-            'x-api-version' => $this->getApiVersion(),
-        ])->get("{$this->getBaseUrl()}/payments/{$gatewayPaymentId}");
+        $response = Http::withHeaders($this->headers())
+            ->get("{$this->getBaseUrl()}/payments/{$gatewayPaymentId}");
 
-        return $response->json() ?? [];
+        $data = (array) ($response->json() ?? []);
+        if (!isset($data['status']) && isset($data['payment_status'])) {
+            $data['status'] = strtolower((string) $data['payment_status']);
+        }
+        if (!isset($data['amount']) && isset($data['payment_amount'])) {
+            $data['amount'] = (float) $data['payment_amount'];
+        }
+
+        return $data;
     }
 
     public function fetchRefund(string $gatewayRefundId): array

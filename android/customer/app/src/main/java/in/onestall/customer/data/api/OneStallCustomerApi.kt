@@ -1,14 +1,14 @@
-package in.allzone.customer.data.api
+package in.onestall.customer.data.api
 
-import in.allzone.customer.data.models.*
+import in.onestall.customer.data.models.*
 import retrofit2.Response
 import retrofit2.http.*
 
 /**
- * ALLZONE Customer Mobile App Retrofit REST API Interface.
- * Connects directly to ALLZONE Laravel Backend (/api/v1/).
+ * OneStall Customer Mobile App Retrofit REST API Interface.
+ * Connects directly to OneStall Laravel Backend (/api/v1/).
  */
-interface AllZoneCustomerApi {
+interface OneStallCustomerApi {
 
     // 1. App Configuration & Metadata
     @GET("config")

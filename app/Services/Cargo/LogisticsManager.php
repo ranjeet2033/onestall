@@ -23,7 +23,6 @@ class LogisticsManager implements LogisticsProvider
     ) {
         $this->drivers['cargo'] = $this->cargoProvider;
         $this->drivers['onestall_cargo'] = $this->cargoProvider;
-        $this->drivers['allzone_cargo'] = $this->cargoProvider;
         $this->drivers['shiprocket'] = $this->shiprocketProvider;
     }
 

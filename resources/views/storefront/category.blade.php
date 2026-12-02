@@ -69,7 +69,7 @@
 
                     <!-- Category Description -->
                     <p class="text-xs sm:text-sm text-slate-300 font-normal leading-relaxed line-clamp-2 sm:line-clamp-none max-w-2xl">
-                        {{ $category->meta_description ?: $category->description ?: ('Explore verified ' . $category->name . ' with 100% genuine brand warranty, local store inventory, and certified doorstep installation on ALLZONE.') }}
+                        {{ $category->meta_description ?: $category->description ?: ('Explore verified ' . $category->name . ' with 100% genuine brand warranty, local store inventory, and certified doorstep installation on OneStall.') }}
                     </p>
 
                     <!-- Trust Indicators & Quick CTA (Desktop/Tablet) -->

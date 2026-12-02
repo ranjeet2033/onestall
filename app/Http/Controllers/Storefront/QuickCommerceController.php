@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Order;
 use App\Services\QuickCommerce\QuickCommerceService;
+use App\Services\Storefront\LocationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -19,11 +20,41 @@ class QuickCommerceController extends Controller
     ) {}
 
     /**
-     * Quick Commerce Discovery Portal (/quick) - Unified to Electronics Catalog.
+     * Quick Commerce Discovery Portal (/quick) - 10-25 min Hyperlocal Express Delivery.
      */
-    public function index(Request $request): \Illuminate\Http\RedirectResponse
+    public function index(Request $request): View
     {
-        return redirect()->route('search');
+        $location = app(LocationService::class)->getCurrentLocation($request);
+
+        $lat = $request->filled('lat')
+            ? (float) $request->query('lat')
+            : (float) ($location['lat'] ?? setting('default_lat', 12.9716));
+        $lng = $request->filled('lng')
+            ? (float) $request->query('lng')
+            : (float) ($location['lng'] ?? setting('default_lng', 77.5946));
+
+        $selectedCategory = $request->filled('category') ? trim((string) $request->query('category')) : null;
+        $searchQuery = $request->filled('q') ? trim((string) $request->query('q')) : null;
+
+        $nearbyStores = $this->quickService->getNearbyQuickStores($lat, $lng);
+        $products = $this->quickService->getQuickEligibleProducts($lat, $lng, $selectedCategory, $searchQuery);
+
+        $categories = Category::query()
+            ->where('is_active', true)
+            ->whereNull('parent_id')
+            ->orderBy('sort_order')
+            ->get(['id', 'name', 'slug']);
+
+        return view('storefront.quick.index', [
+            'lat' => $lat,
+            'lng' => $lng,
+            'location' => $location,
+            'nearbyStores' => $nearbyStores,
+            'categories' => $categories,
+            'selectedCategory' => $selectedCategory,
+            'searchQuery' => $searchQuery,
+            'products' => $products,
+        ]);
     }
 
     /**
@@ -80,7 +111,7 @@ class QuickCommerceController extends Controller
             'package_status' => $quickFulfilment->status,
             'estimated_delivery_at' => $quickFulfilment->estimated_delivery_at?->toIso8601String(),
             'store' => [
-                'name' => setting('name', 'ALLZONE') . ' Fulfillment Hub',
+                'name' => setting('name', 'OneStall') . ' Fulfillment Hub',
                 'lat' => $storeLoc?->lat ? (float) $storeLoc->lat : 12.9716,
                 'lng' => $storeLoc?->lng ? (float) $storeLoc->lng : 77.5946,
                 'address' => $storeLoc?->address ?? '',

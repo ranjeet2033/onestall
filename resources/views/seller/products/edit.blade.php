@@ -65,7 +65,7 @@
     checkSkuUrl: '{{ route("seller.products.check_sku") }}'
 })">
 
-    <!-- ALLZONE Royal Blue Hero Banner (Pixel-Perfect Match with Add Product Page) -->
+    <!-- OneStall Royal Blue Hero Banner (Pixel-Perfect Match with Add Product Page) -->
     <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0044A8] via-[#0056D2] to-[#1D74F5] p-5 sm:p-6 text-white shadow-md shadow-blue-700/15">
         <div class="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div class="flex items-center space-x-4">
@@ -1234,11 +1234,34 @@
             </div>
         </div>
 
-        <!-- Hidden input containers for SEO, logistics & standard features -->
+        <!-- Hidden input containers for SEO & standard features -->
         <input type="hidden" name="meta_title" x-model="metaTitle" />
         <input type="hidden" name="meta_description" x-model="metaDesc" />
-        <input type="hidden" name="is_quick_capable" value="1" />
         <input type="hidden" name="is_cod_allowed" value="1" />
+
+        <!-- Fulfillment & Quick Commerce Eligibility -->
+        <div class="mt-4 p-4 rounded-2xl bg-amber-50/70 border border-amber-200 flex items-center justify-between gap-4">
+            <div>
+                <h4 class="text-xs font-black text-slate-900 flex items-center space-x-1.5">
+                    <span>⚡</span>
+                    <span>Quick Commerce 10-25 Min Express Eligibility</span>
+                </h4>
+                <p class="text-[11px] text-slate-600 mt-0.5">
+                    Allow nearby Quick-enabled hubs and outlets to dispatch this product in 10-25 minutes when local stock is available.
+                </p>
+            </div>
+            <label class="inline-flex items-center space-x-2 shrink-0 cursor-pointer">
+                <input type="hidden" name="is_quick_capable" value="0" />
+                <input
+                    type="checkbox"
+                    name="is_quick_capable"
+                    value="1"
+                    {{ old('is_quick_capable', $product->is_quick_capable) ? 'checked' : '' }}
+                    class="w-4 h-4 rounded border-amber-300 text-amber-600 focus:ring-amber-500"
+                />
+                <span class="text-xs font-bold text-slate-800">Enable Express</span>
+            </label>
+        </div>
         <!-- Dedicated Picker Input for file browsing (cleared after each pick without clearing form data) -->
         <input type="file" id="picker-media-input" multiple accept="image/jpeg,image/png,image/webp,video/mp4" @change="handleFileSelect($event)" class="hidden" />
         <!-- Form Payload Holder (synced from Alpine mediaFiles on change & before submit) -->

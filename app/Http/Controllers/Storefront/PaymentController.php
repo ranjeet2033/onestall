@@ -72,9 +72,9 @@ class PaymentController extends Controller
         }
 
         $gatewayOrderId = $request->input('razorpay_order_id') ?? $request->input('order_id');
-        $gatewayPaymentId = $request->input('razorpay_payment_id') ?? $request->input('payment_id');
+        $gatewayPaymentId = $request->input('razorpay_payment_id') ?? $request->input('payment_id') ?? $request->input('cf_payment_id');
 
-        if (!$gatewayOrderId || !$gatewayPaymentId) {
+        if (!$gatewayOrderId) {
             return redirect()->route('cart.index')->with('error', 'Incomplete payment response from gateway.');
         }
 
@@ -87,6 +87,25 @@ class PaymentController extends Controller
         }
 
         $gateway = $this->gatewayManager->driver($payment->gateway);
+
+        // Cashfree redirect callback returns ?order_id=...; verify payment status via Cashfree PG API
+        if ($payment->gateway === 'cashfree' && !$gatewayPaymentId && !$request->has('signature')) {
+            if ($gateway instanceof \App\Services\Payment\Drivers\CashfreeGateway) {
+                $resolved = $gateway->resolveVerifiedPayment((string) $gatewayOrderId);
+                if ($resolved['paid'] && $resolved['gateway_payment_id']) {
+                    $this->paymentService->handlePaymentSuccess($payment, $resolved['gateway_payment_id'], $resolved['raw']);
+                    return redirect()->route('checkout.success', $order->order_number)->with('success', 'Payment verified successfully!');
+                }
+
+                $this->paymentService->handlePaymentFailure($payment, $resolved['message'], $resolved['raw']);
+                return redirect()->route('payment.retry', $order->order_number)
+                    ->with('error', $resolved['message']);
+            }
+        }
+
+        if (!$gatewayPaymentId) {
+            return redirect()->route('cart.index')->with('error', 'Incomplete payment response from gateway.');
+        }
 
         // Server-side signature verification (Never trust the frontend alone!)
         $isValid = $gateway->verifyPaymentSignature($payload);
@@ -136,9 +155,14 @@ class PaymentController extends Controller
             ?? $request->header('x-webhook-signature')
             ?? $request->header('x-cashfree-signature')
             ?? '';
+        $timestamp = $request->header('x-webhook-timestamp');
 
         // 1. Signature Verification
-        if (!$gatewayDriver->verifyWebhookSignature($rawBody, $signature)) {
+        $signatureOk = $gatewayDriver instanceof \App\Services\Payment\Drivers\CashfreeGateway
+            ? $gatewayDriver->verifyWebhookSignature($rawBody, $signature, null, $timestamp)
+            : $gatewayDriver->verifyWebhookSignature($rawBody, $signature);
+
+        if (!$signatureOk) {
             Log::warning("Unauthorized webhook received for gateway [{$gateway}]: invalid signature", [
                 'ip' => $request->ip(),
             ]);

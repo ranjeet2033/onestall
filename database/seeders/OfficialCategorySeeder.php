@@ -11,7 +11,7 @@ use Illuminate\Support\Str;
 class OfficialCategorySeeder extends Seeder
 {
     /**
-     * Run the database seeds for official ALLZONE category & subcategory structure.
+     * Run the database seeds for official OneStall category & subcategory structure.
      */
     public function run(): void
     {
@@ -247,8 +247,8 @@ class OfficialCategorySeeder extends Seeder
                     'is_active' => true,
                     'is_quick_eligible' => false,
                     'sort_order' => $mainSort++,
-                    'meta_title' => "{$mainName} Online - Best Prices & Offers | ALLZONE",
-                    'meta_description' => "Explore wide range of {$mainName} on ALLZONE. Verified sellers, genuine quality, and reliable doorstep delivery.",
+                    'meta_title' => "{$mainName} Online - Best Prices & Offers | OneStall",
+                    'meta_description' => "Explore wide range of {$mainName} on OneStall. Verified sellers, genuine quality, and reliable doorstep delivery.",
                 ]
             );
 
@@ -275,8 +275,8 @@ class OfficialCategorySeeder extends Seeder
                         'is_active' => true,
                         'is_quick_eligible' => false,
                         'sort_order' => $subSort++,
-                        'meta_title' => "Buy {$subName} Online | ALLZONE {$mainName}",
-                        'meta_description' => "Shop latest {$subName} online at unbeatable prices on ALLZONE. Assured delivery & genuine brands.",
+                        'meta_title' => "Buy {$subName} Online | OneStall {$mainName}",
+                        'meta_description' => "Shop latest {$subName} online at unbeatable prices on OneStall. Assured delivery & genuine brands.",
                     ]
                 );
             }

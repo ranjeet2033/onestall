@@ -97,8 +97,8 @@ class CleanAndSeedCatalogueSeeder extends Seeder
                         'name' => $bName,
                         'logo' => $bLogo,
                         'is_verified' => true,
-                        'meta_title' => "{$bName} Official Store - ALLZONE Assured",
-                        'meta_description' => "Shop 100% genuine {$bName} products online on ALLZONE with brand warranty and fast delivery.",
+                        'meta_title' => "{$bName} Official Store - OneStall Assured",
+                        'meta_description' => "Shop 100% genuine {$bName} products online on OneStall with brand warranty and fast delivery.",
                     ]
                 );
             }
@@ -202,8 +202,8 @@ class CleanAndSeedCatalogueSeeder extends Seeder
                         'is_returnable' => true,
                         'is_cod_allowed' => true,
                         'is_quick_capable' => false,
-                        'meta_title' => 'Apple Watch Series 9 GPS 45mm Online | ALLZONE Assured',
-                        'meta_description' => 'Buy Apple Watch Series 9 GPS 45mm online at best price with 1-year brand warranty on ALLZONE.',
+                        'meta_title' => 'Apple Watch Series 9 GPS 45mm Online | OneStall Assured',
+                        'meta_description' => 'Buy Apple Watch Series 9 GPS 45mm online at best price with 1-year brand warranty on OneStall.',
                     ]
                 );
 
@@ -266,8 +266,8 @@ class CleanAndSeedCatalogueSeeder extends Seeder
                         'is_returnable' => true,
                         'is_cod_allowed' => true,
                         'is_quick_capable' => false,
-                        'meta_title' => 'Samsung Galaxy Watch 6 Bluetooth 44mm | ALLZONE',
-                        'meta_description' => 'Buy Samsung Galaxy Watch 6 with Sapphire Crystal display and comprehensive health tracking on ALLZONE.',
+                        'meta_title' => 'Samsung Galaxy Watch 6 Bluetooth 44mm | OneStall',
+                        'meta_description' => 'Buy Samsung Galaxy Watch 6 with Sapphire Crystal display and comprehensive health tracking on OneStall.',
                     ]
                 );
 

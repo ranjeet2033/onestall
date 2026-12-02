@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ $title ?? 'Sign In' }} - {{ setting('name', 'ALLZONE') }}</title>
+    <title>{{ $title ?? 'Sign In' }} - {{ setting('name', 'OneStall') }}</title>
 
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}?v=2">
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon.png') }}?v=2">
@@ -33,7 +33,7 @@
         <script type="module" src="{{ asset('build/' . $buildJs) }}"></script>
     @endif
 
-    <!-- Tailwind CSS with ALLZONE Royal Blue Brand System -->
+    <!-- Tailwind CSS with OneStall Royal Blue Brand System -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -105,40 +105,40 @@
         $isSeller = request()->routeIs('seller.*') || request()->is('seller*');
         
         if ($isAdmin) {
-            $portalLogo = asset('images/allzone-admin-logo.jpg');
+            $portalLogo = asset('images/onestall-logo.jpg');
             $portalBadge = '🛡️ Enterprise Administration Console';
             $portalTitle = 'Platform Command & Operations';
-            $portalDesc = 'Full-scale governance of merchants, catalog moderation, settlements, and Shiprocket logistics.';
+            $portalDesc = 'Full-scale governance of merchants, catalog moderation, settlements, and OneStall Cargo / Shiprocket logistics.';
             $portalFeatures = [
                 ['icon' => '⚡', 'title' => 'Real-Time Telemetry', 'desc' => 'Live sales, order velocity & seller metrics'],
-                ['icon' => '📦', 'title' => 'Shiprocket Logistics Hub', 'desc' => 'AWB creation, dispatch queues & tracking'],
+                ['icon' => '📦', 'title' => 'Logistics & Cargo Hub', 'desc' => 'AWB creation, dispatch queues & tracking'],
                 ['icon' => '🔒', 'title' => 'Bank-Grade Security', 'desc' => 'Role-based access with cryptographic audit trails']
             ];
         } elseif ($isSeller) {
-            $portalLogo = asset('images/allzone-seller-logo.jpg');
+            $portalLogo = asset('images/onestall-logo.jpg');
             $portalBadge = '🏪 Merchant & Brand Studio';
             $portalTitle = 'Grow Your E-Commerce Business';
             $portalDesc = 'Manage product catalogs, track orders, request instant courier pickups, and review weekly automated payouts.';
             $portalFeatures = [
                 ['icon' => '🚀', 'title' => '0% Listing Friction', 'desc' => 'Publish products with instant catalog tools'],
-                ['icon' => '🚚', 'title' => 'Automated Shiprocket Logistics', 'desc' => 'Doorstep courier pickup across 29,000+ pin codes'],
+                ['icon' => '🚚', 'title' => 'Automated Cargo Logistics', 'desc' => 'Doorstep courier pickup across 29,000+ pin codes'],
                 ['icon' => '💰', 'title' => 'Transparent Settlements', 'desc' => 'Fast payouts directly to your verified bank account']
             ];
         } else {
-            $portalLogo = asset('images/allzone-official-logo.jpg');
+            $portalLogo = asset('images/onestall-logo.jpg');
             $portalBadge = '✨ India\'s Trusted Marketplace';
-            $portalTitle = 'Shop Smart, Live Better';
+            $portalTitle = 'India\'s Trusted Marketplace';
             $portalDesc = 'Discover top electronics, appliances, and lifestyle products with manufacturer warranty and express delivery.';
             $portalFeatures = [
                 ['icon' => '🛡️', 'title' => '100% Genuine Brand Stock', 'desc' => 'Direct from verified merchants with valid GST bills'],
                 ['icon' => '⚡', 'title' => 'Doorstep Express Dispatch', 'desc' => 'Fast delivery with real-time SMS & online tracking'],
-                ['icon' => '🔄', 'title' => '7-Day Easy Replacements', 'desc' => 'Hassle-free support by SK Refrigeration']
+                ['icon' => '🔄', 'title' => '7-Day Easy Replacements', 'desc' => 'Hassle-free customer care & warranty support']
             ];
         }
     @endphp
 
     <div class="min-h-screen flex flex-col lg:flex-row bg-[#F4F7FB]">
-        <!-- Left Side: ALLZONE Royal Blue Brand Showcase -->
+        <!-- Left Side: OneStall Royal Blue Brand Showcase -->
         <div class="hidden lg:flex lg:w-1/2 min-h-screen relative bg-gradient-to-br from-[#003B95] via-[#0056D2] to-[#0A66C2] p-8 xl:p-12 flex-col justify-between overflow-hidden shadow-2xl flex-shrink-0">
             <!-- Background Radial Glow -->
             <div class="absolute -top-32 -left-32 w-96 h-96 bg-white/10 rounded-full blur-3xl pointer-events-none"></div>
@@ -147,8 +147,7 @@
             <!-- Top Brand Minimal Tag -->
             <div class="relative z-10 flex items-center justify-between">
                 <a href="{{ route('home') }}" class="flex items-center space-x-2.5 group">
-                    <img src="{{ asset('images/allzone-official-logo.jpg') }}" alt="ALLZONE" class="w-8 h-8 rounded-lg object-contain bg-white p-0.5 shadow-sm border border-white/20">
-                    <span class="text-lg font-black tracking-tight text-white block">{{ setting('name', 'ALLZONE') }}</span>
+                    <img src="{{ asset('images/onestall-logo.jpg') }}" alt="{{ setting('name', 'OneStall') }}" class="h-10 w-auto rounded-lg object-contain bg-white px-2 py-1 shadow-sm border border-white/20">
                 </a>
                 <span class="text-[11px] font-semibold text-blue-100 bg-white/10 px-2.5 py-0.5 rounded-full border border-white/15">
                     Official Marketplace
@@ -159,8 +158,8 @@
             <div class="relative z-10 my-auto py-4 max-w-sm mx-auto w-full space-y-4">
                 <!-- Compact Mascot Frame -->
                 <div class="relative mx-auto flex justify-center">
-                    <div class="p-2 bg-white/20 backdrop-blur-xl rounded-2xl border border-white/30 shadow-lg shadow-blue-950/20 hover:scale-105 transition-all duration-300">
-                        <img src="{{ $portalLogo }}" alt="{{ $portalTitle }}" class="w-20 h-20 sm:w-24 sm:h-24 object-contain rounded-xl shadow-xs bg-white p-0.5">
+                    <div class="p-2.5 bg-white/20 backdrop-blur-xl rounded-2xl border border-white/30 shadow-lg shadow-blue-950/20 hover:scale-105 transition-all duration-300">
+                        <img src="{{ $portalLogo }}" alt="{{ $portalTitle }}" class="h-14 sm:h-16 w-auto object-contain rounded-xl shadow-xs bg-white px-3 py-1.5">
                     </div>
                 </div>
 
@@ -197,7 +196,7 @@
                     <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                     <span class="font-semibold text-white">Bank-Grade 256-bit SSL</span>
                 </div>
-                <span>&copy; {{ date('Y') }} {{ setting('company_name', 'SK Refrigeration') }}</span>
+                <span>&copy; {{ date('Y') }} {{ setting('name', 'OneStall') }}</span>
             </div>
         </div>
 
@@ -206,9 +205,8 @@
             <!-- Mobile Brand Header & Desktop Top Bar -->
             <div class="flex items-center justify-between pb-4 max-w-2xl mx-auto w-full">
                 <a href="{{ route('home') }}" class="flex items-center space-x-2 lg:hidden">
-                    <img src="{{ $portalLogo }}" alt="ALLZONE" class="w-9 h-9 rounded-xl object-contain bg-white p-0.5 shadow-xs shrink-0 border border-slate-200">
+                    <img src="{{ $portalLogo }}" alt="{{ setting('name', 'OneStall') }}" class="h-9 w-auto rounded-xl object-contain bg-white px-2 py-1 shadow-xs shrink-0 border border-slate-200">
                     <div>
-                        <span class="text-sm font-black text-slate-900 block leading-tight">{{ setting('name', 'ALLZONE') }}</span>
                         <span class="text-[10px] font-semibold text-slate-500 block leading-tight">{{ $portalBadge }}</span>
                     </div>
                 </a>
@@ -229,7 +227,7 @@
 
             <!-- Bottom Disclaimer -->
             <div class="pt-4 border-t border-slate-200/80 text-center text-xs text-slate-500 max-w-2xl mx-auto w-full">
-                Protected by {{ setting('name', 'ALLZONE') }} Enterprise Security &bull; Managed by {{ setting('company_name', 'SK Refrigeration') }}
+                Protected by {{ setting('name', 'OneStall') }} Enterprise Security &bull; Verified Multi-Vendor Marketplace
             </div>
         </div>
     </div>

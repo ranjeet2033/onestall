@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ $title ?? 'Admin Command Central' }} - {{ setting('name', 'ALLZONE') }}</title>
+    <title>{{ $title ?? 'Admin Command Central' }} - {{ setting('name', 'OneStall') }}</title>
 
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}?v=2">
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon.png') }}?v=2">
@@ -30,13 +30,8 @@
         <!-- Brand Header -->
         <div class="h-16 flex items-center justify-between px-6 border-b border-slate-100">
             <a href="{{ route('admin.dashboard') }}" class="flex items-center space-x-3">
-                <div class="w-9 h-9 rounded-xl bg-gradient-to-r from-[#0044A8] to-[#0056D2] flex items-center justify-center text-white font-black text-sm shadow-md shadow-blue-600/30 tracking-tighter">
-                    AZ
-                </div>
-                <div>
-                    <span class="text-base font-black text-slate-900 tracking-tight">{{ setting('name', 'ALLZONE') }}</span>
-                    <span class="text-[10px] uppercase font-bold tracking-widest text-[#0056D2] block -mt-1">Super Admin</span>
-                </div>
+                <img src="{{ asset('images/onestall-logo.jpg') }}" alt="{{ setting('name', 'OneStall') }}" class="h-9 w-auto rounded-lg object-contain bg-white px-1.5 py-0.5 border border-slate-200 shadow-xs">
+                <span class="text-[10px] uppercase font-bold tracking-widest text-[#0056D2] block">Super Admin</span>
             </a>
             <button @click="sidebarOpen = false" class="lg:hidden text-slate-400 hover:text-slate-700">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -83,7 +78,7 @@
                 </form>
             </div>
             <div class="text-[11px] text-slate-400 font-mono truncate">
-                {{ auth()->user()->email ?? 'admin@allzone.in' }}
+                {{ auth()->user()->email ?? 'admin@onestall.in' }}
             </div>
         </div>
     </aside>

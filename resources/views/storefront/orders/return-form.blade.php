@@ -65,7 +65,7 @@
                     </div>
                     <div class="flex-1 min-w-0">
                         <div class="text-[10px] uppercase font-bold text-blue-600 tracking-wider">
-                            {{ setting('name', 'ALLZONE') }} Assured Replacement &amp; Returns
+                            {{ setting('name', 'OneStall') }} Assured Replacement &amp; Returns
                         </div>
                         <h2 class="text-sm font-black text-slate-900 truncate mt-0.5">{{ $item->title }}</h2>
                         <div class="text-xs text-slate-500 mt-0.5">
@@ -168,7 +168,7 @@
                             <input type="radio" name="refund_mode" value="wallet" x-model="refundMode" class="mt-0.5 text-blue-600 focus:ring-blue-600">
                             <div>
                                 <div class="text-xs font-black text-slate-900 flex items-center space-x-1.5">
-                                    <span>{{ setting('name', 'ALLZONE') }} Wallet Credit</span>
+                                    <span>{{ setting('name', 'OneStall') }} Wallet Credit</span>
                                     <span class="px-1.5 py-0.5 text-[9px] font-bold bg-emerald-100 text-emerald-800 rounded">Instant</span>
                                 </div>
                                 <div class="text-[10px] text-slate-500 mt-0.5">Instant credit usable immediately on any future purchases without checkout friction.</div>

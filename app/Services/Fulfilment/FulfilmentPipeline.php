@@ -252,7 +252,7 @@ class FulfilmentPipeline
 
             if (!isset($groupsMap[$groupKey])) {
                 $seller = Seller::find($match->sellerId);
-                $sellerName = $seller?->business_name ?? (setting('name', 'ALLZONE') . ' Merchant');
+                $sellerName = $seller?->business_name ?? (setting('name', 'OneStall') . ' Merchant');
 
                 $badge = ($match->fulfilmentType === FulfilmentType::QUICK)
                     ? '⚡ 15-30m Quick Delivery'

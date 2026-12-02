@@ -2,7 +2,7 @@
 
 @section('hideBottomNav', 'true')
 
-@section('title', 'Secure Checkout - ' . setting('name', 'ALLZONE'))
+@section('title', 'Secure Checkout - ' . setting('name', 'OneStall'))
 
 @section('content')
 <div class="min-h-screen bg-slate-50 py-6 sm:py-10"
@@ -242,7 +242,7 @@
                                                 {{ $index + 1 }}
                                             </span>
                                             <div>
-                                                <span class="text-xs font-black text-slate-900">Package {{ $index + 1 }}: {{ setting('name', 'ALLZONE') }} Assured</span>
+                                                <span class="text-xs font-black text-slate-900">Package {{ $index + 1 }}: {{ setting('name', 'OneStall') }} Assured</span>
                                                 <span class="text-[11px] text-slate-500">(Shiprocket Express Courier)</span>
                                             </div>
                                         </div>
@@ -309,7 +309,7 @@
                                             <span>UPI / Credit & Debit Cards / NetBanking / Wallets</span>
                                             <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-600 text-white">Recommended</span>
                                         </div>
-                                        <div class="text-[11px] text-slate-500 mt-0.5">Instant confirmation & priority dispatch via Razorpay gateway</div>
+                                        <div class="text-[11px] text-slate-500 mt-0.5">Instant confirmation &amp; priority dispatch via Cashfree gateway</div>
                                     </div>
                                 </div>
 
@@ -363,7 +363,7 @@
                                            class="w-4 h-4 text-emerald-600 focus:ring-emerald-500">
                                     <div>
                                         <div class="text-xs sm:text-sm font-extrabold text-slate-900 flex items-center space-x-2">
-                                            <span>ALLZONE Digital Wallet</span>
+                                            <span>OneStall Digital Wallet</span>
                                             <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {{ $walletEligible ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700' }}">
                                                 Balance: {{ format_currency($walletBal) }}
                                             </span>

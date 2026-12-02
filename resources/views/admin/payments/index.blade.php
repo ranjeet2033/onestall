@@ -62,7 +62,7 @@
         <!-- Gateway Pills Row -->
         <div class="flex items-center space-x-2 overflow-x-auto pb-1">
             @php $currentGateway = request('gateway', 'all'); @endphp
-            @foreach(['all' => 'All Gateways', 'razorpay' => 'Razorpay', 'cashfree' => 'Cashfree', 'cod' => 'COD'] as $key => $label)
+            @foreach(['all' => 'All Gateways', 'cashfree' => 'Cashfree', 'razorpay' => 'Razorpay', 'cod' => 'COD'] as $key => $label)
                 <a 
                     href="{{ route('admin.payments.index', array_merge(request()->query(), ['gateway' => $key, 'page' => 1])) }}" 
                     class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition {{ $currentGateway === $key ? 'bg-indigo-600 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700' }}"

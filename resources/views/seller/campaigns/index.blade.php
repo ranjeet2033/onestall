@@ -53,7 +53,7 @@
                     Advertisements & Catalog Promotions
                 </h1>
                 <p class="text-sm sm:text-base text-blue-100 font-medium">
-                    Boost your catalog visibility across ALLZONE search, category pages, and high-converting recommendation carousels.
+                    Boost your catalog visibility across OneStall search, category pages, and high-converting recommendation carousels.
                 </p>
             </div>
 
@@ -456,7 +456,7 @@
                             </div>
                             <div>
                                 <h3 class="text-lg font-black tracking-tight" id="modal-title">Launch Meesho-Style Ad Campaign</h3>
-                                <p class="text-xs text-blue-100 font-medium">Select catalogs, set daily budget, and ALLZONE AI optimizes reach</p>
+                                <p class="text-xs text-blue-100 font-medium">Select catalogs, set daily budget, and OneStall AI optimizes reach</p>
                             </div>
                         </div>
                         <button 
@@ -773,7 +773,7 @@
                                     </div>
                                     <div>
                                         <div class="text-xs font-black text-slate-900 uppercase tracking-wider">Estimated Impact</div>
-                                        <div class="text-[10px] text-slate-500">Based on ALLZONE seller data</div>
+                                        <div class="text-[10px] text-slate-500">Based on OneStall seller data</div>
                                     </div>
                                 </div>
 

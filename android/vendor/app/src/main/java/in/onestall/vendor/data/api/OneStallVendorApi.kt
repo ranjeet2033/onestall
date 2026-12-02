@@ -1,14 +1,14 @@
-package in.allzone.vendor.data.api
+package in.onestall.vendor.data.api
 
-import in.allzone.vendor.data.models.*
+import in.onestall.vendor.data.models.*
 import retrofit2.Response
 import retrofit2.http.*
 
 /**
- * ALLZONE Vendor / Seller Partner Mobile App Retrofit REST API.
- * Connects directly to ALLZONE Laravel Backend (/api/v1/vendor/).
+ * OneStall Vendor / Seller Partner Mobile App Retrofit REST API.
+ * Connects directly to OneStall Laravel Backend (/api/v1/vendor/).
  */
-interface AllZoneVendorApi {
+interface OneStallVendorApi {
 
     // 1. Authentication & Onboarding
     @POST("vendor/login")

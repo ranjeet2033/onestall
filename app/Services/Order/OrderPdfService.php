@@ -61,7 +61,7 @@ class OrderPdfService
 
         $snapshot = $order->address_snapshot ?? [];
         $customerState = trim((string) ($snapshot['state'] ?? 'Karnataka'));
-        $originState = 'Karnataka'; // SK Refrigeration registered platform state
+        $originState = 'Karnataka'; // Registered platform state
         $isIntraState = (strcasecmp($customerState, $originState) === 0 || empty($customerState));
 
         $stateCodes = [
@@ -233,7 +233,7 @@ class OrderPdfService
                 'fo' => $fo,
                 'package_number' => $fo->fulfilment_order_number,
                 'fulfilment_type' => $fo->fulfilment_type->label(),
-                'seller_name' => $fo->seller?->business_name ?? 'ALLZONE Official Direct',
+                'seller_name' => $fo->seller?->business_name ?? 'OneStall Official Direct',
                 'store_name' => $fo->store?->name,
                 'items' => $itemsData,
             ];

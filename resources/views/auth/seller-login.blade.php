@@ -116,7 +116,7 @@
     <!-- Footer Links -->
     <div class="pt-4 text-center border-t border-slate-100 space-y-2">
         <p class="text-xs text-slate-500">
-            New to {{ setting('name', 'ALLZONE') }} Merchant Network? 
+            New to {{ setting('name', 'OneStall') }} Merchant Network? 
             <a href="{{ route('seller.register') }}" class="font-bold text-[#0056D2] hover:text-[#0044A8]">
                 Register as a Seller &rarr;
             </a>

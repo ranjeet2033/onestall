@@ -129,7 +129,7 @@ class CampaignController extends Controller
         $campaign->products()->sync($validated['product_ids']);
 
         return redirect()->route('seller.campaigns.index')
-            ->with('success', "Campaign '{$campaign->name}' launched successfully! Your product ads are now live across ALLZONE.");
+            ->with('success', "Campaign '{$campaign->name}' launched successfully! Your product ads are now live across OneStall.");
     }
 
     /**

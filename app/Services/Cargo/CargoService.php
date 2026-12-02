@@ -23,7 +23,7 @@ class CargoService
      */
     public function generateWaybill(): string
     {
-        $prefix = (string) Setting::get('cargo_tracking_prefix', config('allzone.cargo_tracking_prefix', config('onestall.cargo_tracking_prefix', 'AZL-')));
+        $prefix = (string) Setting::get('cargo_tracking_prefix', config('onestall.cargo_tracking_prefix', 'OSC-'));
 
         return $prefix . now()->format('Ymd') . '-' . strtoupper(Str::random(6));
     }
@@ -52,7 +52,7 @@ class CargoService
     {
         $waybill = null;
         $trackingNumber = null;
-        $courier = 'ALLZONE Cargo Logistics';
+        $courier = 'OneStall Cargo Logistics';
         $status = 'reverse_pickup_scheduled';
 
         if ($this->provider) {

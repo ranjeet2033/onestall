@@ -58,7 +58,7 @@ class BrandAuthorizationTest extends TestCase
             'status' => 'active',
         ]);
 
-        $this->adminUser = User::factory()->create(['email' => 'admin.brand@allzone.in']);
+        $this->adminUser = User::factory()->create(['email' => 'admin.brand@onestall.in']);
         $this->adminUser->assignRole('super_admin');
 
         $this->category = Category::factory()->create([

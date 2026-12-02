@@ -75,7 +75,7 @@ class ShiprocketClient
         }
 
         if ($this->isFakeMode()) {
-            return 'sr_fake_jwt_token_' . md5($this->email ?: 'allzone_sandbox');
+            return 'sr_fake_jwt_token_' . md5($this->email ?: 'onestall_sandbox');
         }
 
         if (empty($this->email) || empty($this->password)) {

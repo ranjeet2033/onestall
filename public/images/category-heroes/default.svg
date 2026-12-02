@@ -51,7 +51,7 @@
         <rect x="25" y="160" width="35" height="3" rx="1.5" fill="#FFFFFF" opacity="0.8"/>
     </g>
 
-    <!-- Floating Badge: ALLZONE Verified -->
+    <!-- Floating Badge: OneStall Verified -->
     <g transform="translate(305, 230)">
         <rect x="0" y="0" width="140" height="30" rx="15" fill="#0B1329" fill-opacity="0.9" stroke="#38BDF8" stroke-width="1.2"/>
         <text x="16" y="19" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="10" font-weight="800" fill="#38BDF8">⚡ Verified Electronics</text>

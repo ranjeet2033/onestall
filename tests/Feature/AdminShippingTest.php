@@ -90,7 +90,7 @@ class AdminShippingTest extends TestCase
             'free_shipping_threshold' => 699.00,
             'standard_base_fee' => 45.00,
             'rto_max_attempts' => 2,
-            'shiprocket_email' => 'logistics@allzone.in',
+            'shiprocket_email' => 'logistics@onestall.in',
             'shiprocket_password' => 'secret123',
             'shiprocket_api_key' => 'live_sr_token_123',
             'shiprocket_base_url' => 'https://apiv2.shiprocket.in/v1/external',
@@ -107,7 +107,7 @@ class AdminShippingTest extends TestCase
         $this->assertEquals(45.00, (float) Setting::get('shipping_standard_base_fee'));
         $this->assertEquals(2, (int) Setting::get('shipping_rto_max_attempts'));
         $this->assertEquals('shiprocket', Setting::get('shipping_active_provider'));
-        $this->assertEquals('logistics@allzone.in', Setting::get('shiprocket_email'));
+        $this->assertEquals('logistics@onestall.in', Setting::get('shiprocket_email'));
 
         // Cross-sync check
         $this->assertEquals(699.00, (float) Setting::get('free_shipping_threshold'));

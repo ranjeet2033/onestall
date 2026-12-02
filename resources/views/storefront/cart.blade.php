@@ -2,7 +2,7 @@
 
 @section('hideBottomNav', 'true')
 
-@section('title', 'Shopping Cart - ' . setting('name', 'ALLZONE'))
+@section('title', 'Shopping Cart - ' . setting('name', 'OneStall'))
 
 @section('content')
 <div class="min-h-screen bg-slate-50 py-4 sm:py-8 pb-28 sm:pb-12"
@@ -166,7 +166,7 @@
                                     </div>
                                     <div>
                                         <div class="text-xs font-bold text-slate-900 flex items-center space-x-2">
-                                            <span>Fulfilled by: <strong>{{ setting('name', 'ALLZONE') }} Assured</strong></span>
+                                            <span>Fulfilled by: <strong>{{ setting('name', 'OneStall') }} Assured</strong></span>
                                         </div>
                                         <div class="text-[11px] text-slate-500">Express delivery via Shiprocket with brand warranty</div>
                                     </div>
@@ -322,7 +322,7 @@
                                             <a href="{{ $saved['slug'] ? route('product.show', $saved['slug']) : '#' }}" class="text-xs font-bold text-slate-900 hover:text-blue-600 line-clamp-1">
                                                 {{ $saved['title'] }}
                                             </a>
-                                            <div class="text-[10px] text-slate-500">{{ $saved['variant_name'] }} • {{ setting('name', 'ALLZONE') }} Verified</div>
+                                            <div class="text-[10px] text-slate-500">{{ $saved['variant_name'] }} • {{ setting('name', 'OneStall') }} Verified</div>
                                             <div class="text-xs font-black text-slate-900">{{ $saved['formatted_price'] }}</div>
 
                                             <div class="pt-2 flex items-center space-x-2 text-[11px]">

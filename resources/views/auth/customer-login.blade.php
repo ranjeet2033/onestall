@@ -137,7 +137,7 @@
             </a>
         </p>
         <p class="text-xs text-slate-400">
-            Selling products on {{ setting('name', 'ALLZONE') }}? 
+            Selling products on {{ setting('name', 'OneStall') }}? 
             <a href="{{ route('seller.login') }}" class="font-bold text-slate-700 hover:text-[#0056D2]">
                 Merchant Hub Login &rarr;
             </a>

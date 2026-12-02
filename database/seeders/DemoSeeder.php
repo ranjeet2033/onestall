@@ -82,7 +82,7 @@ class DemoSeeder extends Seeder
         $sellerConfigs = [
             [
                 'name' => 'Bengaluru Electronics Hub',
-                'email' => 'seller.supermart@allzone.in',
+                'email' => 'seller.supermart@onestall.in',
                 'phone' => '+919811100001',
                 'type' => SellerType::LOCAL_STORE,
                 'store_name' => 'Bengaluru Electronics Flagship Hub',
@@ -93,7 +93,7 @@ class DemoSeeder extends Seeder
             ],
             [
                 'name' => 'Karnataka Digital & Home Appliances',
-                'email' => 'seller.agro@allzone.in',
+                'email' => 'seller.agro@onestall.in',
                 'phone' => '+919811100002',
                 'type' => SellerType::BRAND,
                 'store_name' => 'Karnataka Digital Hub',
@@ -104,7 +104,7 @@ class DemoSeeder extends Seeder
             ],
             [
                 'name' => 'TechZone Electronics Hub',
-                'email' => 'seller.techzone@allzone.in',
+                'email' => 'seller.techzone@onestall.in',
                 'phone' => '+919811100003',
                 'type' => SellerType::MULTI_STORE,
                 'store_name' => 'TechZone Flagship Store Indiranagar',
@@ -114,11 +114,11 @@ class DemoSeeder extends Seeder
                 'lng' => 77.6408,
             ],
             [
-                'name' => 'ALLZONE Express Dark Store #1',
-                'email' => 'darkstore1@allzone.in',
+                'name' => 'OneStall Express Dark Store #1',
+                'email' => 'darkstore1@onestall.in',
                 'phone' => '+919811100004',
                 'type' => SellerType::ONESTALL_STORE,
-                'store_name' => 'ALLZONE Express Quick Pod HSR',
+                'store_name' => 'OneStall Express Quick Pod HSR',
                 'is_onestall' => true,
                 'quick' => true,
                 'lat' => 12.9121,
@@ -126,7 +126,7 @@ class DemoSeeder extends Seeder
             ],
             [
                 'name' => 'Deccan Electronics & Appliances Retail',
-                'email' => 'seller.deccan@allzone.in',
+                'email' => 'seller.deccan@onestall.in',
                 'phone' => '+919811100005',
                 'type' => SellerType::MARKETPLACE,
                 'store_name' => 'Deccan Electronics Store',
@@ -186,7 +186,7 @@ class DemoSeeder extends Seeder
                 ['seller_id' => $seller->id, 'slug' => Str::slug($sc['store_name'])],
                 [
                     'name' => $sc['store_name'],
-                    'description' => 'Official verified partner on ALLZONE.',
+                    'description' => 'Official verified partner on OneStall.',
                     'phone' => $sc['phone'],
                     'email' => $sc['email'],
                     'status' => StoreStatus::ACTIVE,
@@ -318,7 +318,7 @@ class DemoSeeder extends Seeder
                     'category_id' => $category?->id,
                     'title' => $bp['title'],
                     'short_desc' => 'High quality authentic product guaranteed with express doorstep dispatch.',
-                    'description' => $bp['title'] . ' is carefully sourced and quality certified. Best price and guaranteed authenticity on ALLZONE.',
+                    'description' => $bp['title'] . ' is carefully sourced and quality certified. Best price and guaranteed authenticity on OneStall.',
                     'status' => ProductStatus::ACTIVE,
                     'product_type' => ProductType::SIMPLE,
                     'hsn_code' => 'HSN' . (10000000 + $pIndex),
@@ -327,14 +327,14 @@ class DemoSeeder extends Seeder
                     'is_returnable' => true,
                     'is_cod_allowed' => true,
                     'is_quick_capable' => $bp['quick'],
-                    'meta_title' => $bp['title'] . ' | Buy Online at Best Price on ALLZONE',
-                    'meta_description' => 'Order ' . $bp['title'] . ' online with fast delivery on ALLZONE.',
+                    'meta_title' => $bp['title'] . ' | Buy Online at Best Price on OneStall',
+                    'meta_description' => 'Order ' . $bp['title'] . ' online with fast delivery on OneStall.',
                 ]
             );
 
             // Variant
             $variant = ProductVariant::firstOrCreate(
-                ['sku' => 'AZ-SKU-' . str_pad((string) ($pIndex + 1), 4, '0', STR_PAD_LEFT)],
+                ['sku' => 'OS-SKU-' . str_pad((string) ($pIndex + 1), 4, '0', STR_PAD_LEFT)],
                 [
                     'product_id' => $product->id,
                     'barcode' => '890' . str_pad((string) (1234567890 + $pIndex), 10, '0', STR_PAD_LEFT),
@@ -367,7 +367,7 @@ class DemoSeeder extends Seeder
                 ['product_id' => $product->id, 'key' => 'Brand'],
                 [
                     'group' => 'General',
-                    'value' => $brand?->name ?? 'ALLZONE Assured',
+                    'value' => $brand?->name ?? 'OneStall Assured',
                 ]
             );
 
@@ -599,9 +599,9 @@ class DemoSeeder extends Seeder
                 Payment::firstOrCreate(
                     ['order_id' => $order->id],
                     [
-                        'gateway' => 'razorpay',
-                        'gateway_order_id' => 'order_rzp_' . $i,
-                        'gateway_payment_id' => 'pay_rzp_' . $i,
+                        'gateway' => 'cashfree',
+                        'gateway_order_id' => 'order_cf_' . $i,
+                        'gateway_payment_id' => 'pay_cf_' . $i,
                         'method' => PaymentMethod::UPI,
                         'amount' => $orderTotal,
                         'currency' => 'INR',
@@ -636,7 +636,7 @@ class DemoSeeder extends Seeder
                     'shipment_number' => 'OSC-SHP-' . str_pad((string) $i, 5, '0', STR_PAD_LEFT),
                     'provider' => 'onestall_cargo',
                     'awb' => 'AWB' . (9000000000 + $i),
-                    'courier' => $isQuick ? 'ALLZONE Hyperlocal Express' : 'ALLZONE Cargo Linehaul',
+                    'courier' => $isQuick ? 'OneStall Hyperlocal Express' : 'OneStall Cargo Linehaul',
                     'service' => $isQuick ? 'Hyperlocal' : 'Surface Express',
                     'status' => ($orderStatus === OrderStatus::DELIVERED) ? ShipmentStatus::DELIVERED : ShipmentStatus::IN_TRANSIT,
                     'pickup_status' => 'picked_up',
@@ -731,7 +731,7 @@ class DemoSeeder extends Seeder
                 'is_active' => true,
             ],
             [
-                'title' => 'SK Refrigeration Super Cooling Days',
+                'title' => 'OneStall Super Cooling Days',
                 'position' => 'home_sub',
                 'image' => 'banners/promo-cooling-deals.svg',
                 'link' => '/c/air-conditioners',
@@ -787,7 +787,7 @@ class DemoSeeder extends Seeder
             ['support_ticket_id' => $ticket->id],
             [
                 'user_id' => $customers[0]->user_id,
-                'message' => 'Hi ALLZONE team, could you please email me the GST invoice with business PAN added?',
+                'message' => 'Hi OneStall team, could you please email me the GST invoice with business PAN added?',
                 'is_internal' => false,
             ]
         );

@@ -29,7 +29,7 @@ class AppServiceProvider extends ServiceProvider
             return new \App\Services\Search\DatabaseSearchService();
         });
 
-        // Bind Logistics Providers and Manager (ALLZONE Cargo + Shiprocket Aggregator)
+        // Bind Logistics Providers and Manager (OneStall Cargo + Shiprocket Aggregator)
         $this->app->singleton(\App\Services\Cargo\ShiprocketClient::class);
         $this->app->singleton(\App\Services\Cargo\ShiprocketLogisticsProvider::class);
         $this->app->singleton(\App\Services\Cargo\OneStallCargoProvider::class);
@@ -52,7 +52,7 @@ class AppServiceProvider extends ServiceProvider
             return new \App\Services\Notification\Drivers\MockPushDriver();
         });
 
-        // Bind ALLZONE Marketplace AI Engine Services
+        // Bind OneStall Marketplace AI Engine Services
         $this->app->singleton(\App\Services\AI\AiManager::class);
 
         $this->app->singleton(
@@ -143,7 +143,7 @@ class AppServiceProvider extends ServiceProvider
         });
 
         // Horizon authorization gate (when enabled via config)
-        if ((config('allzone.enable_horizon') ?? config('onestall.enable_horizon', false)) && class_exists(\Laravel\Horizon\Horizon::class)) {
+        if ((config('onestall.enable_horizon') ?? config('onestall.enable_horizon', false)) && class_exists(\Laravel\Horizon\Horizon::class)) {
             Gate::define('viewHorizon', function ($user = null) {
                 return (bool) optional($user)->hasRole('super-admin');
             });

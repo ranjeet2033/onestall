@@ -42,7 +42,7 @@
             <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1">Total Stores</span>
             <div class="flex items-baseline justify-between">
                 <span class="text-2xl font-black font-mono text-slate-900 dark:text-white">{{ $metrics['total_stores'] }}</span>
-                <span class="text-[11px] font-medium text-slate-500">{{ $metrics['onestall_owned'] }} {{ setting('name', 'ALLZONE') }} Hubs</span>
+                <span class="text-[11px] font-medium text-slate-500">{{ $metrics['onestall_owned'] }} {{ setting('name', 'OneStall') }} Hubs</span>
             </div>
         </div>
         <div class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs">
@@ -116,7 +116,7 @@
                         class="w-full py-2 px-3 text-xs rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
                     >
                         <option value="">All Fulfillment Models</option>
-                        <option value="1" {{ request('quick_only') === '1' ? 'selected' : '' }}>⚡ Express Dispatch Outlets</option>
+                        <option value="1" {{ request('quick_only') === '1' ? 'selected' : '' }}>⚡ Quick Commerce Outlets</option>
                         <option value="0" {{ request('quick_only') === '0' ? 'selected' : '' }}>Standard Delivery Only</option>
                     </select>
                 </div>
@@ -197,8 +197,8 @@
                         <td class="px-5 py-4">
                             <div class="flex flex-col space-y-1">
                                 @if($s->accepts_quick_commerce)
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-blue-100 text-[#0056D2] shadow-xs w-max">
-                                        ⚡ Express Dispatch <span class="sr-only">Express Mode</span>
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-100 text-amber-800 shadow-xs w-max">
+                                        ⚡ Quick Commerce (10-30m)
                                     </span>
                                 @else
                                     <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400 w-max">

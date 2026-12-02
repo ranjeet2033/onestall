@@ -60,8 +60,16 @@ class ReconcilePaymentsCommand extends Command
                 $driver = $gatewayManager->driver($payment->gateway);
                 $remoteData = $driver->fetchPayment($payment->gateway_payment_id);
 
-                $remoteStatus = strtolower((string) ($remoteData['status'] ?? 'unknown'));
-                $remoteAmount = isset($remoteData['amount']) ? round(((float) $remoteData['amount']) / 100, 2) : (float) $payment->amount;
+                $remoteStatus = strtolower((string) ($remoteData['status'] ?? $remoteData['payment_status'] ?? 'unknown'));
+                if (isset($remoteData['payment_amount'])) {
+                    $remoteAmount = round((float) $remoteData['payment_amount'], 2);
+                } elseif (isset($remoteData['amount'])) {
+                    $remoteAmount = $payment->gateway === 'cashfree'
+                        ? round((float) $remoteData['amount'], 2)
+                        : round(((float) $remoteData['amount']) / 100, 2);
+                } else {
+                    $remoteAmount = (float) $payment->amount;
+                }
 
                 $localStatus = $payment->status->value;
                 $isMismatch = false;

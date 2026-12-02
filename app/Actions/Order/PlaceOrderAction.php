@@ -129,7 +129,7 @@ class PlaceOrderAction
             }
 
             // 4. Generate Order Number
-            $prefix = config('allzone.order_number_prefix', config('onestall.order_number_prefix', 'AZ-'));
+            $prefix = config('onestall.order_number_prefix', 'OS-');
             $datePart = date('Ymd');
             $orderNumber = sprintf('%s%s-%s', $prefix, $datePart, strtoupper(Str::random(6)));
 
@@ -179,7 +179,7 @@ class PlaceOrderAction
             // Initial Payment Record
             \App\Models\Payment::create([
                 'order_id' => $order->id,
-                'gateway' => $normalizedPaymentMethod === PaymentMethod::COD ? 'cod' : ($normalizedPaymentMethod === PaymentMethod::WALLET ? 'wallet' : (string) setting('payment_gateway_default', config('allzone.payment_gateway', config('onestall.payment_gateway', 'razorpay')))),
+                'gateway' => $normalizedPaymentMethod === PaymentMethod::COD ? 'cod' : ($normalizedPaymentMethod === PaymentMethod::WALLET ? 'wallet' : (string) setting('payment_gateway_default', config('onestall.payment_gateway', 'cashfree'))),
                 'method' => $normalizedPaymentMethod,
                 'amount' => $total,
                 'currency' => 'INR',
