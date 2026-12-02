@@ -210,14 +210,15 @@ class DatabaseSearchService implements SearchServiceInterface
         }
 
         // Meesho Ads Integration: Flag & boost sponsored products with active ad campaigns
+        $today = now()->toDateString();
         $productQuery->selectRaw("CASE WHEN EXISTS (
             SELECT 1 FROM seller_campaign_products
             INNER JOIN seller_campaigns ON seller_campaigns.id = seller_campaign_products.seller_campaign_id
             WHERE seller_campaigns.status = 'active'
             AND seller_campaign_products.product_id = products.id
-            AND seller_campaigns.start_date <= CURDATE()
-            AND (seller_campaigns.end_date IS NULL OR seller_campaigns.end_date >= CURDATE())
-        ) THEN 1 ELSE 0 END as is_sponsored");
+            AND (seller_campaigns.start_date IS NULL OR seller_campaigns.start_date <= ?)
+            AND (seller_campaigns.end_date IS NULL OR seller_campaigns.end_date >= ?)
+        ) THEN 1 ELSE 0 END as is_sponsored", [$today, $today]);
 
         // 13. Sorting (Sponsored products boosted first on relevance, then nearby)
         if ($sort === 'relevance' || empty($sort)) {

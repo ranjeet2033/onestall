@@ -60,8 +60,9 @@ class ShiprocketLogisticsProvider implements LogisticsProvider
             $shipmentNumber = 'SR-SHP-' . date('Ymd') . '-' . strtoupper(Str::random(6));
 
             // Origin / Pickup address
-            $pickupLocationName = substr($store?->name ?? $seller?->company_name ?? (setting('name', 'OneStall') . ' Hub'), 0, 35);
-            $originPincode = $store?->pincode ?? '226023';
+            $storeLoc = $store?->location;
+            $pickupLocationName = substr($store?->name ?? $seller?->business_name ?? (setting('name', 'OneStall') . ' Hub'), 0, 35);
+            $originPincode = $storeLoc?->pincode ?? '226023';
 
             // Destination address
             $destAddress = $order?->customerAddress;

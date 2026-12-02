@@ -127,7 +127,6 @@ class CatalogImportService
             ['store_id' => $store->id, 'seller_id' => $seller->id],
             [
                 'name' => "{$store->name} Stock",
-                'code' => 'LOC-' . strtoupper(Str::random(6)),
                 'type' => InventoryLocationType::STORE,
                 'is_active' => true,
             ]
@@ -198,7 +197,7 @@ class CatalogImportService
                         [
                             'slug' => Str::slug($categoryName),
                             'is_active' => true,
-                            'commission_rate' => 10.00,
+                            'commission_percent' => 10.00,
                         ]
                     );
 
@@ -215,7 +214,6 @@ class CatalogImportService
                             'slug' => $productSlug,
                             'description' => $description,
                             'status' => ProductStatus::ACTIVE,
-                            'is_active' => true,
                         ]
                     );
 

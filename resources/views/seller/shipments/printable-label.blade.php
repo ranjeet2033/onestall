@@ -104,7 +104,7 @@
         <div class="header">
             <div style="display: flex; align-items: center; gap: 8px;">
                 <img src="{{ asset('images/onestall-logo.jpg') }}" alt="OneStall" style="height: 26px; width: auto;">
-                <span class="logo" style="font-size: 12px;">LOGISTICS</span>
+                <span class="logo" style="font-size: 12px;">ONESTALL CARGO</span>
             </div>
             <div style="text-align: right; font-size: 10px; font-weight: bold;">
                 {{ $shipment->courier }}<br>
@@ -123,9 +123,9 @@
                 <div class="addr-title">SHIP TO:</div>
                 <div style="font-size: 13px; font-weight: bold;">{{ $dest?->name ?? $snapshot['name'] ?? 'Customer' }}</div>
                 <div>{{ $dest?->line1 ?? $snapshot['line1'] ?? 'Address line' }}</div>
-                <div>{{ $dest?->city ?? $snapshot['city'] ?? 'City' }}, {{ $dest?->state ?? $snapshot['state'] ?? 'State' }}</div>
+                <div>{{ $dest?->city ?? $snapshot['city'] ?? 'Lucknow' }}, {{ $dest?->state ?? $snapshot['state'] ?? 'Uttar Pradesh' }}</div>
                 <div style="font-size: 14px; font-weight: 900; margin-top: 2px;">
-                    PIN: {{ $dest?->pincode ?? $snapshot['pincode'] ?? '560001' }}
+                    PIN: {{ $dest?->pincode ?? $snapshot['pincode'] ?? '226023' }}
                 </div>
                 <div>Phone: {{ $dest?->phone ?? $snapshot['phone'] ?? '9876543210' }}</div>
             </div>
@@ -134,8 +134,8 @@
         <div class="details-grid">
             <div>
                 <strong>Shipped By:</strong><br>
-                {{ $fo?->store?->name ?? $fo?->seller?->company_name ?? 'Seller' }}<br>
-                PIN: {{ $fo?->store?->pincode ?? '560038' }}
+                {{ $fo?->store?->name ?? $fo?->seller?->business_name ?? 'Seller' }}<br>
+                PIN: {{ $fo?->store?->location?->pincode ?? '226023' }}
             </div>
             <div style="text-align: right;">
                 <strong>Weight:</strong> {{ $shipment->weight }} KG<br>

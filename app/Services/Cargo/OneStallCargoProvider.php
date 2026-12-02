@@ -57,14 +57,15 @@ class OneStallCargoProvider implements LogisticsProvider
 
             $shipmentNumber = 'SHP-' . date('Ymd') . '-' . strtoupper(Str::random(6));
 
-            // Origin address (Store or Seller Hub)
+            // Origin address (Store Location or Seller / Platform Hub)
+            $storeLoc = $store?->location;
             $origin = [
-                'name' => $store?->name ?? $seller?->company_name ?? (setting('name', 'OneStall') . ' Hub'),
+                'name' => $store?->name ?? $seller?->business_name ?? (setting('name', 'OneStall') . ' Hub'),
                 'phone' => $store?->phone ?? $seller?->user?->phone ?? '7376490981',
-                'line1' => $store?->address ?? '569/153 KHA, Barigawan, KP Road, 32 BN PAC',
-                'city' => $store?->city ?? 'Lucknow',
-                'state' => $store?->state ?? 'Uttar Pradesh',
-                'pincode' => $store?->pincode ?? '226023',
+                'line1' => $storeLoc?->address ?? '569/153 KHA, Barigawan, KP Road, 32 BN PAC',
+                'city' => $storeLoc?->city ?? 'Lucknow',
+                'state' => $storeLoc?->state ?? 'Uttar Pradesh',
+                'pincode' => $storeLoc?->pincode ?? '226023',
             ];
 
             // Destination address

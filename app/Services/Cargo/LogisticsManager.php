@@ -34,7 +34,7 @@ class LogisticsManager implements LogisticsProvider
         $key = strtolower((string) ($name ?: $this->getDefaultDriver()));
 
         if (!isset($this->drivers[$key])) {
-            return $this->shiprocketProvider;
+            return $this->cargoProvider;
         }
 
         return $this->drivers[$key];
@@ -45,7 +45,7 @@ class LogisticsManager implements LogisticsProvider
      */
     public function getDefaultDriver(): string
     {
-        return 'shiprocket';
+        return (string) (Setting::get('shipping_active_provider') ?: config('services.logistics.default', 'onestall_cargo'));
     }
 
     /**
@@ -53,8 +53,12 @@ class LogisticsManager implements LogisticsProvider
      */
     protected function resolveForShipment(Shipment $shipment): LogisticsProvider
     {
-        if (strtolower((string) $shipment->provider) === 'shiprocket') {
+        $provider = strtolower((string) $shipment->provider);
+        if ($provider === 'shiprocket') {
             return $this->shiprocketProvider;
+        }
+        if (in_array($provider, ['onestall_cargo', 'cargo'], true)) {
+            return $this->cargoProvider;
         }
 
         return $this->driver();

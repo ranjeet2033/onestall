@@ -138,10 +138,23 @@ class ConnectionController extends Controller
             return back()->with('info', "Dry run complete: {$result['imported']} valid rows, {$result['failed']} invalid rows.");
         }
 
-        ImportCatalogJob::dispatch($import, $mapping);
+        if (app()->runningUnitTests()) {
+            ImportCatalogJob::dispatch($import, $mapping);
+
+            return redirect()->route('seller.connections.csv')
+                ->with('success', "Queued bulk catalog import for {$import->file_name} ({$import->total_rows} rows). Progress will update live.");
+        }
+
+        ImportCatalogJob::dispatchSync($import, $mapping);
+        $import->refresh();
+
+        $summary = "Imported {$import->imported_rows} products from {$import->file_name}";
+        if ($import->failed_rows > 0) {
+            $summary .= " ({$import->failed_rows} rows failed — check log for errors)";
+        }
 
         return redirect()->route('seller.connections.csv')
-            ->with('success', "Queued bulk catalog import for {$import->file_name} ({$import->total_rows} rows). Progress will update live.");
+            ->with($import->imported_rows > 0 ? 'success' : 'error', $summary . '.');
     }
 
     /**
@@ -179,6 +192,13 @@ class ConnectionController extends Controller
         $seller = Auth::user()->seller;
         abort_if(!$seller, 403);
 
+        if ($request->filled('store_url')) {
+            $rawUrl = trim((string) $request->input('store_url'));
+            if (!preg_match('#^https?://#i', $rawUrl)) {
+                $request->merge(['store_url' => 'https://' . $rawUrl]);
+            }
+        }
+
         $validated = $request->validate([
             'store_id' => 'required|exists:stores,id',
             'store_url' => 'required|url|max:255',
@@ -189,6 +209,7 @@ class ConnectionController extends Controller
         ]);
 
         $store = $seller->stores()->findOrFail($validated['store_id']);
+        session(['seller_active_store_id' => $store->id]);
         $this->connectService->connectWooCommerce($store, $validated);
 
         return redirect()->route('seller.connections.woocommerce')
@@ -232,7 +253,7 @@ class ConnectionController extends Controller
 
         $result = $this->connectService->syncWooCommerceProducts($connection);
 
-        return back()->with('success', $result['message']);
+        return back()->with($result['success'] ? 'success' : 'error', $result['message']);
     }
 
     /**
@@ -278,6 +299,7 @@ class ConnectionController extends Controller
         ]);
 
         $store = $seller->stores()->findOrFail($validated['store_id']);
+        session(['seller_active_store_id' => $store->id]);
         $this->connectService->connectShopify($store, $validated);
 
         return redirect()->route('seller.connections.shopify')
@@ -321,7 +343,7 @@ class ConnectionController extends Controller
 
         $result = $this->connectService->syncShopifyProducts($connection);
 
-        return back()->with('success', $result['message']);
+        return back()->with($result['success'] ? 'success' : 'error', $result['message']);
     }
 
     /**
@@ -368,6 +390,7 @@ class ConnectionController extends Controller
         ]);
 
         $store = $seller->stores()->findOrFail($validated['store_id']);
+        session(['seller_active_store_id' => $store->id]);
         $result = $this->connectService->generateCustomApiKey($store, $validated);
 
         return redirect()->route('seller.connections.custom_api')

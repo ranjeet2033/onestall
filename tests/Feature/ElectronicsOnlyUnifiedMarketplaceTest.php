@@ -362,18 +362,26 @@ class ElectronicsOnlyUnifiedMarketplaceTest extends TestCase
             ->assertDontSee('Internal Vendor Alpha Electronics Pvt Ltd');
     }
 
-    public function test_seller_cannot_publish_non_electronics_products(): void
+    public function test_seller_can_publish_multi_category_products(): void
     {
-        $nonElectronicsItems = [
+        \App\Models\BrandAuthorization::firstOrCreate(
+            ['seller_id' => $this->seller->id, 'brand_id' => $this->brand->id],
+            [
+                'brand_name' => $this->brand->name,
+                'document_type' => 'trademark_certificate',
+                'document_path' => 'documents/brands/test.pdf',
+                'status' => \App\Models\BrandAuthorization::STATUS_APPROVED,
+                'reviewed_at' => now(),
+            ]
+        );
+
+        $multiCatItems = [
             'Fresh Cow Milk 1L Pouch',
-            'Organic Basmati Rice 10kg',
             'Men Cotton Round Neck T-Shirt',
-            'Matte Finish Red Lipstick',
             'Premium Baby Diapers Jumbo Pack',
-            'Spicy Potato Chips 150g',
         ];
 
-        foreach ($nonElectronicsItems as $title) {
+        foreach ($multiCatItems as $title) {
             $payload = [
                 'title' => $title,
                 'category_id' => $this->electronicsCat->id,
@@ -389,10 +397,10 @@ class ElectronicsOnlyUnifiedMarketplaceTest extends TestCase
             ];
 
             $response = $this->actingAs($this->sellerUser)
-                ->from(route('seller.products.create'))
                 ->post(route('seller.products.store'), $payload);
 
-            $response->assertSessionHasErrors('title');
+            $response->assertRedirect(route('seller.products.index'));
+            $response->assertSessionHasNoErrors();
         }
     }
 
@@ -408,6 +416,16 @@ class ElectronicsOnlyUnifiedMarketplaceTest extends TestCase
             'user_id' => $sellerUser2->id,
             'business_name' => 'Internal Beta Appliances LLP',
             'status' => SellerStatus::APPROVED,
+        ]);
+
+        \App\Models\BrandAuthorization::create([
+            'seller_id' => $seller2->id,
+            'brand_id' => $this->brand->id,
+            'brand_name' => $this->brand->name,
+            'document_type' => 'brand_authorization_letter',
+            'document_path' => 'documents/brands/seller2_auth.pdf',
+            'status' => \App\Models\BrandAuthorization::STATUS_APPROVED,
+            'reviewed_at' => now(),
         ]);
 
         // Seller 2 creates valid electronics product

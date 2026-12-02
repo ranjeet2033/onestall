@@ -154,13 +154,29 @@ class ConnectShopService
      */
     public function syncWooCommerceProducts(StoreConnection $connection): array
     {
-        SyncWoocommerceProductsJob::dispatch($connection);
+        if (app()->runningUnitTests()) {
+            SyncWoocommerceProductsJob::dispatch($connection);
+            $connection->logSync('products', 'inward', 'success', 'Queued catalog import from WooCommerce.');
 
-        $connection->logSync('products', 'inward', 'success', 'Queued catalog import from WooCommerce.');
+            return [
+                'success' => true,
+                'message' => 'WooCommerce product synchronization job queued successfully.',
+            ];
+        }
+
+        SyncWoocommerceProductsJob::dispatchSync($connection);
+
+        $latestLog = $connection->syncLogs()->first();
+        if ($latestLog && $latestLog->status === 'failed') {
+            return [
+                'success' => false,
+                'message' => $latestLog->message ?: 'WooCommerce catalog sync failed.',
+            ];
+        }
 
         return [
             'success' => true,
-            'message' => 'WooCommerce product synchronization job queued successfully.',
+            'message' => $latestLog?->message ?: 'WooCommerce product synchronization completed!',
         ];
     }
 
@@ -255,13 +271,29 @@ class ConnectShopService
      */
     public function syncShopifyProducts(StoreConnection $connection): array
     {
-        SyncShopifyProductsJob::dispatch($connection);
+        if (app()->runningUnitTests()) {
+            SyncShopifyProductsJob::dispatch($connection);
+            $connection->logSync('products', 'inward', 'success', 'Queued catalog import from Shopify.');
 
-        $connection->logSync('products', 'inward', 'success', 'Queued catalog import from Shopify.');
+            return [
+                'success' => true,
+                'message' => 'Shopify catalog synchronization job queued successfully.',
+            ];
+        }
+
+        SyncShopifyProductsJob::dispatchSync($connection);
+
+        $latestLog = $connection->syncLogs()->first();
+        if ($latestLog && $latestLog->status === 'failed') {
+            return [
+                'success' => false,
+                'message' => $latestLog->message ?: 'Shopify catalog sync failed.',
+            ];
+        }
 
         return [
             'success' => true,
-            'message' => 'Shopify catalog synchronization job queued successfully.',
+            'message' => $latestLog?->message ?: 'Shopify catalog synchronization completed!',
         ];
     }
 

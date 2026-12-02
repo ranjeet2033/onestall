@@ -324,7 +324,7 @@ class AdminRemainingModulesTest extends TestCase
     {
         $response = $this->actingAs($this->adminUser)->get(route('admin.shipping.index'));
         $response->assertStatus(200);
-        $response->assertSee('Courier Fallback Priority Chain');
+        $response->assertSee('OneStall Cargo Platform Credentials');
 
         $update = $this->actingAs($this->adminUser)->post(route('admin.shipping.update'), [
             'default_weight_kg' => 0.75,

@@ -71,7 +71,7 @@ class AuthRedirectService
             return route('admin.dashboard');
         }
 
-        if ($user->hasAnyRole(['seller_owner', 'store_manager', 'inventory_staff', 'packing_staff'])) {
+        if ($user->hasAnyRole(['seller', 'seller_owner', 'store_manager', 'inventory_staff', 'packing_staff']) || $user->seller) {
             $seller = $user->seller;
             if ($seller) {
                 if (in_array($seller->status, [SellerStatus::PENDING, SellerStatus::KYC_SUBMITTED, SellerStatus::REJECTED])) {

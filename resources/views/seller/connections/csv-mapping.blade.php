@@ -8,6 +8,8 @@
         :breadcrumbs="['Seller Studio' => route('seller.dashboard'), 'CSV Feed' => route('seller.connections.csv'), 'Mapping' => '#']"
     />
 
+    @include('seller.connections._alerts')
+
     <form method="POST" action="{{ route('seller.connections.csv.import', $import) }}" class="space-y-6">
         @csrf
 

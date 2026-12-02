@@ -232,16 +232,20 @@ class CargoWebhookController extends Controller
      */
     protected function advanceFulfilmentOrder(FulfilmentOrder $fo, string $targetStatus, string $note): void
     {
-        $pipeline = ['packed', 'ready_to_ship', 'picked_up', 'in_transit', 'out_for_delivery', 'delivered'];
-        $current = strtolower($fo->status ?? 'placed');
+        $isQuick = $fo->fulfilment_type === \App\Enums\FulfilmentType::QUICK;
+        $pipeline = $isQuick
+            ? ['placed', 'store_accepted', 'packing', 'ready', 'picked_up', 'in_transit', 'out_for_delivery', 'delivered']
+            : ['placed', 'confirmed', 'packed', 'ready_to_ship', 'picked_up', 'in_transit', 'out_for_delivery', 'delivered'];
+
+        $current = strtolower($fo->status instanceof \BackedEnum ? $fo->status->value : (string) ($fo->status ?? 'placed'));
         $target = strtolower($targetStatus);
 
         if ($current === $target) {
             return;
         }
 
-        $currentIdx = array_search($current, $pipeline);
-        $targetIdx = array_search($target, $pipeline);
+        $currentIdx = array_search($current, $pipeline, true);
+        $targetIdx = array_search($target, $pipeline, true);
 
         if ($currentIdx !== false && $targetIdx !== false && $currentIdx < $targetIdx) {
             for ($i = $currentIdx + 1; $i <= $targetIdx; $i++) {

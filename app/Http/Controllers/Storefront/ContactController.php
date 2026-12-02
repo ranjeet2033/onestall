@@ -54,7 +54,7 @@ class ContactController extends Controller
         }
 
         if ($user) {
-            $ticketNumber = 'AZ-TCK-' . date('Ymd') . '-' . strtoupper(Str::random(5));
+            $ticketNumber = 'OS-TCK-' . date('Ymd') . '-' . strtoupper(Str::random(5));
 
             $ticket = SupportTicket::create([
                 'ticket_number' => $ticketNumber,
@@ -67,8 +67,7 @@ class ContactController extends Controller
 
             TicketMessage::create([
                 'support_ticket_id' => $ticket->id,
-                'sender_type' => get_class($user),
-                'sender_id' => $user->id,
+                'user_id' => $user->id,
                 'message' => "Contact Inquiry from {$validated['name']} ({$validated['email']}" . (!empty($validated['phone']) ? ", Phone: +91 " . $validated['phone'] : "") . "):\n\n" . $validated['message'],
             ]);
 

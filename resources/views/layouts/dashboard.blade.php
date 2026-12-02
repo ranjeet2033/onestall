@@ -165,6 +165,9 @@
                 if (config.successMessage) {
                     this.addToast(config.successMessage, 'success');
                 }
+                if (config.infoMessage) {
+                    this.addToast(config.infoMessage, 'info');
+                }
                 if (config.errorMessage) {
                     this.addToast(config.errorMessage, 'danger');
                 }
@@ -306,7 +309,8 @@
         toggleStoreUrl: '{{ route('seller.store.toggle_status') }}',
         pendingCountUrl: '{{ route('seller.orders.pending_count') }}',
         successMessage: @js(session('success')),
-        errorMessage: @js(session('error'))
+        infoMessage: @js(session('info')),
+        errorMessage: @js(session('error') ?? ($errors->any() ? $errors->first() : null))
     })"
 >
     <!-- Toast Notification Overlay (Top Right) -->
@@ -479,7 +483,18 @@
                                 <span>Draft Products</span>
                             </a>
 
-                            <!-- Bulk Upload -->
+                            <!-- Bulk Upload Products (CSV/Excel) -->
+                            <a 
+                                href="{{ route('seller.connections.csv') }}" 
+                                class="flex items-center px-3 py-2 rounded-xl text-xs font-bold transition-all duration-150 {{ request()->routeIs('seller.connections.csv*') ? 'bg-[#EBF3FF] text-[#0056D2] font-black border border-blue-200 shadow-2xs' : 'text-slate-700 hover:text-[#0056D2] hover:bg-blue-50/60' }}"
+                            >
+                                <svg class="w-4 h-4 mr-2.5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+                                </svg>
+                                <span>Bulk Upload Products</span>
+                            </a>
+
+                            <!-- Inventory & Stock -->
                             <a 
                                 href="{{ route('seller.inventory.index') }}" 
                                 class="flex items-center px-3 py-2 rounded-xl text-xs font-bold transition-all duration-150 {{ $isBulkActive ? 'bg-[#EBF3FF] text-[#0056D2] font-black border border-blue-200 shadow-2xs' : 'text-slate-700 hover:text-[#0056D2] hover:bg-blue-50/60' }}"
@@ -487,7 +502,7 @@
                                 <svg class="w-4 h-4 mr-2.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
                                 </svg>
-                                <span>Bulk Upload</span>
+                                <span>Inventory &amp; Stock</span>
                             </a>
 
                             <!-- Brand Registry & Approvals -->
@@ -736,8 +751,8 @@
                                 href="{{ route('seller.connections.index') }}" 
                                 class="flex items-center px-3 py-2 rounded-xl text-xs font-bold transition-all duration-150 {{ $isConnections ? 'bg-[#EBF3FF] text-[#0056D2] font-black border border-blue-200 shadow-2xs' : 'text-slate-700 hover:text-[#0056D2] hover:bg-blue-50/60' }}"
                             >
-                                <svg class="w-4 h-4 mr-2.5 text-sky-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-1a2 2 0 100 4h1a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-1a2 2 0 10-4 0v1a1 1 0 01-1 1H7a1 1 0 01-1-1v-3a1 1 0 00-1-1H4a2 2 0 110-4h1a1 1 0 001-1V7a1 1 0 011-1h3a1 1 0 001-1V4z"/></svg>
-                                <span>Connect Shop (Shopify/Woo)</span>
+                                <svg class="w-4 h-4 mr-2.5 shrink-0 text-sky-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-1a2 2 0 100 4h1a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-1a2 2 0 10-4 0v1a1 1 0 01-1 1H7a1 1 0 01-1-1v-3a1 1 0 00-1-1H4a2 2 0 110-4h1a1 1 0 001-1V7a1 1 0 011-1h3a1 1 0 001-1V4z"/></svg>
+                                <span>Sync Website (Shopify/Woo/API)</span>
                             </a>
                         </div>
                     </div>

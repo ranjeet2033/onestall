@@ -28,6 +28,8 @@
         </x-slot>
     </x-page-header>
 
+    @include('seller.connections._alerts')
+
     <!-- Connection Setup Form -->
     <x-card title="WooCommerce REST API Credentials">
         <form method="POST" action="{{ route('seller.connections.woocommerce.connect') }}" class="space-y-4">
@@ -47,7 +49,7 @@
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">WooCommerce Store URL <span class="text-rose-500">*</span></label>
-                    <input type="url" name="store_url" value="{{ old('store_url', $connection?->config['store_url'] ?? '') }}" placeholder="https://mybrandstore.com" required class="w-full text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-slate-900 dark:text-white font-mono" />
+                    <input type="text" name="store_url" value="{{ old('store_url', $connection?->config['store_url'] ?? '') }}" placeholder="https://mybrandstore.com" required class="w-full text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-slate-900 dark:text-white font-mono" />
                 </div>
 
                 <div>

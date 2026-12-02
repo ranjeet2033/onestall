@@ -28,6 +28,8 @@
         </x-slot>
     </x-page-header>
 
+    @include('seller.connections._alerts')
+
     <!-- Configuration Card -->
     <x-card title="Shopify Admin API Configuration">
         <form method="POST" action="{{ route('seller.connections.shopify.connect') }}" class="space-y-4">

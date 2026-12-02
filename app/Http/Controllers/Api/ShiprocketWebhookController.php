@@ -208,7 +208,10 @@ class ShiprocketWebhookController extends Controller
         };
 
         if ($statusEnum) {
-            $fo->status = $statusEnum;
+            $fo->status = $statusEnum->value;
+            if ($statusEnum === \App\Enums\OrderStatus::DELIVERED && !$fo->delivered_at) {
+                $fo->delivered_at = now();
+            }
             $fo->saveQuietly();
 
             OrderStatusHistory::create([
@@ -246,7 +249,7 @@ class ShiprocketWebhookController extends Controller
                                 $order->payments()->create([
                                     'gateway' => 'cod',
                                     'method' => 'cod',
-                                    'amount' => $order->grand_total,
+                                    'amount' => $order->total,
                                     'currency' => 'INR',
                                     'status' => \App\Enums\PaymentStatus::PAID,
                                     'verified_at' => now(),

@@ -11,6 +11,8 @@ abstract class TestCase extends BaseTestCase
     {
         parent::setUp();
 
+        \App\Models\Setting::clearRuntimeCache();
+
         // Register trigonometric functions for SQLite in-memory test database
         if (DB::connection()->getDriverName() === 'sqlite') {
             $pdo = DB::connection()->getPdo();

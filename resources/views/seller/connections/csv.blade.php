@@ -14,6 +14,8 @@
         </x-slot>
     </x-page-header>
 
+    @include('seller.connections._alerts')
+
     <!-- Upload Card -->
     <x-card title="Upload Catalog Spreadsheet">
         <form method="POST" action="{{ route('seller.connections.csv.upload') }}" enctype="multipart/form-data" class="space-y-4">

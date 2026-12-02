@@ -224,7 +224,7 @@ class QuickCommerceService
             'breached_count' => $breachedOrders->count(),
             'stores_load' => $stores,
             'shipments_active_count' => $activeShipmentsCount,
-            'logistics_partner' => 'Shiprocket',
+            'logistics_partner' => \App\Models\Setting::get('shipping_active_provider', config('services.logistics.default', 'onestall_cargo')) === 'shiprocket' ? 'Shiprocket' : 'OneStall Cargo',
             'today_total' => $todayTotal,
             'today_delivered' => $todayDelivered,
         ];

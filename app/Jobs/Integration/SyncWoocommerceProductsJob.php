@@ -100,7 +100,6 @@ class SyncWoocommerceProductsJob implements ShouldQueue
             ['store_id' => $store->id, 'seller_id' => $seller->id],
             [
                 'name' => "{$store->name} Hub",
-                'code' => 'WC-' . $store->id,
                 'type' => InventoryLocationType::STORE,
                 'is_active' => true,
             ]
@@ -113,7 +112,7 @@ class SyncWoocommerceProductsJob implements ShouldQueue
                     $catName = $wcItem['categories'][0]['name'] ?? 'General';
                     $category = Category::firstOrCreate(
                         ['name' => $catName],
-                        ['slug' => Str::slug($catName), 'is_active' => true, 'commission_rate' => 10.00]
+                        ['slug' => Str::slug($catName), 'is_active' => true, 'commission_percent' => 10.00]
                     );
 
                     $title = $wcItem['name'];
@@ -129,7 +128,6 @@ class SyncWoocommerceProductsJob implements ShouldQueue
                             'slug' => $slug,
                             'description' => strip_tags($wcItem['description'] ?? ''),
                             'status' => ProductStatus::ACTIVE,
-                            'is_active' => true,
                         ]
                     );
 
@@ -151,7 +149,7 @@ class SyncWoocommerceProductsJob implements ShouldQueue
                     $stock = isset($wcItem['stock_quantity']) ? (int) $wcItem['stock_quantity'] : 10;
                     Inventory::updateOrCreate(
                         ['variant_id' => $variant->id, 'location_id' => $invLocation->id],
-                        ['quantity_on_hand' => $stock, 'reorder_threshold' => 5]
+                        ['quantity_on_hand' => $stock, 'low_stock_threshold' => 5]
                     );
                 });
 

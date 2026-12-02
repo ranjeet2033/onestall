@@ -12,6 +12,8 @@ use App\Enums\StoreStaffRole;
 use App\Enums\StoreStatus;
 use App\Enums\UserRole;
 use App\Enums\UserStatus;
+use App\Models\Brand;
+use App\Models\BrandAuthorization;
 use App\Models\Customer;
 use App\Models\CustomerAddress;
 use App\Models\Seller;
@@ -109,6 +111,26 @@ class IdentityAndStoresSeeder extends Seeder
                 'branch_name' => 'Indiranagar 100ft Road',
                 'is_primary' => true,
                 'verified_at' => now(),
+            ]
+        );
+
+        // Ensure primary seller has an approved brand for catalog creation
+        $sellerBrand = Brand::firstOrCreate(
+            ['slug' => 'apex-retail'],
+            [
+                'name' => 'Apex Retail',
+                'seller_id' => $seller->id,
+                'is_verified' => true,
+            ]
+        );
+        BrandAuthorization::firstOrCreate(
+            ['seller_id' => $seller->id, 'brand_id' => $sellerBrand->id],
+            [
+                'brand_name' => $sellerBrand->name,
+                'document_type' => 'trademark_certificate',
+                'document_path' => 'documents/brands/apex_retail_trademark.pdf',
+                'status' => BrandAuthorization::STATUS_APPROVED,
+                'reviewed_at' => now(),
             ]
         );
 

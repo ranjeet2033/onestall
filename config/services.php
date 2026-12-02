@@ -59,6 +59,21 @@ return [
         'retry_sleep' => (int) env('CARGO_RETRY_SLEEP_MS', 100),
     ],
 
+    'logistics' => [
+        'default' => env('LOGISTICS_PROVIDER', 'onestall_cargo'),
+    ],
+
+    'cargo' => [
+        'base_url' => env('CARGO_BASE_URL', 'http://localhost/onestatallcargo/public/api/v1'),
+        'api_key' => env('CARGO_API_KEY', 'osc_test_api_key_sec123'),
+        'api_secret' => env('CARGO_API_SECRET', 'osc_test_secret_abc456'),
+        'webhook_secret' => env('CARGO_WEBHOOK_SECRET', 'osc_webhook_secret_xyz789'),
+        'fake' => (bool) env('CARGO_FAKE', true),
+        'timeout' => (int) env('CARGO_TIMEOUT', 15),
+        'retry_times' => (int) env('CARGO_RETRY_TIMES', 3),
+        'retry_sleep' => (int) env('CARGO_RETRY_SLEEP_MS', 100),
+    ],
+
     'shiprocket' => [
         'email' => env('SHIPROCKET_EMAIL', ''),
         'password' => env('SHIPROCKET_PASSWORD', ''),

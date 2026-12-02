@@ -24,8 +24,8 @@ class AdminAuthTest extends TestCase
     {
         $response = $this->get('/admin/login');
         $response->assertStatus(200);
-        $response->assertSee('Administration Portal');
-        $response->assertSee('Restricted Access: Authorized Personnel Only', false);
+        $response->assertSee('Administration Control Console');
+        $response->assertSee('Cryptographic Audit Notice', false);
     }
 
     public function test_admin_can_login_and_is_redirected_to_admin_dashboard(): void

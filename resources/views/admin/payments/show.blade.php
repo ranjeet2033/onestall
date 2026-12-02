@@ -117,7 +117,7 @@
                     </div>
                     <div class="flex justify-between py-1 border-b border-slate-100 dark:border-slate-800/60">
                         <span class="text-slate-400">Order Grand Total:</span>
-                        <span class="font-mono font-bold text-slate-900 dark:text-white">{{ format_currency((float)$payment->order->grand_total) }}</span>
+                        <span class="font-mono font-bold text-slate-900 dark:text-white">{{ format_currency((float)($payment->order->total ?? 0)) }}</span>
                     </div>
                     <div class="flex justify-between py-1 border-b border-slate-100 dark:border-slate-800/60">
                         <span class="text-slate-400">Order Lifecycle Status:</span>

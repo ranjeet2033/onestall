@@ -425,6 +425,10 @@ Alpine.store('location', {
     errorMessage: '',
 
     init() {
+        if (!localStorage.getItem('onestall_loc_v2_lucknow')) {
+            localStorage.removeItem('onestall_location');
+            localStorage.setItem('onestall_loc_v2_lucknow', '1');
+        }
         const cached = localStorage.getItem('onestall_location');
         if (cached) {
             try {

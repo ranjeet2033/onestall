@@ -8,6 +8,8 @@
         :breadcrumbs="['Seller Studio' => route('seller.dashboard'), 'Connect My Shop' => route('seller.connections.index'), 'Custom API' => '#']"
     />
 
+    @include('seller.connections._alerts')
+
     @if($plainKey && $plainSecret)
         <!-- One-Time Secret Alert Banner -->
         <div class="p-5 rounded-2xl bg-amber-500/10 border-2 border-amber-500/30 text-amber-900 dark:text-amber-200 space-y-3 animate-pulse-once">

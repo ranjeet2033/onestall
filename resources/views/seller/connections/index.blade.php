@@ -15,6 +15,8 @@
         </x-slot>
     </x-page-header>
 
+    @include('seller.connections._alerts')
+
     @if(isset($stores) && $stores->count() > 1)
         <div class="p-3.5 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900/60 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-2xs">
             <div class="flex items-center space-x-2">

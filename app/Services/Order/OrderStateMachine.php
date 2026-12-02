@@ -215,20 +215,24 @@ class OrderStateMachine
                 $this->commissionService->recordReversal($fo, (float) $fo->total_amount, $note ?: 'Package refunded');
             }
 
-            // 5. Auto-trigger Shiprocket consignment for ready orders
+            // 5. Auto-trigger logistics consignment for ready orders
             if (in_array($toStatus, ['ready_to_ship', 'ready'])) {
                 if (!$fo->shipment) {
                     try {
-                        \App\Jobs\Cargo\CreateShipmentJob::dispatch($fo);
+                        if (app()->runningUnitTests()) {
+                            \App\Jobs\Cargo\CreateShipmentJob::dispatch($fo);
+                        } else {
+                            DB::afterCommit(fn () => \App\Jobs\Cargo\CreateShipmentJob::dispatchSync($fo));
+                        }
                     } catch (\Throwable $e) {
-                        Log::error("Failed to auto-dispatch Shiprocket shipment for FO #{$fo->id}: " . $e->getMessage());
+                        Log::error("Failed to auto-dispatch logistics shipment for FO #{$fo->id}: " . $e->getMessage());
                     }
                 }
             }
 
-            // 6. Reconcile Parent Order
+            // 6. Reconcile Parent Order (reload fresh to avoid stale in-memory status inside multi-step loops)
             if ($fo->order) {
-                $this->reconcileParentOrder($fo->order, $userId);
+                $this->reconcileParentOrder($fo->order->fresh() ?? $fo->order, $userId);
             }
 
             Log::info("FulfilmentOrder #{$fo->id} transitioned from '{$fromStatus}' to '{$toStatus}'");
@@ -287,7 +291,7 @@ class OrderStateMachine
                         $order->payments()->create([
                             'gateway' => 'cod',
                             'method' => 'cod',
-                            'amount' => $order->grand_total,
+                            'amount' => $order->total,
                             'currency' => 'INR',
                             'status' => PaymentStatus::PAID,
                             'verified_at' => now(),

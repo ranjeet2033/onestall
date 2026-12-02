@@ -514,36 +514,35 @@ class SellerProductTest extends TestCase
         $this->assertStringContainsString('text/csv', (string) $response->headers->get('Content-Type'));
     }
 
-    public function test_seller_cannot_create_non_electronics_products(): void
+    public function test_seller_can_create_products_across_all_categories(): void
     {
-        $nonElectronicsExamples = [
+        $multiCategoryExamples = [
             'Fresh Whole Milk 1L',
-            'Organic Basmati Rice 5kg',
             'Cotton Casual Shirt for Men',
-            'Matte Liquid Lipstick Red',
-            'Baby Diapers Large Pack 50pcs',
-            'Ayurvedic Chyawanprash 500g',
             'A4 Ruled Notebook 200 Pages',
         ];
 
-        foreach ($nonElectronicsExamples as $prohibitedTitle) {
+        foreach ($multiCategoryExamples as $title) {
             $payload = [
-                'title' => $prohibitedTitle,
+                'title' => $title,
                 'category_id' => $this->category->id,
                 'brand_id' => $this->brand->id,
                 'product_type' => 'simple',
-                'sku' => 'TEST-' . str()->random(8),
-                'mrp' => 500.00,
-                'selling_price' => 450.00,
-                'stock' => 10,
+                'tax_percent' => 12.00,
+                'return_window_days' => 7,
+                'is_returnable' => '1',
+                'simple_sku' => 'ALLCAT-' . str()->random(8),
+                'simple_mrp' => 500.00,
+                'simple_selling_price' => 450.00,
+                'simple_stock' => 10,
                 'submit_action' => 'save_draft',
             ];
 
             $response = $this->actingAs($this->sellerUser)
-                ->from(route('seller.products.create'))
                 ->post(route('seller.products.store'), $payload);
 
-            $response->assertSessionHasErrors('title');
+            $response->assertRedirect(route('seller.products.index'));
+            $response->assertSessionHasNoErrors();
         }
     }
 

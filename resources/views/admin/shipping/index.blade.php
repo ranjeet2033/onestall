@@ -69,6 +69,81 @@
     <form method="POST" action="{{ route('admin.shipping.update') }}" class="space-y-6">
         @csrf
 
+        <!-- Active Logistics Provider & OneStall Cargo Credentials -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+                <div>
+                    <h3 class="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider text-[11px]">OneStall Cargo Platform Credentials</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Select primary courier driver and configure OneStall Cargo API &amp; webhook security.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-4">
+                    <label class="inline-flex items-center space-x-2 text-xs font-bold text-slate-800 dark:text-slate-200 cursor-pointer">
+                        <input type="radio" name="shipping_active_provider" value="onestall_cargo" {{ in_array($settings['shipping_active_provider'] ?? 'onestall_cargo', ['onestall_cargo', 'cargo'], true) ? 'checked' : '' }} class="text-[#0056D2] focus:ring-[#0056D2]">
+                        <span>Use OneStall Cargo (Default)</span>
+                    </label>
+                    <label class="inline-flex items-center space-x-2 text-xs font-bold text-slate-800 dark:text-slate-200 cursor-pointer">
+                        <input type="radio" name="shipping_active_provider" value="shiprocket" {{ ($settings['shipping_active_provider'] ?? '') === 'shiprocket' ? 'checked' : '' }} class="text-[#0056D2] focus:ring-[#0056D2]">
+                        <span>Use Shiprocket</span>
+                    </label>
+                    <label class="inline-flex items-center space-x-2 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer">
+                        <input type="checkbox" name="cargo_fake" value="1" {{ ($settings['cargo_fake'] ?? true) ? 'checked' : '' }} class="rounded border-slate-300 text-[#0056D2] focus:ring-[#0056D2]">
+                        <span>Cargo Sandbox Mode</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">OneStall Cargo API Base URL</label>
+                    <input
+                        type="url"
+                        name="cargo_base_url"
+                        value="{{ old('cargo_base_url', $settings['cargo_base_url'] ?? 'http://localhost/onestatallcargo/public/api/v1') }}"
+                        placeholder="http://localhost/onestatallcargo/public/api/v1"
+                        class="w-full text-xs rounded-lg border border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white p-2.5 font-mono focus:ring-1 focus:ring-[#0056D2]"
+                    >
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Cargo API Key / Bearer Token</label>
+                    <input
+                        type="password"
+                        name="cargo_api_key"
+                        value="{{ old('cargo_api_key', $settings['cargo_api_key'] ?? '') }}"
+                        placeholder="osc_live_..."
+                        class="w-full text-xs rounded-lg border border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white p-2.5 font-mono focus:ring-1 focus:ring-[#0056D2]"
+                    >
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Cargo API Secret (HMAC Signing)</label>
+                    <input
+                        type="password"
+                        name="cargo_api_secret"
+                        value="{{ old('cargo_api_secret', $settings['cargo_api_secret'] ?? '') }}"
+                        placeholder="••••••••••••"
+                        class="w-full text-xs rounded-lg border border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white p-2.5 font-mono focus:ring-1 focus:ring-[#0056D2]"
+                    >
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Cargo Webhook Secret</label>
+                    <input
+                        type="password"
+                        name="cargo_webhook_secret"
+                        value="{{ old('cargo_webhook_secret', $settings['cargo_webhook_secret'] ?? '') }}"
+                        placeholder="osc_webhook_secret_..."
+                        class="w-full text-xs rounded-lg border border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white p-2.5 font-mono focus:ring-1 focus:ring-[#0056D2]"
+                    >
+                </div>
+            </div>
+
+            <div class="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl text-[11px] text-slate-500 flex flex-wrap items-center justify-between gap-2">
+                <span>OneStall Cargo Webhook Endpoint: <strong class="font-mono text-slate-800 dark:text-slate-200">{{ url('/api/v1/cargo/webhook') }}</strong></span>
+                <span class="text-emerald-600 dark:text-emerald-400 font-semibold">Supports Instant AWB, Thermal Labels, NDR &amp; COD Remittance</span>
+            </div>
+        </div>
+
         <!-- Shiprocket API Configuration Card -->
         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm space-y-4">
             <div class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">

@@ -15,15 +15,23 @@
                 <p class="text-xs sm:text-sm text-blue-100 font-medium mt-0.5">Manage live stock, pricing, multi-channel distribution, and catalog moderation status.</p>
             </div>
         </div>
-        <div class="flex items-center space-x-2">
-            <x-button variant="outline" size="sm" href="{{ route('seller.products.export', request()->query()) }}" class="bg-white/10 hover:bg-white/20 text-white border-white/20">
-                <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-                Export CSV
-            </x-button>
-            <x-button variant="primary" size="sm" href="{{ route('seller.products.create') }}" class="bg-white text-[#0056D2] hover:bg-blue-50 border-white font-extrabold shadow-sm">
-                <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                Add New Product
-            </x-button>
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="{{ route('seller.connections.csv') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 border border-amber-300 shadow-sm transition">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                <span>Bulk Upload (CSV)</span>
+            </a>
+            <a href="{{ route('seller.connections.index') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl bg-slate-900/40 hover:bg-slate-900/60 text-white border border-white/30 backdrop-blur-xs shadow-sm transition">
+                <svg class="w-4 h-4 shrink-0 text-sky-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-1a2 2 0 100 4h1a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-1a2 2 0 10-4 0v1a1 1 0 01-1 1H7a1 1 0 01-1-1v-3a1 1 0 00-1-1H4a2 2 0 110-4h1a1 1 0 001-1V7a1 1 0 011-1h3a1 1 0 001-1V4z"/></svg>
+                <span>Sync Website</span>
+            </a>
+            <a href="{{ route('seller.products.export', request()->query()) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl bg-slate-900/35 hover:bg-slate-900/55 text-white border border-white/25 transition">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                <span>Export CSV</span>
+            </a>
+            <a href="{{ route('seller.products.create') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-extrabold rounded-xl bg-white hover:bg-blue-50 text-[#0056D2] border border-white shadow-sm transition">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                <span>Add New Product</span>
+            </a>
         </div>
     </div>
 

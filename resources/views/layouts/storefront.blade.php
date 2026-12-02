@@ -235,7 +235,7 @@
                                x-model="query"
                                @focus="searchFocused = true"
                                @input.debounce.300ms="fetchSuggestions()"
-                               placeholder="Search smartphones, laptops, refrigerators, TVs, ACs, audio, brands..."
+                               placeholder="Search electronics, fashion, groceries, appliances, brands..."
                                class="w-full bg-transparent border-0 focus:ring-0 text-sm py-2.5 px-3 text-slate-800 placeholder-slate-400" />
 
                         <!-- Clear Button -->
@@ -536,71 +536,83 @@
             @endif
         </div>
 
-        <!-- Mega-Menu & Subcategory Dropdowns Navigation Ribbon (Tablet / Laptop / Desktop) -->
+        <!-- Mega-Menu & Single-Row Clean Navigation Ribbon (Tablet / Laptop / Desktop) -->
         <nav class="border-t border-slate-100 bg-white hidden sm:block relative z-30 shadow-xs">
             <div class="max-w-[1520px] 2xl:max-w-[1600px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10">
-                <div class="flex items-start lg:items-center justify-between gap-2 text-xs font-semibold text-slate-700 py-0.5">
+                <div class="flex items-center justify-between gap-2 text-xs font-semibold text-slate-700 h-11">
 
-                    <!-- ALL CATEGORIES Mega-Menu Trigger & Panel -->
-                    <div class="relative group mega-hover-group py-2 shrink-0"
-                         x-data="{ open: false }"
-                         @mouseenter="open = true"
-                         @mouseleave="open = false">
-                        <button type="button"
-                                @click="open = !open"
-                                class="inline-flex items-center space-x-1.5 font-black text-[#0056D2] hover:text-[#0044A8] pr-3 border-r border-slate-200 cursor-pointer whitespace-nowrap">
-                            <svg class="w-4 h-4 text-[#0056D2]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 6h16M4 12h16M4 18h16" />
-                            </svg>
-                            <span>ALL CATEGORIES</span>
-                            <svg class="w-3.5 h-3.5 text-[#0056D2] group-hover:rotate-180 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
-                        </button>
+                    <!-- Left: ALL CATEGORIES Mega-Menu + Priority Links + Top Categories -->
+                    <div class="flex items-center space-x-1 lg:space-x-1.5 min-w-0 flex-1">
+                        <!-- ALL CATEGORIES Mega-Menu Trigger & Panel -->
+                        <div class="relative group mega-hover-group py-2 shrink-0"
+                             x-data="{ open: false }"
+                             @mouseenter="open = true"
+                             @mouseleave="open = false">
+                            <button type="button"
+                                    @click="open = !open"
+                                    class="inline-flex items-center space-x-1.5 font-black text-[#0056D2] hover:text-[#0044A8] pr-3 border-r border-slate-200 cursor-pointer whitespace-nowrap">
+                                <svg class="w-4 h-4 text-[#0056D2]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 6h16M4 12h16M4 18h16" />
+                                </svg>
+                                <span>ALL CATEGORIES</span>
+                                <svg class="w-3.5 h-3.5 text-[#0056D2] group-hover:rotate-180 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+                            </button>
 
-                        <!-- Mega Menu Panel (Pure CSS Instant Hover + Zero-Gap Hover Bridge) -->
-                        <div class="mega-hover-panel absolute left-0 top-full pt-1 hidden group-hover:block z-50 pointer-events-auto"
-                             :class="{ '!block': open }">
-                            <div class="w-[min(1080px,calc(100vw-3rem))] bg-white rounded-2xl shadow-2xl border border-slate-200 p-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6 max-h-[540px] overflow-y-auto">
-                                @if($categoriesList->isNotEmpty())
-                                    @foreach($categoriesList as $cat)
-                                        <div class="space-y-2">
-                                            <a href="{{ route('category.show', $cat->slug) }}" class="font-black text-slate-900 hover:text-[#0056D2] flex items-center justify-between text-xs pb-1 border-b border-slate-100 group/cat">
-                                                <span>{{ $cat->name }}</span>
-                                                <span class="text-slate-300 group-hover/cat:text-[#0056D2] group-hover/cat:translate-x-0.5 transition-transform text-[11px]">&rarr;</span>
-                                            </a>
-                                            @if($cat->children && $cat->children->isNotEmpty())
-                                                <ul class="space-y-1 pl-1 text-slate-600 text-[11px]">
-                                                    @foreach($cat->children->take(5) as $sub)
-                                                        <li>
-                                                            <a href="{{ route('category.show', $sub->slug) }}" class="hover:text-[#0056D2] hover:underline block py-0.5 transition">
-                                                                {{ $sub->name }}
-                                                            </a>
-                                                        </li>
-                                                    @endforeach
-                                                    @if($cat->children->count() > 5)
-                                                        <li>
-                                                            <a href="{{ route('category.show', $cat->slug) }}" class="text-[10px] font-bold text-[#0056D2] hover:underline block pt-0.5">
-                                                                +{{ $cat->children->count() - 5 }} more &rarr;
-                                                            </a>
-                                                        </li>
-                                                    @endif
-                                                </ul>
-                                            @endif
-                                        </div>
-                                    @endforeach
-                                @endif
+                            <!-- Mega Menu Panel (All 17 Categories & Subcategories) -->
+                            <div class="mega-hover-panel absolute left-0 top-full pt-1 hidden group-hover:block z-50 pointer-events-auto"
+                                 :class="{ '!block': open }">
+                                <div class="w-[min(1120px,calc(100vw-3rem))] bg-white rounded-2xl shadow-2xl border border-slate-200 p-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-5 max-h-[540px] overflow-y-auto">
+                                    @if($categoriesList->isNotEmpty())
+                                        @foreach($categoriesList as $cat)
+                                            <div class="space-y-1.5">
+                                                <a href="{{ route('category.show', $cat->slug) }}" class="font-black text-slate-900 hover:text-[#0056D2] flex items-center justify-between text-xs pb-1 border-b border-slate-100 group/cat">
+                                                    <span class="truncate pr-1">{{ $cat->name }}</span>
+                                                    <span class="text-slate-300 group-hover/cat:text-[#0056D2] group-hover/cat:translate-x-0.5 transition-transform text-[11px] shrink-0">&rarr;</span>
+                                                </a>
+                                                @if($cat->children && $cat->children->isNotEmpty())
+                                                    <ul class="space-y-0.5 pl-0.5 text-slate-600 text-[11px]">
+                                                        @foreach($cat->children->take(5) as $sub)
+                                                            <li>
+                                                                <a href="{{ route('category.show', $sub->slug) }}" class="hover:text-[#0056D2] hover:underline block py-0.5 truncate transition">
+                                                                    {{ $sub->name }}
+                                                                </a>
+                                                            </li>
+                                                        @endforeach
+                                                        @if($cat->children->count() > 5)
+                                                            <li>
+                                                                <a href="{{ route('category.show', $cat->slug) }}" class="text-[10px] font-bold text-[#0056D2] hover:underline block pt-0.5">
+                                                                    +{{ $cat->children->count() - 5 }} more &rarr;
+                                                                </a>
+                                                            </li>
+                                                        @endif
+                                                    </ul>
+                                                @endif
+                                            </div>
+                                        @endforeach
+                                    @endif
+                                </div>
                             </div>
                         </div>
-                    </div>
 
-                    <!-- Wrapped Category Items + Express + Deals + Brands (Never clips off-screen on laptop/desktop) -->
-                    <div class="flex-1 min-w-0 flex flex-wrap items-center gap-x-0.5 xl:gap-x-1 gap-y-0.5 py-0.5">
+                        <!-- Priority Storefront Links (Always Visible on Single Row) -->
+                        <a href="{{ route('quick.index') }}" class="px-2.5 py-1 rounded-lg text-[11px] xl:text-xs bg-amber-50 hover:bg-amber-100 border border-amber-200/80 text-amber-800 shrink-0 whitespace-nowrap font-extrabold transition flex items-center space-x-1">
+                            <span>⚡</span>
+                            <span>Express 15m</span>
+                        </a>
+                        <a href="{{ route('search', ['sort' => 'discount_desc']) }}" class="px-2 py-1 rounded-lg text-[11px] xl:text-xs hover:text-rose-600 hover:bg-rose-50 shrink-0 whitespace-nowrap font-bold text-rose-600 transition">
+                            🔥 Top Deals
+                        </a>
+                        <a href="{{ route('search', ['tab' => 'brands']) }}" class="px-2 py-1 rounded-lg text-[11px] xl:text-xs hover:text-[#0056D2] hover:bg-blue-50/70 shrink-0 whitespace-nowrap transition">
+                            Brands
+                        </a>
+
                         @if($categoriesList->isNotEmpty())
-                            @foreach($categoriesList as $navCat)
-                                <div class="relative group cat-hover-group py-1.5"
+                            @foreach($categoriesList->take(4) as $navCat)
+                                <div class="relative group cat-hover-group py-2 {{ $loop->index >= 2 ? 'hidden xl:block' : 'hidden md:block' }}"
                                      x-data="{ open: false }"
                                      @mouseenter="open = true"
                                      @mouseleave="open = false">
-                                    <a href="{{ route('category.show', $navCat->slug) }}" 
+                                    <a href="{{ route('category.show', $navCat->slug) }}"
                                        class="px-2 py-1 rounded-lg text-[11px] xl:text-xs text-slate-700 hover:text-[#0056D2] hover:bg-blue-50/70 font-semibold transition flex items-center space-x-1 whitespace-nowrap">
                                         <span>{{ $navCat->name }}</span>
                                         @if($navCat->children && $navCat->children->isNotEmpty())
@@ -611,47 +623,67 @@
                                     </a>
 
                                     @if($navCat->children && $navCat->children->isNotEmpty())
-                                        <!-- Hover Submenu Dropdown Card -->
-                                        <div class="cat-hover-panel absolute {{ $loop->index >= 4 ? 'right-0' : 'left-0' }} top-full pt-1 hidden group-hover:block z-50 pointer-events-auto"
+                                        <div class="cat-hover-panel absolute left-0 top-full pt-1 hidden group-hover:block z-50 pointer-events-auto"
                                              :class="{ '!block': open }">
-                                            <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 p-4 min-w-[280px] sm:min-w-[340px] max-w-[420px]">
-                                                <div class="flex items-center justify-between pb-2 mb-2.5 border-b border-slate-100">
+                                            <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 p-4 min-w-[280px] sm:min-w-[320px] max-w-[400px]">
+                                                <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-100">
                                                     <span class="text-xs font-black text-slate-900">{{ $navCat->name }}</span>
                                                     <a href="{{ route('category.show', $navCat->slug) }}" class="text-[11px] font-bold text-[#0056D2] hover:underline">
                                                         View All &rarr;
                                                     </a>
                                                 </div>
-
-                                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-1 max-h-[340px] overflow-y-auto pr-1">
+                                                <div class="grid grid-cols-1 gap-1 max-h-[300px] overflow-y-auto pr-1">
                                                     @foreach($navCat->children as $subCat)
-                                                        <a href="{{ route('category.show', $subCat->slug) }}" 
+                                                        <a href="{{ route('category.show', $subCat->slug) }}"
                                                            class="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-slate-700 hover:text-[#0056D2] hover:bg-blue-50 transition truncate">
                                                             <span class="w-1.5 h-1.5 rounded-full bg-blue-500 shrink-0"></span>
                                                             <span class="truncate">{{ $subCat->name }}</span>
                                                         </a>
                                                     @endforeach
                                                 </div>
-
-                                                <div class="mt-3 pt-2.5 border-t border-slate-100 bg-slate-50/70 -mx-4 -mb-4 px-4 py-2.5 rounded-b-2xl flex items-center justify-between text-[11px]">
-                                                    <span class="text-slate-500 font-medium">{{ $navCat->children->count() }} subcategories</span>
-                                                    <a href="{{ route('category.show', $navCat->slug) }}" class="font-bold text-[#0056D2] hover:underline flex items-center space-x-1">
-                                                        <span>Browse all items</span>
-                                                        <span>&rarr;</span>
-                                                    </a>
-                                                </div>
                                             </div>
                                         </div>
                                     @endif
                                 </div>
                             @endforeach
-                        @endif
 
-                        <a href="{{ route('quick.index') }}" class="px-2 py-1 rounded-lg text-[11px] xl:text-xs hover:text-amber-700 hover:bg-amber-50 flex-shrink-0 whitespace-nowrap font-extrabold text-amber-600 transition flex items-center space-x-1">
-                            <span>⚡</span>
-                            <span>Express 15m</span>
-                        </a>
-                        <a href="{{ route('search', ['sort' => 'discount_desc']) }}" class="px-2 py-1 rounded-lg text-[11px] xl:text-xs hover:text-rose-600 hover:bg-rose-50 flex-shrink-0 whitespace-nowrap font-bold text-rose-600 transition">🔥 Top Deals</a>
-                        <a href="{{ route('search', ['tab' => 'brands']) }}" class="px-2 py-1 rounded-lg text-[11px] xl:text-xs hover:text-[#0056D2] hover:bg-blue-50/70 flex-shrink-0 whitespace-nowrap transition">Brands</a>
+                            @if($categoriesList->count() > 4)
+                                <!-- More Categories Hover Dropdown (Cleanly exposes all remaining categories without wrapping rows) -->
+                                <div class="relative group cat-hover-group py-2 shrink-0"
+                                     x-data="{ open: false }"
+                                     @mouseenter="open = true"
+                                     @mouseleave="open = false">
+                                    <button type="button"
+                                            @click="open = !open"
+                                            class="px-2 py-1 rounded-lg text-[11px] xl:text-xs text-slate-700 hover:text-[#0056D2] hover:bg-blue-50/70 font-bold transition flex items-center space-x-1 whitespace-nowrap cursor-pointer">
+                                        <span>More Categories</span>
+                                        <svg class="w-3 h-3 text-slate-400 group-hover:text-[#0056D2] group-hover:rotate-180 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                        </svg>
+                                    </button>
+                                    <div class="cat-hover-panel absolute left-0 xl:right-0 xl:left-auto top-full pt-1 hidden group-hover:block z-50 pointer-events-auto"
+                                         :class="{ '!block': open }">
+                                        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 p-4 w-[min(560px,calc(100vw-2rem))]">
+                                            <div class="flex items-center justify-between pb-2 mb-2.5 border-b border-slate-100">
+                                                <span class="text-xs font-black text-slate-900">All Marketplace Categories ({{ $categoriesList->count() }})</span>
+                                                <a href="{{ route('search') }}" class="text-[11px] font-bold text-[#0056D2] hover:underline">Full Catalog &rarr;</a>
+                                            </div>
+                                            <div class="grid grid-cols-2 gap-1.5 max-h-[380px] overflow-y-auto pr-1">
+                                                @foreach($categoriesList->slice(2) as $moreCat)
+                                                    <a href="{{ route('category.show', $moreCat->slug) }}"
+                                                       class="flex items-center justify-between px-2.5 py-2 rounded-xl text-[11px] font-semibold text-slate-700 hover:text-[#0056D2] hover:bg-blue-50/80 transition">
+                                                        <span class="truncate pr-2">{{ $moreCat->name }}</span>
+                                                        @if($moreCat->children && $moreCat->children->isNotEmpty())
+                                                            <span class="text-[10px] text-slate-400 font-bold shrink-0">{{ $moreCat->children->count() }}</span>
+                                                        @endif
+                                                    </a>
+                                                @endforeach
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            @endif
+                        @endif
                     </div>
 
                     <!-- Customer Support Hotline -->
@@ -1284,8 +1316,8 @@
     @endif
 
     <!-- Footer -->
-    <footer class="bg-slate-900 text-slate-400 py-10 sm:py-14 border-t border-slate-800 mt-10 sm:mt-14 text-xs">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <footer class="bg-slate-900 text-slate-400 py-10 sm:py-14 border-t border-slate-800 mt-10 sm:mt-14 text-xs w-full">
+        <div class="w-full max-w-[1520px] 2xl:max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
 
             <!-- Trust Badges Strip -->
             <div class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 pb-8 sm:pb-10 border-b border-slate-800">
@@ -1295,7 +1327,7 @@
                     </div>
                     <div>
                         <h4 class="font-bold text-white text-xs">Express Dispatch</h4>
-                        <p class="text-[11px] text-slate-400">Tracked courier via Shiprocket</p>
+                        <p class="text-[11px] text-slate-400">Tracked courier via {{ setting('shipping_active_provider', config('services.logistics.default', 'onestall_cargo')) === 'shiprocket' ? 'Shiprocket' : 'OneStall Cargo' }}</p>
                     </div>
                 </div>
 
@@ -1360,10 +1392,10 @@
                 <div>
                     <h5 class="text-xs font-bold uppercase tracking-wider text-white mb-4">Platform Modes</h5>
                     <ul class="space-y-2 text-xs">
-                        <li><a href="{{ route('search') }}" class="hover:text-white transition">⚡ All Electronics Catalog</a></li>
+                        <li><a href="{{ route('search') }}" class="hover:text-white transition">🛍️ Browse All Products</a></li>
                         <li><a href="{{ route('search', ['sort' => 'discount_desc']) }}" class="hover:text-white transition">🔥 Marketplace Deals</a></li>
                         <li><a href="{{ route('search', ['tab' => 'brands']) }}" class="hover:text-white transition">✓ Verified Brand Stores</a></li>
-                        <li><a href="{{ route('seller.dashboard') }}" class="hover:text-white transition">📦 Cargo Freight Logistics</a></li>
+                        <li><a href="{{ route('seller.dashboard') }}" class="hover:text-white transition">📦 OneStall Cargo Logistics</a></li>
                     </ul>
                 </div>
 

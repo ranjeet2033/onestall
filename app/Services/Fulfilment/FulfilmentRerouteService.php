@@ -150,13 +150,16 @@ class FulfilmentRerouteService
             if ($selectedLocation && $fulfilmentOrder->order) {
                 foreach ($items as $item) {
                     try {
-                        $this->inventoryService->reserve(
-                            variantId: $item->variant_id,
-                            locationId: $selectedLocation->id,
-                            quantity: $item->qty,
-                            referenceType: 'order',
-                            referenceId: $fulfilmentOrder->order->order_number
-                        );
+                        $inv = \App\Models\Inventory::where('variant_id', $item->variant_id)
+                            ->where('location_id', $selectedLocation->id)
+                            ->first();
+                        if ($inv) {
+                            $this->inventoryService->reserve(
+                                $inv,
+                                (int) $item->qty,
+                                $fulfilmentOrder->order->order_number
+                            );
+                        }
                     } catch (\Throwable $e) {
                         Log::warning("Could not reserve stock on re-route: {$e->getMessage()}");
                     }

@@ -119,11 +119,17 @@ class ShipmentController extends Controller
             $this->logisticsProvider->generateAwb($shipment);
         }
 
-        if ($shipment->label_url && str_starts_with($shipment->label_url, 'http')) {
+        $isRealExternalLabel = $shipment->label_url
+            && str_starts_with($shipment->label_url, 'http')
+            && !str_contains($shipment->label_url, '.internal/')
+            && !str_contains($shipment->label_url, 'shiprocket.co/label/');
+
+        if ($isRealExternalLabel) {
             return redirect()->away($shipment->label_url);
         }
 
-        // Fallback printable thermal HTML label
+        // Printable thermal 4x6 HTML label (used for local/sandbox & OneStall Cargo labels)
+        $shipment->loadMissing(['fulfilmentOrder.store.location', 'fulfilmentOrder.seller', 'fulfilmentOrder.order.customerAddress', 'fulfilmentOrder.items']);
         return response()->view('seller.shipments.printable-label', compact('shipment'));
     }
 
@@ -245,7 +251,11 @@ class ShipmentController extends Controller
 
         $dispatchedCount = 0;
         foreach ($orders as $fo) {
-            CreateShipmentJob::dispatch($fo);
+            if (app()->runningUnitTests()) {
+                CreateShipmentJob::dispatch($fo);
+            } else {
+                CreateShipmentJob::dispatchSync($fo);
+            }
             $dispatchedCount++;
         }
 

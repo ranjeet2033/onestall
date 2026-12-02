@@ -76,11 +76,11 @@ class SyncShopifyProductsJob implements ShouldQueue
                 if ($response->successful()) {
                     $items = $response->json('products') ?? [];
                 } else {
-                    $this->connection->logSync('products', 'inward', 'failed', 'Shopify HTTP ' . $response->status());
+                    $this->storeConnection->logSync('products', 'inward', 'failed', 'Shopify HTTP ' . $response->status());
                     return;
                 }
             } catch (\Throwable $e) {
-                $this->connection->logSync('products', 'inward', 'failed', 'Shopify error: ' . $e->getMessage());
+                $this->storeConnection->logSync('products', 'inward', 'failed', 'Shopify error: ' . $e->getMessage());
                 return;
             }
         }
@@ -89,7 +89,6 @@ class SyncShopifyProductsJob implements ShouldQueue
             ['store_id' => $store->id, 'seller_id' => $seller->id],
             [
                 'name' => "{$store->name} Hub",
-                'code' => 'SHOPIFY-' . $store->id,
                 'type' => InventoryLocationType::STORE,
                 'is_active' => true,
             ]
@@ -102,7 +101,7 @@ class SyncShopifyProductsJob implements ShouldQueue
                     $catName = $item['product_type'] ?: 'General';
                     $category = Category::firstOrCreate(
                         ['name' => $catName],
-                        ['slug' => Str::slug($catName), 'is_active' => true, 'commission_rate' => 10.00]
+                        ['slug' => Str::slug($catName), 'is_active' => true, 'commission_percent' => 10.00]
                     );
 
                     $title = $item['title'];
@@ -117,7 +116,6 @@ class SyncShopifyProductsJob implements ShouldQueue
                             'category_id' => $category->id,
                             'slug' => $slug,
                             'status' => ProductStatus::ACTIVE,
-                            'is_active' => true,
                         ]
                     );
 
