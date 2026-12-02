@@ -326,7 +326,7 @@
                 <tr class="pkg-header-row">
                     <td colspan="9">
                         📦 Package {{ $loop->iteration }} of {{ count($packages) }}: #{{ $pkg['package_number'] }} &bull;
-                        {{ $pkg['fulfilment_type'] }} via Shiprocket Courier Network &bull;
+                        {{ $pkg['fulfilment_type'] }} via {{ active_logistics_name() }} Courier Network &bull;
                         Merchant Partner: {{ $pkg['seller_name'] }}
                     </td>
                 </tr>

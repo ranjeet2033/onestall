@@ -132,12 +132,17 @@
     @endif
 
     <!-- Split Fulfilment Packages -->
+    @php
+        $activeProviderLabel = \App\Models\Setting::get('shipping_active_provider', config('services.logistics.default', 'onestall_cargo')) === 'shiprocket'
+            ? 'Shiprocket'
+            : 'OneStall Cargo';
+    @endphp
     <div class="space-y-4">
         <div class="flex items-center justify-between">
             <h3 class="text-base font-black text-slate-900 dark:text-white tracking-tight">
                 Split Fulfilment Packages ({{ $order->fulfilmentOrders->count() }})
             </h3>
-            <span class="text-xs text-slate-400">Independent merchant shipments &amp; Shiprocket logistics routing</span>
+            <span class="text-xs text-slate-400">Independent merchant shipments &amp; {{ $activeProviderLabel }} logistics routing</span>
         </div>
 
         <div class="space-y-4">
@@ -175,12 +180,12 @@
                         </div>
                     </div>
 
-                    <!-- Logistics / Shiprocket Ribbon -->
+                    <!-- Logistics / Carrier Ribbon -->
                     @if($shipment && $shipment->awb)
                         <div class="px-6 py-2.5 bg-slate-50/80 dark:bg-slate-850 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs" x-data="{ copiedAwb: false }">
                             <div class="flex items-center space-x-2">
-                                <span class="text-slate-500 font-semibold">🚚 Shiprocket Courier:</span>
-                                <strong class="text-slate-800 dark:text-slate-200">{{ $shipment->courier ?? 'Shiprocket Express' }}</strong>
+                                <span class="text-slate-500 font-semibold">🚚 Logistics Courier:</span>
+                                <strong class="text-slate-800 dark:text-slate-200">{{ $shipment->courier ?? $activeProviderLabel }}</strong>
                                 <span class="text-slate-400">&bull;</span>
                                 <span class="text-slate-500 font-semibold">AWB Tracking:</span>
                                 <span class="font-mono font-bold text-indigo-600">{{ $shipment->awb }}</span>
@@ -201,11 +206,11 @@
                     @else
                         <div class="px-6 py-2.5 bg-slate-50/50 dark:bg-slate-800/40 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
                             <div class="flex items-center space-x-2 text-slate-500">
-                                <span>🚚 Shiprocket Dispatch:</span>
+                                <span>🚚 {{ $activeProviderLabel }} Dispatch:</span>
                                 <span class="font-medium text-slate-600 dark:text-slate-300">Pending courier consignment generation</span>
                             </div>
                             <div class="text-[11px] text-slate-400">
-                                Managed via Shiprocket external logistics
+                                Managed via {{ $activeProviderLabel }} logistics
                             </div>
                         </div>
                     @endif

@@ -445,7 +445,7 @@
                             <span>&bull;</span>
                             <span class="truncate">Brand Warranty</span>
                             <span>&bull;</span>
-                            <span class="truncate">Shiprocket Express</span>
+                            <span class="truncate">{{ active_logistics_express_name() }}</span>
                         </div>
                     </div>
                 </div>
@@ -472,7 +472,7 @@
                             <div class="py-2.5 flex items-center justify-between gap-2 text-xs">
                                 <div>
                                     <span class="font-bold text-slate-900">{{ setting('name', 'OneStall') }} Verified Partner</span>
-                                    <div class="text-[10px] text-slate-400">Shiprocket Express Delivery (2-3 days)</div>
+                                    <div class="text-[10px] text-slate-400">{{ active_logistics_express_name() }} Delivery (2-3 days)</div>
                                 </div>
                                 <div class="text-right">
                                     <span class="font-black text-slate-900">{{ format_currency($os->effective_price) }}</span>

@@ -1327,7 +1327,7 @@
                     </div>
                     <div>
                         <h4 class="font-bold text-white text-xs">Express Dispatch</h4>
-                        <p class="text-[11px] text-slate-400">Tracked courier via {{ setting('shipping_active_provider', config('services.logistics.default', 'onestall_cargo')) === 'shiprocket' ? 'Shiprocket' : 'OneStall Cargo' }}</p>
+                        <p class="text-[11px] text-slate-400">Tracked courier via {{ active_logistics_name() }}</p>
                     </div>
                 </div>
 

@@ -208,12 +208,12 @@
                                         </span>
                                     @else
                                         <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
-                                            📦 Shiprocket Express
+                                            📦 {{ active_logistics_express_name() }}
                                         </span>
                                     @endif
                                 </div>
                                 <div class="text-xs text-slate-500 font-medium mt-0.5">
-                                    Dispatched via <strong>Shiprocket Express</strong> &bull; Fulfilled by <strong>{{ setting('name', 'OneStall') }} Assured</strong>
+                                    Dispatched via <strong>{{ $fo->shipment?->courier ?? active_logistics_express_name() }}</strong> &bull; Fulfilled by <strong>{{ setting('name', 'OneStall') }} Assured</strong>
                                     @if($fo->awb_number)
                                         &bull; AWB: <span class="font-mono font-bold text-slate-700">{{ $fo->awb_number }}</span>
                                     @endif
@@ -250,7 +250,7 @@
                         @if(!$isCancelled)
                             <div class="bg-slate-50 rounded-2xl p-4 sm:p-6 border border-slate-200/60">
                                 <div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-4">
-                                    {{ $isQuick ? 'Quick Delivery Milestones' : 'Shiprocket Express Tracking Timeline' }}
+                                    {{ $isQuick ? 'Quick Delivery Milestones' : active_logistics_express_name() . ' Tracking Timeline' }}
                                 </div>
 
                                 <div class="relative">

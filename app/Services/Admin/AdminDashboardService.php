@@ -245,8 +245,12 @@ class AdminDashboardService
             $quick = $counts['quick'] ?? 0;
             $pickup = $counts['pickup'] ?? 0;
 
+            $providerLabel = \App\Models\Setting::get('shipping_active_provider', config('services.logistics.default', 'onestall_cargo')) === 'shiprocket'
+                ? 'Shiprocket'
+                : 'OneStall Cargo';
+
             return [
-                'labels' => ['Standard Delivery (Shiprocket)', 'Direct / Express', 'Store Pickup'],
+                'labels' => ["Standard Delivery ({$providerLabel})", 'Direct / Express', 'Store Pickup'],
                 'datasets' => [
                     [
                         'data' => [$standard, $quick, $pickup],

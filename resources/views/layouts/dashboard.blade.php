@@ -421,6 +421,26 @@
                         <span x-show="!sidebarCollapsed" class="truncate">Dashboard</span>
                     </a>
 
+                    <!-- 1b. Quick Commerce Live Shortcut (Direct Visibility) -->
+                    @php $isQuickTopActive = request()->routeIs('seller.quick*'); @endphp
+                    <a 
+                        href="{{ route('seller.quick.live') }}" 
+                        class="flex items-center justify-between px-3.5 py-2.5 rounded-xl font-bold text-[13px] transition-all duration-150 {{ $isQuickTopActive ? 'bg-amber-500 text-white shadow-sm shadow-amber-500/25 font-extrabold' : 'text-amber-800 bg-amber-50/70 hover:bg-amber-100/80 border border-amber-200/70' }}"
+                        title="Quick Commerce Live Console"
+                    >
+                        <div class="flex items-center min-w-0">
+                            <svg class="w-5 h-5 shrink-0 mr-3 {{ $isQuickTopActive ? 'text-white' : 'text-amber-600' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                            </svg>
+                            <span x-show="!sidebarCollapsed" class="truncate">Quick Commerce Live</span>
+                        </div>
+                        @if($quickLiveCount > 0)
+                            <span x-show="!sidebarCollapsed" class="px-2 py-0.5 text-[10px] font-black rounded-full {{ $isQuickTopActive ? 'bg-white text-amber-600' : 'bg-amber-500 text-white' }}">
+                                {{ $quickLiveCount }}
+                            </span>
+                        @endif
+                    </a>
+
                     <!-- 2. My Products (Collapsible Accordion Group) -->
                     @php 
                         $isProductsGroupActive = request()->routeIs('seller.products*', 'seller.inventory*', 'seller.brands*');
@@ -984,7 +1004,7 @@
                     href="{{ $isSeller ? route('seller.products.create') : route('admin.reports.index') }}" 
                     class="mt-2 block w-full py-1.5 px-3 bg-[#0056D2] hover:bg-[#0044A8] text-white text-[11px] font-bold rounded-lg shadow-xs transition"
                 >
-                    {{ $isSeller ? 'Start Selling Now →' : 'Upgrade Plan →' }}
+                    {{ $isSeller ? 'Start Selling Now →' : 'View Reports →' }}
                 </a>
             </div>
         </aside>

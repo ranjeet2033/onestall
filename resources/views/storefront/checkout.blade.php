@@ -243,7 +243,7 @@
                                             </span>
                                             <div>
                                                 <span class="text-xs font-black text-slate-900">Package {{ $index + 1 }}: {{ setting('name', 'OneStall') }} Assured</span>
-                                                <span class="text-[11px] text-slate-500">(Shiprocket Express Courier)</span>
+                                                <span class="text-[11px] text-slate-500">({{ active_logistics_express_name() }} Courier)</span>
                                             </div>
                                         </div>
 
@@ -466,7 +466,7 @@
                         </div>
                         <div class="flex items-center space-x-2">
                             <span class="text-emerald-600 font-bold">✓</span>
-                            <span>Live Shiprocket Shipment Tracking</span>
+                            <span>Live {{ active_logistics_name() }} Shipment Tracking</span>
                         </div>
                         <div class="flex items-center space-x-2">
                             <span class="text-emerald-600 font-bold">✓</span>

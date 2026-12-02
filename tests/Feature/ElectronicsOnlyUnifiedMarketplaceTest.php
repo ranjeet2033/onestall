@@ -281,7 +281,7 @@ class ElectronicsOnlyUnifiedMarketplaceTest extends TestCase
 
         $response->assertStatus(200)
             ->assertSee('Fulfilled by OneStall Assured')
-            ->assertSee('Shiprocket Express')
+            ->assertSee(active_logistics_express_name())
             ->assertSee('100% Genuine')
             ->assertDontSee('Internal Vendor Alpha Electronics Pvt Ltd')
             ->assertDontSee('Visit Store');
@@ -300,7 +300,7 @@ class ElectronicsOnlyUnifiedMarketplaceTest extends TestCase
         $cartResponse = $this->get(route('cart.index'));
         $cartResponse->assertStatus(200)
             ->assertSee('OneStall Assured')
-            ->assertSee('Shiprocket')
+            ->assertSee(active_logistics_name())
             ->assertDontSee('Internal Vendor Alpha Electronics Pvt Ltd');
     }
 
@@ -358,7 +358,7 @@ class ElectronicsOnlyUnifiedMarketplaceTest extends TestCase
         $response->assertStatus(200)
             ->assertSee('Thank You For Your Order!')
             ->assertSee('OneStall Assured')
-            ->assertSee('Shiprocket Express')
+            ->assertSee(active_logistics_express_name())
             ->assertDontSee('Internal Vendor Alpha Electronics Pvt Ltd');
     }
 

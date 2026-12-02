@@ -139,7 +139,33 @@ class FulfilmentOrder extends Model
      */
     public function minutesSincePlaced(): int
     {
-        return (int) round(now()->diffInRealMinutes($this->created_at ?? now()));
+        if (!$this->created_at || $this->created_at->isFuture()) {
+            return 0;
+        }
+
+        return (int) round($this->created_at->diffInRealMinutes(now(), true));
+    }
+
+    /**
+     * Format elapsed time since placement cleanly (e.g. 12m, 2h 15m, 3d 4h).
+     */
+    public function elapsedFormatted(): string
+    {
+        $minutes = $this->minutesSincePlaced();
+
+        if ($minutes < 60) {
+            return $minutes . 'm';
+        }
+
+        $hours = intdiv($minutes, 60);
+        if ($hours < 24) {
+            $remMinutes = $minutes % 60;
+            return $remMinutes > 0 ? "{$hours}h {$remMinutes}m" : "{$hours}h";
+        }
+
+        $days = intdiv($hours, 24);
+        $remHours = $hours % 24;
+        return $remHours > 0 ? "{$days}d {$remHours}h" : "{$days}d";
     }
 
     /**

@@ -118,3 +118,28 @@ if (!function_exists('image_url')) {
         return asset('storage/' . $clean);
     }
 }
+
+if (!function_exists('active_logistics_name')) {
+    /**
+     * Resolve display name for the active shipping carrier integration.
+     */
+    function active_logistics_name(): string
+    {
+        $provider = strtolower((string) setting(
+            'shipping_active_provider',
+            config('services.logistics.default', 'onestall_cargo')
+        ));
+
+        return $provider === 'shiprocket' ? 'Shiprocket' : 'OneStall Cargo';
+    }
+}
+
+if (!function_exists('active_logistics_express_name')) {
+    /**
+     * Resolve express service display label for the active shipping carrier.
+     */
+    function active_logistics_express_name(): string
+    {
+        return active_logistics_name() . ' Express';
+    }
+}

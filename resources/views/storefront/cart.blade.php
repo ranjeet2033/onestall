@@ -168,7 +168,7 @@
                                         <div class="text-xs font-bold text-slate-900 flex items-center space-x-2">
                                             <span>Fulfilled by: <strong>{{ setting('name', 'OneStall') }} Assured</strong></span>
                                         </div>
-                                        <div class="text-[11px] text-slate-500">Express delivery via Shiprocket with brand warranty</div>
+                                        <div class="text-[11px] text-slate-500">Express delivery via {{ active_logistics_name() }} with brand warranty</div>
                                     </div>
                                 </div>
 

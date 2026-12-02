@@ -72,7 +72,7 @@
                                     Package: {{ $fo->fulfilment_order_number }}
                                 </div>
                                 <div class="text-[11px] text-slate-500">
-                                    Fulfilled by: <strong>OneStall Assured</strong> • Dispatched via Shiprocket Express
+                                    Fulfilled by: <strong>OneStall Assured</strong> • Dispatched via {{ active_logistics_express_name() }}
                                 </div>
                             </div>
                         </div>

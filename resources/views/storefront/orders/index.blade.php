@@ -129,7 +129,7 @@
                                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
                                         <div class="flex flex-wrap items-center gap-2">
                                             <span class="px-2.5 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
-                                                📦 Shiprocket Express
+                                                📦 {{ active_logistics_express_name() }}
                                             </span>
                                             <span class="text-xs font-bold text-slate-800">
                                                 Package #{{ $fo->fulfilment_order_number }}

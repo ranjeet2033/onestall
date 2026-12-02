@@ -123,7 +123,7 @@
                 Inventory Location: <strong>{{ $fo->inventoryLocation?->name ?? 'Primary Store Room' }}</strong> ({{ $fo->inventoryLocation?->code ?? 'LOC-01' }})
             </div>
             <div class="pt-2 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500">
-                Courier / AWB: <strong class="text-slate-800 dark:text-slate-200">{{ $fo->shipment?->awb ? (($fo->shipment->courier ?? 'Shiprocket') . ' - ' . $fo->shipment->awb) : 'Pending Shiprocket AWB' }}</strong>
+                Courier / AWB: <strong class="text-slate-800 dark:text-slate-200">{{ $fo->shipment?->awb ? (($fo->shipment->courier ?? active_logistics_name()) . ' - ' . $fo->shipment->awb) : 'Pending ' . active_logistics_name() . ' AWB' }}</strong>
             </div>
         </div>
 

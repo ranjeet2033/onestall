@@ -196,8 +196,9 @@ class QuickCommerceService
                 ];
             });
 
-        // 4. Logistics Status
+        // 4. Logistics Status (Quick Commerce consignments in transit)
         $activeShipmentsCount = Shipment::query()
+            ->whereHas('fulfilmentOrder', fn ($q) => $q->where('fulfilment_type', FulfilmentType::QUICK))
             ->whereIn('status', [
                 ShipmentStatus::PICKED_UP,
                 ShipmentStatus::IN_TRANSIT,

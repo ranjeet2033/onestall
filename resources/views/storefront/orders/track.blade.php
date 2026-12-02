@@ -32,7 +32,7 @@
                 <div class="space-y-1 min-w-0">
                     <div class="flex flex-wrap items-center gap-2">
                         <span class="px-2.5 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-100">
-                            Shiprocket Tracked
+                            {{ active_logistics_name() }} Tracked
                         </span>
                         <span class="text-xs text-slate-500 font-medium">
                             Order <a href="{{ route('orders.show', $order->order_number) }}" class="font-mono font-bold text-blue-600 hover:underline">#{{ $order->order_number }}</a>
@@ -44,7 +44,7 @@
                     </h1>
 
                     <p class="text-xs text-slate-500 flex flex-wrap items-center gap-1.5 pt-0.5">
-                        <span>Courier Partner: <strong class="text-slate-800">{{ $fo->shipment?->courier ?? 'Shiprocket Express' }}</strong></span>
+                        <span>Courier Partner: <strong class="text-slate-800">{{ $fo->shipment?->courier ?? active_logistics_express_name() }}</strong></span>
                         <span class="text-slate-300">&bull;</span>
                         <span>Fulfilled by <strong class="text-slate-800">{{ setting('name', 'OneStall') }} Assured</strong></span>
                     </p>
@@ -99,7 +99,7 @@
                 <div class="space-y-1 text-xs">
                     <div>
                         <span class="text-slate-500 font-medium">Carrier:</span>
-                        <span class="font-bold text-slate-900 ml-1">{{ $fo->shipment?->courier ?? 'Shiprocket Surface/Air' }}</span>
+                        <span class="font-bold text-slate-900 ml-1">{{ $fo->shipment?->courier ?? active_logistics_name() . ' Surface/Air' }}</span>
                     </div>
                     <div>
                         <span class="text-slate-500 font-medium">AWB Number:</span>
@@ -218,7 +218,7 @@
                     ['stage' => 1, 'title' => 'Order Placed', 'desc' => 'Order details verified & payment confirmed'],
                     ['stage' => 2, 'title' => 'Order Confirmed', 'desc' => 'Merchant accepted & verified inventory'],
                     ['stage' => 3, 'title' => 'Packed & Prepared', 'desc' => 'Secured in tamper-evident packaging with warranty card'],
-                    ['stage' => 4, 'title' => 'Ready to Ship', 'desc' => 'Manifested & handed over to Shiprocket courier partner'],
+                    ['stage' => 4, 'title' => 'Ready to Ship', 'desc' => 'Manifested & handed over to ' . active_logistics_name() . ' courier partner'],
                     ['stage' => 5, 'title' => 'In Transit', 'desc' => 'Shipment traveling through carrier transit network'],
                     ['stage' => 6, 'title' => 'Out for Delivery', 'desc' => 'Courier executive assigned for final doorstep drop'],
                     ['stage' => 7, 'title' => 'Delivered', 'desc' => 'Package successfully received by customer'],

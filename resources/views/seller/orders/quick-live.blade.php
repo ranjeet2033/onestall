@@ -68,7 +68,7 @@
     <!-- Clean Page Header with Breadcrumbs & Sound Toggle -->
     <x-page-header 
         title="Quick 15m Dispatch Console" 
-        subtitle="Real-time order intake, pick-and-pack workflow, automated Shiprocket courier dispatch, and SLA countdowns."
+        subtitle="Real-time order intake, pick-and-pack workflow, automated {{ active_logistics_name() }} courier dispatch, and SLA countdowns."
         :breadcrumbs="['Seller Studio' => route('seller.dashboard'), 'Orders' => route('seller.orders.index'), 'Quick Dispatch' => '#']"
     >
         <x-slot name="badge">
@@ -198,7 +198,7 @@
             </div>
             <div class="flex items-baseline justify-between">
                 <div class="text-2xl sm:text-3xl font-black text-purple-600 dark:text-purple-400" x-text="orders.filter(o => ['ready', 'ready_to_ship'].includes(o.status)).length">0</div>
-                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-300">Shiprocket</span>
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-300">{{ active_logistics_name() }}</span>
             </div>
             <span class="text-[10px] text-slate-400 mt-2 block">Awaiting Courier</span>
         </div>
@@ -339,7 +339,7 @@
     <div class="space-y-4 pt-3">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <h3 class="text-sm font-black text-slate-900 dark:text-slate-100 flex items-center gap-2">
-                <span>📦 Store Preparation &amp; Shiprocket Dispatch</span>
+                <span>📦 Store Preparation &amp; {{ active_logistics_name() }} Dispatch</span>
             </h3>
 
             <!-- Stage Filter Pills -->
@@ -382,7 +382,7 @@
                     📦
                 </div>
                 <p class="font-bold text-slate-700 dark:text-slate-300">No Orders in Preparation</p>
-                <p class="text-[11px] text-slate-400 mt-1">Accepted orders will appear here automatically for picking, packing, and Shiprocket dispatch.</p>
+                <p class="text-[11px] text-slate-400 mt-1">Accepted orders will appear here automatically for picking, packing, and {{ active_logistics_name() }} dispatch.</p>
             </div>
         </template>
 
@@ -451,22 +451,22 @@
                             </form>
                         </template>
 
-                        <!-- 3. Ready / Ready to Ship -> Shiprocket Dispatch Status -->
+                        <!-- 3. Ready / Ready to Ship -> Courier Dispatch Status -->
                         <template x-if="['ready', 'ready_to_ship'].includes(order.status)">
                             <div class="space-y-2">
                                 <div class="bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-900/60 rounded-xl p-2.5 text-xs text-indigo-900 dark:text-indigo-200">
                                     <div class="flex items-center justify-between">
-                                        <span class="font-bold">🚚 Shiprocket Dispatch</span>
+                                        <span class="font-bold">🚚 {{ active_logistics_name() }} Dispatch</span>
                                         <span class="text-[10px] bg-indigo-200 dark:bg-indigo-900 text-indigo-900 dark:text-indigo-200 font-bold px-2 py-0.5 rounded-full">Processing</span>
                                     </div>
                                     <template x-if="order.shipment && order.shipment.awb">
                                         <div class="mt-1 text-[11px] text-indigo-700 dark:text-indigo-300 font-mono">
-                                            Courier: <span class="font-bold" x-text="order.shipment.courier || 'Shiprocket'"></span> • AWB: <span class="font-bold" x-text="order.shipment.awb"></span>
+                                            Courier: <span class="font-bold" x-text="order.shipment.courier || @js(active_logistics_name())"></span> • AWB: <span class="font-bold" x-text="order.shipment.awb"></span>
                                         </div>
                                     </template>
                                     <template x-if="!order.shipment || !order.shipment.awb">
                                         <div class="mt-1 text-[11px] text-slate-500">
-                                            Consignment submitted. Awaiting AWB generation from Shiprocket.
+                                            Consignment submitted. Awaiting AWB generation from {{ active_logistics_name() }}.
                                         </div>
                                     </template>
                                 </div>
@@ -483,7 +483,7 @@
                                     <span class="text-[10px] bg-emerald-200 dark:bg-emerald-900 text-emerald-900 dark:text-emerald-200 font-black px-2 py-0.5 rounded-full" x-text="order.status.replace('_', ' ').toUpperCase()"></span>
                                 </div>
                                 <div class="text-[11px] text-slate-600 dark:text-slate-300 flex items-center justify-between">
-                                    <span x-text="order.shipment ? (order.shipment.courier || 'Shiprocket Express') : 'Courier Partner'"></span>
+                                    <span x-text="order.shipment ? (order.shipment.courier || @js(active_logistics_express_name())) : 'Courier Partner'"></span>
                                     <span class="font-mono font-bold" x-text="order.shipment && order.shipment.awb ? ('AWB: ' + order.shipment.awb) : ''"></span>
                                 </div>
                             </div>

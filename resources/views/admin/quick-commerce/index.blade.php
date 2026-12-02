@@ -34,7 +34,7 @@
                     href="{{ route('admin.shipping.index') }}" 
                     class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-lg shadow-sm flex items-center space-x-1.5 transition"
                 >
-                    <span>📦 Shiprocket Logistics</span>
+                    <span>📦 <span x-text="(ops.logistics_partner || 'OneStall Cargo') + ' Logistics'">{{ ($ops['logistics_partner'] ?? 'OneStall Cargo') }} Logistics</span></span>
                 </a>
 
                 <button 
@@ -85,9 +85,9 @@
             <div class="text-[11px] text-slate-400 mt-1">Hyperlocal completed</div>
         </div>
 
-        <!-- Shiprocket Shipments in Transit -->
+        <!-- Logistics Shipments in Transit -->
         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
-            <div class="text-xs font-medium text-slate-500 dark:text-slate-400">Shiprocket Dispatches</div>
+            <div class="text-xs font-medium text-slate-500 dark:text-slate-400" x-text="(ops.logistics_partner || 'OneStall Cargo') + ' Dispatches'">{{ ($ops['logistics_partner'] ?? 'OneStall Cargo') }} Dispatches</div>
             <div class="text-3xl font-black text-indigo-600 dark:text-indigo-400 mt-1" x-text="ops.shipments_active_count">
                 {{ $ops['shipments_active_count'] ?? 0 }}
             </div>
@@ -131,7 +131,7 @@
                     </div>
                     <div class="flex items-center space-x-2">
                         <span class="font-bold text-rose-700 dark:text-rose-300 bg-rose-100 dark:bg-rose-900/50 px-2.5 py-1 rounded-md font-mono text-[11px]">
-                            Elapsed: {{ $breached->minutesSincePlaced() }}m
+                            Elapsed: {{ $breached->elapsedFormatted() }}
                         </span>
                         <form method="POST" action="{{ route('admin.quick.reroute', $breached) }}">
                             @csrf
@@ -246,7 +246,7 @@
                                 <th class="pb-3">Order / Package</th>
                                 <th class="pb-3">Store</th>
                                 <th class="pb-3">Live Status</th>
-                                <th class="pb-3">Shiprocket Courier &amp; AWB</th>
+                                <th class="pb-3">Courier &amp; AWB</th>
                                 <th class="pb-3">Elapsed</th>
                                 <th class="pb-3 text-right">Actions</th>
                             </tr>
@@ -280,9 +280,9 @@
                                     </td>
                                     <td class="py-3 text-slate-700 dark:text-slate-300">
                                         @if($fo->shipment)
-                                            <div class="font-medium">{{ $fo->shipment->courier_name ?? 'Shiprocket' }}</div>
+                                            <div class="font-medium">{{ $fo->shipment->courier ?? ($ops['logistics_partner'] ?? 'OneStall Cargo') }}</div>
                                             <div class="text-[10px] font-mono text-indigo-600 dark:text-indigo-400">
-                                                AWB: {{ $fo->shipment->awb_code ?? 'Pending AWB' }}
+                                                AWB: {{ $fo->shipment->awb ?? 'Pending AWB' }}
                                             </div>
                                         @else
                                             <span class="text-amber-600 dark:text-amber-400 font-semibold text-[11px] flex items-center space-x-1">
@@ -292,7 +292,7 @@
                                         @endif
                                     </td>
                                     <td class="py-3 font-mono {{ $fo->isSlaBreached() ? 'text-rose-600 dark:text-rose-400 font-bold' : 'text-slate-600 dark:text-slate-400' }}">
-                                        {{ $fo->minutesSincePlaced() }}m
+                                        {{ $fo->elapsedFormatted() }}
                                         @if($fo->isSlaBreached())
                                             <span class="text-[9px] block text-rose-500 font-sans font-bold">BREACHED</span>
                                         @endif
