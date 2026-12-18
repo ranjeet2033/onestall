@@ -23,8 +23,15 @@
              @mouseleave="start()"
              class="relative rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl bg-slate-950 text-white border border-slate-800/80">
 
-            <!-- Responsive Aspect Ratio Container (Guarantees visible height on mobile & desktop) -->
-            <div class="relative w-full aspect-[16/9] sm:aspect-[21/9] lg:max-h-[480px]" style="min-height: 185px;">
+            <!-- Responsive Hero Banner Stage (Explicit height + uncropped 16:9 artwork with ambient edge fill) -->
+            <style>
+                .onestall-hero-stage { height: 210px; }
+                @media (min-width: 640px) { .onestall-hero-stage { height: 340px; } }
+                @media (min-width: 768px) { .onestall-hero-stage { height: 420px; } }
+                @media (min-width: 1024px) { .onestall-hero-stage { height: 490px; } }
+                @media (min-width: 1280px) { .onestall-hero-stage { height: 530px; } }
+            </style>
+            <div class="onestall-hero-stage relative w-full h-[210px] sm:h-[340px] md:h-[420px] lg:h-[490px] xl:h-[530px]">
                 @if($heroBanners->isNotEmpty())
                     @foreach($heroBanners as $index => $banner)
                         @php
@@ -44,10 +51,18 @@
 
                             @if($imageUrl)
                                 <a href="{{ $targetUrl }}" class="block w-full h-full relative group" aria-label="{{ $banner->title }}">
-                                    <!-- Full Hero Graphic Artwork -->
+                                    <!-- Ambient Blurred Backdrop for Wide Desktop Edge Blending -->
+                                    <img src="{{ $imageUrl }}"
+                                         alt=""
+                                         aria-hidden="true"
+                                         class="hidden sm:block absolute inset-0 w-full h-full object-cover object-center scale-110 blur-2xl opacity-55 pointer-events-none select-none"
+                                         loading="{{ $index === 0 ? 'eager' : 'lazy' }}">
+                                    <div class="hidden sm:block absolute inset-0 bg-gradient-to-r from-slate-950/75 via-transparent to-slate-950/75 pointer-events-none"></div>
+
+                                    <!-- Full Uncropped Hero Graphic Artwork -->
                                     <img src="{{ $imageUrl }}" 
                                          alt="{{ $banner->title }}" 
-                                         class="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.01]"
+                                         class="relative z-10 w-full h-full object-contain object-center transition-transform duration-700 group-hover:scale-[1.01]"
                                          loading="{{ $index === 0 ? 'eager' : 'lazy' }}"
                                          onerror="this.onerror=null; this.src='{{ asset('storage/banners/hero-electronics-sale.jpg') }}';">
                                 </a>
