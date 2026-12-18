@@ -1,12 +1,31 @@
 @extends('layouts.auth')
 
 @section('content')
+@php
+    $portal = $portal ?? 'customer';
+    $badgeText = match ($portal) {
+        'admin' => '🛡️ Admin Console Password Recovery',
+        'seller' => '🏪 Seller Studio Password Recovery',
+        default => '🔒 Password Recovery',
+    };
+    $submitRoute = match ($portal) {
+        'admin' => route('admin.password.store'),
+        'seller' => route('seller.password.store'),
+        default => route('password.store'),
+    };
+    $loginRoute = match ($portal) {
+        'admin' => route('admin.login'),
+        'seller' => route('seller.login'),
+        default => route('login'),
+    };
+@endphp
+
 <div class="bg-white rounded-3xl p-7 sm:p-9 border border-slate-200/90 shadow-xl shadow-slate-200/50 space-y-6"
      x-data="{ showPass: false, showConfirm: false, loading: false }">
     <!-- Header -->
     <div>
         <div class="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-blue-50 text-[#0056D2] border border-blue-100 text-xs font-bold mb-3">
-            <span>🔒 Password Recovery</span>
+            <span>{{ $badgeText }}</span>
         </div>
         <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
             Set New Password
@@ -30,10 +49,11 @@
         </div>
     @endif
 
-    <form method="POST" action="{{ route('password.store') }}" class="space-y-4" @submit="loading = true">
+    <form method="POST" action="{{ $submitRoute }}" class="space-y-4" @submit="loading = true">
         @csrf
 
         <input type="hidden" name="token" value="{{ $token }}">
+        <input type="hidden" name="portal" value="{{ $portal }}">
 
         <div>
             <label for="email" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
@@ -110,5 +130,12 @@
             <svg x-show="!loading" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
         </button>
     </form>
+
+    <div class="pt-4 border-t border-slate-100 text-center">
+        <a href="{{ $loginRoute }}" class="text-xs font-bold text-[#0056D2] hover:text-[#0044A8] inline-flex items-center space-x-1">
+            <span>&larr;</span>
+            <span>Back to Sign In</span>
+        </a>
+    </div>
 </div>
 @endsection

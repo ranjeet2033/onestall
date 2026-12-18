@@ -66,8 +66,8 @@
                 <label for="password" class="block text-xs font-bold uppercase tracking-wider text-slate-700">
                     Security Passkey
                 </label>
-                <a href="{{ route('password.request') }}" class="text-xs font-bold text-[#0056D2] hover:text-[#0044A8]">
-                    Reset key?
+                <a href="{{ route('admin.password.request') }}" class="text-xs font-bold text-[#0056D2] hover:text-[#0044A8]">
+                    Reset password?
                 </a>
             </div>
             <div class="relative">

@@ -300,7 +300,7 @@
                                 <div>
                                     <div class="flex items-center justify-between mb-1">
                                         <label class="block text-xs font-bold text-slate-700">
-                                            Brand <span class="text-rose-500">*</span>
+                                            Brand <span class="text-slate-400 font-normal">(Optional)</span>
                                         </label>
                                         <a href="{{ route('seller.brands.create') }}" target="_blank" class="text-[11px] font-bold text-[#0056D2] hover:underline flex items-center gap-1">
                                             + Apply for Brand Approval ↗
@@ -310,11 +310,10 @@
                                         name="brand_id" 
                                         x-model="brandId"
                                         @change="markDirty(); delete stepErrors.brand"
-                                        required
                                         class="w-full p-2.5 text-xs rounded-xl bg-white border text-slate-900 font-medium focus:border-[#0056D2] focus:ring-2 focus:ring-[#0056D2]/20 transition"
                                         :class="stepErrors.brand ? 'border-rose-500 ring-2 ring-rose-500/20 bg-rose-50/40' : 'border-slate-200'"
                                     >
-                                        <option value="" disabled>-- Select Approved Brand (Required) --</option>
+                                        <option value="">-- Generic / No Brand (Optional) --</option>
                                         @foreach($brands as $brand)
                                             <option value="{{ $brand->id }}" {{ old('brand_id', $product->brand_id) == $brand->id ? 'selected' : '' }}>
                                                 {{ $brand->name }} (Approved)
@@ -322,8 +321,8 @@
                                         @endforeach
                                     </select>
                                     @if($brands->isEmpty())
-                                        <div class="mt-2 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[11px] flex items-center justify-between">
-                                            <span>You do not have any approved brands yet.</span>
+                                        <div class="mt-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-600 text-[11px] flex items-center justify-between">
+                                            <span>Selling unbranded / generic items? Leave Brand blank.</span>
                                             <a href="{{ route('seller.brands.create') }}" target="_blank" class="font-bold text-[#0056D2] hover:underline">Apply for Brand Approval →</a>
                                         </div>
                                     @endif
@@ -759,16 +758,16 @@
                                 />
                             </div>
 
-                            <!-- GST / Tax Rate -->
+                            <!-- GST / Tax Rate (Optional) -->
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">
-                                    GST / Tax Rate <span class="text-rose-500">*</span>
+                                    GST / Tax Rate <span class="text-slate-400 font-normal">(Optional)</span>
                                 </label>
                                 <select 
                                     name="tax_percent" 
                                     class="w-full p-2.5 text-xs rounded-xl bg-white border border-slate-200 font-medium"
                                 >
-                                    <option value="0.00" {{ old('tax_percent', (string) $product->tax_percent) == '0.00' ? 'selected' : '' }}>0% GST</option>
+                                    <option value="0.00" {{ old('tax_percent', (string) ($product->tax_percent ?? '0.00')) == '0.00' ? 'selected' : '' }}>No GST / 0% GST (Optional)</option>
                                     <option value="5.00" {{ old('tax_percent', (string) $product->tax_percent) == '5.00' ? 'selected' : '' }}>5% GST</option>
                                     <option value="12.00" {{ old('tax_percent', (string) $product->tax_percent) == '12.00' ? 'selected' : '' }}>12% GST</option>
                                     <option value="18.00" {{ old('tax_percent', (string) $product->tax_percent) == '18.00' ? 'selected' : '' }}>18% GST</option>
@@ -1134,6 +1133,45 @@
                                 </div>
                             </div>
                         </div>
+
+                        <!-- 4. Search Engine Optimization (SEO) -->
+                        <div class="space-y-3 pt-4 border-t border-slate-100">
+                            <div class="flex items-center justify-between">
+                                <h4 class="text-xs font-black text-[#0056D2] uppercase tracking-wider flex items-center space-x-1.5">
+                                    <span class="w-5 h-5 rounded-md bg-[#0056D2] text-white flex items-center justify-center text-[10px]">4</span>
+                                    <span>SEO Meta Title &amp; Description (Optional)</span>
+                                </h4>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-50 text-[#0056D2]">Search Optimization</span>
+                            </div>
+
+                            <div class="grid grid-cols-1 gap-3">
+                                <div>
+                                    <div class="flex items-center justify-between mb-1">
+                                        <label for="meta_title_edit" class="block text-[11px] font-bold text-slate-600">Meta Title</label>
+                                        <span class="text-[10px] font-mono text-slate-400" x-text="(metaTitle || '').length + '/160'"></span>
+                                    </div>
+                                    <input type="text" id="meta_title_edit" name="meta_title" x-model="metaTitle" maxlength="160" @input="markDirty()"
+                                        placeholder="Optional SEO title (defaults to product title on storefront)"
+                                        class="w-full p-2.5 text-xs rounded-xl border border-slate-200 bg-white focus:border-[#0056D2] focus:ring-2 focus:ring-[#0056D2]/15" />
+                                </div>
+
+                                <div>
+                                    <div class="flex items-center justify-between mb-1">
+                                        <label for="meta_desc_edit" class="block text-[11px] font-bold text-slate-600">Meta Description</label>
+                                        <span class="text-[10px] font-mono text-slate-400" x-text="(metaDesc || '').length + '/320'"></span>
+                                    </div>
+                                    <textarea id="meta_desc_edit" name="meta_description" rows="3" x-model="metaDesc" maxlength="320" @input="markDirty()"
+                                        placeholder="Short search snippet highlighting features, price, and warranty..."
+                                        class="w-full p-2.5 text-xs rounded-xl border border-slate-200 bg-white focus:border-[#0056D2] focus:ring-2 focus:ring-[#0056D2]/15"></textarea>
+                                </div>
+
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1">
+                                    <div class="text-[10px] font-bold uppercase text-slate-400">Live Google Search Preview</div>
+                                    <div class="text-xs font-semibold text-blue-700 truncate" x-text="metaTitle || (title ? title + ' | {{ setting('name', 'OneStall') }}' : 'Product Title | {{ setting('name', 'OneStall') }}')"></div>
+                                    <div class="text-[11px] text-slate-500 line-clamp-2" x-text="metaDesc || 'Meta description will auto-summarize your product description if left blank.'"></div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -1234,9 +1272,7 @@
             </div>
         </div>
 
-        <!-- Hidden input containers for SEO & standard features -->
-        <input type="hidden" name="meta_title" x-model="metaTitle" />
-        <input type="hidden" name="meta_description" x-model="metaDesc" />
+        <!-- Hidden standard feature flags (SEO inputs are in Step 5) -->
         <input type="hidden" name="is_cod_allowed" value="1" />
 
         <!-- Fulfillment & Quick Commerce Eligibility -->
@@ -1460,9 +1496,6 @@ function sellerProductWizard(config) {
                 if (!this.selectedCategoryId) {
                     this.stepErrors.category = 'Please select a Category and Subcategory on the left.';
                 }
-                if (!this.brandId || this.brandId === '' || this.brandId === 'generic') {
-                    this.stepErrors.brand = 'Brand selection is required. Please select an approved Brand.';
-                }
                 if (!this.title || !this.title.trim()) {
                     this.stepErrors.title = 'Product Name / Title is required.';
                 }
@@ -1580,35 +1613,45 @@ function sellerProductWizard(config) {
             this.previewModalUrl = null;
         },
 
-        handleFileSelect(event) {
+        async handleFileSelect(event) {
             const files = Array.from(event.target.files || []);
             if (files.length > 0) {
-                this.addFiles(files);
+                await this.addFiles(files);
             }
             try { event.target.value = ''; } catch(e) {}
         },
 
-        handleDrop(event) {
+        async handleDrop(event) {
             const files = Array.from(event.dataTransfer?.files || []);
             if (files.length > 0) {
-                this.addFiles(files);
+                await this.addFiles(files);
             }
         },
 
-        addFiles(newFiles) {
+        async addFiles(newFiles) {
             const updated = [...this.mediaFiles];
-            newFiles.forEach(file => {
-                const isVideo = file.type.startsWith('video/');
-                const url = URL.createObjectURL(file);
+            for (const file of newFiles) {
+                // Clone OS/mobile content-URI file into stable RAM-backed File so Chrome never throws ERR_UPLOAD_FILE_CHANGED on multi-step submit
+                let stableFile = file;
+                try {
+                    const buf = await file.arrayBuffer();
+                    stableFile = new File([buf], file.name, {
+                        type: file.type || 'application/octet-stream',
+                        lastModified: Date.now()
+                    });
+                } catch (e) {}
+
+                const isVideo = stableFile.type.startsWith('video/');
+                const url = URL.createObjectURL(stableFile);
                 updated.push({
-                    file: file,
+                    file: stableFile,
                     url: url,
-                    name: file.name,
-                    size: (file.size / 1024 / 1024).toFixed(2) + ' MB',
+                    name: stableFile.name,
+                    size: (stableFile.size / 1024 / 1024).toFixed(2) + ' MB',
                     isVideo: isVideo,
                     isExisting: false
                 });
-            });
+            }
             this.mediaFiles = updated;
             this.selectedPreviewIdx = 0;
             this.syncFileInput();

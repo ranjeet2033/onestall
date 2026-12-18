@@ -80,6 +80,19 @@
                     </form>
                 @endif
             @endcan
+
+            @can('update', $seller)
+                @if($seller->user)
+                    <button 
+                        type="button" 
+                        @click="$dispatch('open-modal', 'reset-seller-password-modal')"
+                        class="px-3.5 py-2 text-xs font-bold rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 shadow-xs transition-all flex items-center"
+                    >
+                        <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
+                        Reset Password
+                    </button>
+                @endif
+            @endcan
         </div>
     </div>
 
@@ -240,9 +253,16 @@
                         </div>
 
                         <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700">
-                            <span class="text-slate-400 font-medium block">Commission Rate</span>
+                            <div class="flex items-center justify-between">
+                                <span class="text-slate-400 font-medium block">Commission Rate</span>
+                                @can('updateCommission', $seller)
+                                    <button type="button" @click="setTab('commission')" class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline">
+                                        Set % &rarr;
+                                    </button>
+                                @endcan
+                            </div>
                             <span class="font-bold text-slate-900 dark:text-white text-sm mt-0.5 block">
-                                {{ $seller->commission_override !== null ? $seller->commission_override . '% (Custom Override)' : setting('default_commission_pct', 10) . '% (Platform Default)' }}
+                                {{ $seller->commission_override !== null ? $seller->commission_override . '% (Custom Fixed %)' : setting('default_commission_pct', 10) . '% (Platform Default)' }}
                             </span>
                             <span class="text-slate-500 mt-1 block">Effective platform take on fulfilled merchandise.</span>
                         </div>
@@ -259,6 +279,28 @@
                             <span class="text-slate-700 dark:text-slate-300 mt-0.5 block">
                                 Approved: {{ $seller->approved_at ? $seller->approved_at->format('M d, Y h:i A') : 'Pending verification' }}
                             </span>
+                        </div>
+
+                        @php
+                            $overviewBank = $seller->bankAccounts->firstWhere('is_primary', true) ?? $seller->bankAccounts->first();
+                        @endphp
+                        <div class="sm:col-span-2 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                            <div>
+                                <span class="text-slate-400 font-medium block">Primary Payout Bank Account</span>
+                                @if($overviewBank)
+                                    <span class="font-bold text-slate-900 dark:text-white mt-0.5 block">
+                                        {{ $overviewBank->bank_name }} &bull; A/C <span class="font-mono">{{ $overviewBank->account_no }}</span> &bull; IFSC <span class="font-mono">{{ $overviewBank->ifsc }}</span>
+                                    </span>
+                                    <span class="text-[11px] {{ $overviewBank->verified_at ? 'text-emerald-600' : 'text-amber-600' }} font-semibold">
+                                        {{ $overviewBank->verified_at ? 'Verified for payouts' : 'Pending verification' }} ({{ $overviewBank->account_holder }})
+                                    </span>
+                                @else
+                                    <span class="text-slate-500 mt-0.5 block">No disbursement bank account linked yet.</span>
+                                @endif
+                            </div>
+                            <button type="button" @click="setTab('bank')" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline self-start sm:self-center">
+                                Manage Bank Details &rarr;
+                            </button>
                         </div>
                     </div>
                 </x-card>
@@ -454,9 +496,15 @@
         <x-card title="Disbursement Bank Accounts" subtitle="Direct bank payout accounts for automated weekly settlements">
             <div class="space-y-4">
                 @forelse($seller->bankAccounts as $bank)
-                    <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                        <div class="space-y-1.5 text-xs">
-                            <div class="flex items-center space-x-2">
+                    @php
+                        $rawAcc = (string) $bank->account_no;
+                        $isDecryptedNumeric = ctype_digit($rawAcc);
+                        $masked = strlen($rawAcc) > 4 ? str_repeat('•', max(4, strlen($rawAcc) - 4)) . ' ' . substr($rawAcc, -4) : $rawAcc;
+                    @endphp
+                    <div x-data="{ showFullAcc: true, copiedAcc: false, copiedIfsc: false }"
+                         class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                        <div class="space-y-2 text-xs">
+                            <div class="flex flex-wrap items-center gap-2">
                                 <span class="text-base font-bold text-slate-900 dark:text-white">{{ $bank->bank_name }}</span>
                                 @if($bank->is_primary)
                                     <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
@@ -472,17 +520,31 @@
                                         Pending Verification
                                     </span>
                                 @endif
+                                @if(!$isDecryptedNumeric)
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                                        Encrypted with old key — seller must re-save
+                                    </span>
+                                @endif
                             </div>
 
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1 pt-1 text-slate-600 dark:text-slate-400">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 pt-1 text-slate-600 dark:text-slate-400">
                                 <div>Account Holder: <strong class="text-slate-900 dark:text-white">{{ $bank->account_holder }}</strong></div>
-                                <div>IFSC Code: <span class="font-mono font-bold text-slate-900 dark:text-white">{{ $bank->ifsc }}</span></div>
-                                @php
-                                    $rawAcc = (string) $bank->account_no;
-                                    $masked = strlen($rawAcc) > 4 ? str_repeat('•', strlen($rawAcc) - 4) . ' ' . substr($rawAcc, -4) : $rawAcc;
-                                @endphp
-                                <div>Masked Account No: <span class="font-mono font-bold text-slate-900 dark:text-white">{{ $masked }}</span></div>
-                                <div>Branch: {{ $bank->branch_name ?? 'Main Branch' }}</div>
+                                <div class="flex items-center space-x-2">
+                                    <span>IFSC Code: <span class="font-mono font-bold text-slate-900 dark:text-white">{{ $bank->ifsc }}</span></span>
+                                    <button type="button" @click="navigator.clipboard.writeText(@js($bank->ifsc)); copiedIfsc = true; setTimeout(() => copiedIfsc = false, 1500)"
+                                        class="text-[10px] font-semibold text-indigo-600 hover:underline" x-text="copiedIfsc ? 'Copied' : 'Copy'"></button>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <span>Account No:</span>
+                                    <span class="font-mono font-bold text-slate-900 dark:text-white" x-text="showFullAcc ? @js($rawAcc) : @js($masked)">{{ $rawAcc }}</span>
+                                    @if($isDecryptedNumeric)
+                                        <button type="button" @click="showFullAcc = !showFullAcc"
+                                            class="text-[10px] font-semibold text-slate-500 hover:text-slate-800 underline" x-text="showFullAcc ? 'Mask' : 'Reveal'">Mask</button>
+                                        <button type="button" @click="navigator.clipboard.writeText(@js($rawAcc)); copiedAcc = true; setTimeout(() => copiedAcc = false, 1500)"
+                                            class="text-[10px] font-semibold text-indigo-600 hover:underline" x-text="copiedAcc ? 'Copied!' : 'Copy'">Copy</button>
+                                    @endif
+                                </div>
+                                <div>Branch: <strong class="text-slate-800 dark:text-slate-200">{{ $bank->branch_name ?? 'Main Branch' }}</strong></div>
                             </div>
                         </div>
 
@@ -959,6 +1021,66 @@
             </div>
         </form>
     </x-modal>
+
+    <!-- Reset Seller Password Modal -->
+    @if($seller->user)
+    <x-modal name="reset-seller-password-modal" title="Reset Seller Account Password" size="md">
+        <div class="space-y-4" x-data="{ resetMode: 'direct', showPass: false }">
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs">
+                <div class="text-slate-400">Merchant Login Email</div>
+                <div class="font-mono font-bold text-slate-900 dark:text-white">{{ $seller->user->email }}</div>
+            </div>
+
+            <div class="flex space-x-2 text-xs">
+                <button type="button" @click="resetMode = 'direct'"
+                    :class="resetMode === 'direct' ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'"
+                    class="flex-1 py-2 px-3 rounded-xl font-bold transition">
+                    Set New Password
+                </button>
+                <button type="button" @click="resetMode = 'email'"
+                    :class="resetMode === 'email' ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'"
+                    class="flex-1 py-2 px-3 rounded-xl font-bold transition">
+                    Email Reset Link
+                </button>
+            </div>
+
+            <form x-show="resetMode === 'direct'" method="POST" action="{{ route('admin.sellers.reset_password', $seller) }}" class="space-y-3">
+                @csrf
+                <input type="hidden" name="mode" value="direct">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">New Password (Min. 8 chars) *</label>
+                    <input :type="showPass ? 'text' : 'password'" name="password" required minlength="8" placeholder="Enter new temporary password"
+                        class="w-full p-2.5 text-xs rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">Confirm Password *</label>
+                    <input :type="showPass ? 'text' : 'password'" name="password_confirmation" required minlength="8" placeholder="Confirm new password"
+                        class="w-full p-2.5 text-xs rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white">
+                </div>
+                <label class="inline-flex items-center space-x-2 text-xs text-slate-500 cursor-pointer">
+                    <input type="checkbox" x-model="showPass" class="rounded border-slate-300">
+                    <span>Show passwords</span>
+                </label>
+                <div class="flex items-center justify-end space-x-2 pt-2">
+                    <button type="button" @click="$dispatch('close-modal', 'reset-seller-password-modal')" class="px-3 py-1.5 text-xs text-slate-600 hover:text-slate-900">Cancel</button>
+                    <button type="submit" class="px-4 py-2 text-xs font-bold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition">Update Seller Password</button>
+                </div>
+            </form>
+
+            <form x-show="resetMode === 'email'" method="POST" action="{{ route('admin.sellers.reset_password', $seller) }}" class="space-y-3">
+                @csrf
+                <input type="hidden" name="mode" value="email">
+                <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                    Send a secure Seller Portal password recovery link to <strong>{{ $seller->user->email }}</strong> so the merchant can set their own new password.
+                </p>
+                <div class="flex items-center justify-end space-x-2 pt-2">
+                    <button type="button" @click="$dispatch('close-modal', 'reset-seller-password-modal')" class="px-3 py-1.5 text-xs text-slate-600 hover:text-slate-900">Cancel</button>
+                    <button type="submit" class="px-4 py-2 text-xs font-bold rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition">Send Reset Email</button>
+                </div>
+            </form>
+        </div>
+    </x-modal>
+    @endif
 </div>
 
 <script>

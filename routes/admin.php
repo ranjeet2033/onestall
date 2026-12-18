@@ -34,6 +34,12 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AdminAuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AdminAuthController::class, 'login'])->name('login.submit');
+
+    // Admin Portal Password Reset
+    Route::get('/forgot-password', [\App\Http\Controllers\Auth\PasswordResetController::class, 'showLinkRequestForm'])->name('password.request');
+    Route::post('/forgot-password', [\App\Http\Controllers\Auth\PasswordResetController::class, 'sendResetLinkEmail'])->name('password.email');
+    Route::get('/reset-password/{token}', [\App\Http\Controllers\Auth\PasswordResetController::class, 'showResetForm'])->name('password.reset');
+    Route::post('/reset-password', [\App\Http\Controllers\Auth\PasswordResetController::class, 'reset'])->name('password.store');
 });
 
 // Protected Administration Console
@@ -44,6 +50,9 @@ Route::middleware(['auth', 'role:super_admin|admin|support_admin'])->group(funct
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard.index');
     Route::get('/dashboard/chart-data', [DashboardController::class, 'chartData'])->name('dashboard.chart_data');
     Route::get('/dashboard/export', [DashboardController::class, 'exportSummary'])->name('dashboard.export');
+    Route::get('/profile', [\App\Http\Controllers\Admin\ProfileController::class, 'show'])->name('profile');
+    Route::put('/profile', [\App\Http\Controllers\Admin\ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/password', [\App\Http\Controllers\Admin\ProfileController::class, 'updatePassword'])->name('password.update');
     Route::get('/ui-kit', [UiKitController::class, 'index'])->name('uikit');
 
     // Sellers Management & KYC Governance
@@ -57,6 +66,7 @@ Route::middleware(['auth', 'role:super_admin|admin|support_admin'])->group(funct
         Route::post('/{seller}/suspend', [SellerController::class, 'suspend'])->name('suspend');
         Route::post('/{seller}/reactivate', [SellerController::class, 'reactivate'])->name('reactivate');
         Route::post('/{seller}/commission', [SellerController::class, 'updateCommission'])->name('commission.update');
+        Route::post('/{seller}/reset-password', [SellerController::class, 'resetPassword'])->name('reset_password');
         Route::get('/{seller}/documents/{document}/download', [SellerController::class, 'downloadDocument'])->name('documents.download');
         Route::post('/{seller}/documents/{document}/review', [SellerController::class, 'reviewDocument'])->name('documents.review');
         Route::post('/{seller}/bank-accounts/{bankAccount}/verify', [SellerController::class, 'verifyBankAccount'])->name('bank.verify');
@@ -115,6 +125,7 @@ Route::middleware(['auth', 'role:super_admin|admin|support_admin'])->group(funct
         Route::get('/', [SettingController::class, 'index'])->name('index');
         Route::post('/', [SettingController::class, 'update'])->name('update');
         Route::post('/link-storage', [SettingController::class, 'linkStorage'])->name('link_storage');
+        Route::post('/test-gateway', [SettingController::class, 'testGateway'])->name('test_gateway');
     });
 
     // Global Inventory Overview & Sync Logs

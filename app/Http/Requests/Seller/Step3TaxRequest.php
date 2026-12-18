@@ -39,7 +39,6 @@ class Step3TaxRequest extends FormRequest
             'is_gst_exempt' => ['nullable', 'boolean'],
             'gstin' => [
                 'nullable',
-                'required_without:is_gst_exempt',
                 'string',
                 'regex:/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/',
             ],
@@ -51,7 +50,6 @@ class Step3TaxRequest extends FormRequest
         return [
             'pan.required' => 'Permanent Account Number (PAN) is mandatory for tax compliance.',
             'pan.regex' => 'The PAN format must be valid (5 letters, 4 digits, 1 letter, e.g. ABCDE1234F).',
-            'gstin.required_without' => 'GSTIN is required unless you declare GST exemption.',
             'gstin.regex' => 'The GSTIN format is invalid. Standard format: 2 digits + 10-char PAN + 1 char + Z + 1 char (e.g. 29ABCDE1234F1Z5).',
         ];
     }

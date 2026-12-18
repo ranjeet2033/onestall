@@ -64,6 +64,17 @@ class OrderPdfService
         $customerState = trim((string) ($snapshot['state'] ?? $originState));
         $isIntraState = (strcasecmp($customerState, $originState) === 0 || empty($customerState));
 
+        $rawPhone = $snapshot['phone'] ?? $order->customer?->user?->phone ?? null;
+        $maskedCustomer = [
+            'name' => trim((string) ($snapshot['name'] ?? $order->customer?->user?->name ?? 'Valued Customer')),
+            'line1' => self::maskAddressLine($snapshot['line1'] ?? null),
+            'line2' => self::maskAddressLine($snapshot['line2'] ?? null),
+            'city' => trim((string) ($snapshot['city'] ?? '')),
+            'state' => trim((string) ($snapshot['state'] ?? '')),
+            'pincode' => self::maskPincode($snapshot['pincode'] ?? null),
+            'phone' => self::maskPhone($rawPhone),
+        ];
+
         $stateCodes = [
             'jammu and kashmir' => '01',
             'himachal pradesh' => '02',
@@ -250,6 +261,7 @@ class OrderPdfService
             'isCod' => $isCod,
             'isRefunded' => $isRefunded,
             'customerState' => $customerState,
+            'maskedCustomer' => $maskedCustomer,
             'placeOfSupplyCode' => $placeOfSupplyCode,
             'isIntraState' => $isIntraState,
             'isTaxInclusive' => $isTaxInclusive,
@@ -268,6 +280,86 @@ class OrderPdfService
             'packages' => $packages,
             'taxAnalysis' => array_values($taxAnalysisMap),
         ];
+    }
+
+    /**
+     * Mask customer phone number for invoice privacy while keeping last digits identifiable.
+     */
+    public static function maskPhone(?string $phone): string
+    {
+        $phone = trim((string) $phone);
+        if ($phone === '' || strcasecmp($phone, 'N/A') === 0) {
+            return 'N/A';
+        }
+
+        $prefix = '';
+        $body = $phone;
+        if (preg_match('/^(\+\d{1,3}[\s-]+)(.+)$/', $phone, $matches)) {
+            $prefix = $matches[1];
+            $body = $matches[2];
+        }
+
+        $digits = preg_replace('/\D/', '', $body);
+        $len = strlen($digits);
+
+        if ($len === 0) {
+            return str_repeat('*', mb_strlen($phone));
+        }
+
+        if ($len <= 2) {
+            return $prefix . str_repeat('*', $len);
+        }
+
+        $visibleDigits = ($len >= 6) ? 4 : 2;
+
+        return $prefix . str_repeat('*', $len - $visibleDigits) . substr($digits, -$visibleDigits);
+    }
+
+    /**
+     * Mask street/locality address line tokens while keeping structure readable.
+     */
+    public static function maskAddressLine(?string $line): string
+    {
+        $line = trim((string) $line);
+        if ($line === '') {
+            return '';
+        }
+
+        $masked = preg_replace_callback('/[\p{L}\p{N}]+/u', function (array $matches): string {
+            $token = $matches[0];
+            $len = mb_strlen($token);
+
+            // Fully mask numeric parts (house/flat/building numbers).
+            if (preg_match('/^\d+$/', $token)) {
+                return str_repeat('*', $len);
+            }
+
+            if ($len <= 2) {
+                return str_repeat('*', $len);
+            }
+
+            return mb_substr($token, 0, 1) . str_repeat('*', $len - 1);
+        }, $line);
+
+        return trim(preg_replace('/\s+/', ' ', (string) $masked));
+    }
+
+    /**
+     * Mask postal pincode while keeping regional prefix visible.
+     */
+    public static function maskPincode(?string $pincode): string
+    {
+        $pincode = trim((string) $pincode);
+        if ($pincode === '') {
+            return '';
+        }
+
+        $len = mb_strlen($pincode);
+        if ($len <= 2) {
+            return str_repeat('*', $len);
+        }
+
+        return mb_substr($pincode, 0, 2) . str_repeat('*', $len - 2);
     }
 
     /**

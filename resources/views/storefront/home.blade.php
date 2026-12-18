@@ -24,7 +24,7 @@
              class="relative rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl bg-slate-950 text-white border border-slate-800/80">
 
             <!-- Responsive Aspect Ratio Container (Guarantees visible height on mobile & desktop) -->
-            <div class="relative w-full aspect-[21/9] sm:aspect-[24/9]" style="min-height: 175px;">
+            <div class="relative w-full aspect-[16/9] sm:aspect-[21/9] lg:max-h-[480px]" style="min-height: 185px;">
                 @if($heroBanners->isNotEmpty())
                     @foreach($heroBanners as $index => $banner)
                         @php

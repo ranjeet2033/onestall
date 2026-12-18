@@ -1,24 +1,69 @@
 @extends('layouts.auth')
 
 @section('content')
+@php
+    $portal = $portal ?? 'customer';
+    $badgeText = match ($portal) {
+        'admin' => '🛡️ Admin Console Security',
+        'seller' => '🏪 Seller Studio Security',
+        default => '🔑 Account Security',
+    };
+    $heading = match ($portal) {
+        'admin' => 'Reset Admin Password',
+        'seller' => 'Reset Seller Password',
+        default => 'Forgot Password?',
+    };
+    $submitRoute = match ($portal) {
+        'admin' => route('admin.password.email'),
+        'seller' => route('seller.password.email'),
+        default => route('password.email'),
+    };
+    $loginRoute = match ($portal) {
+        'admin' => route('admin.login'),
+        'seller' => route('seller.login'),
+        default => route('login'),
+    };
+    $loginLabel = match ($portal) {
+        'admin' => 'Return to Admin Sign In',
+        'seller' => 'Return to Seller Sign In',
+        default => 'Return to Sign In',
+    };
+    $emailPlaceholder = match ($portal) {
+        'admin' => 'admin@onestall.in',
+        'seller' => 'seller@onestall.in',
+        default => 'you@example.com',
+    };
+@endphp
+
 <div class="bg-white rounded-3xl p-7 sm:p-9 border border-slate-200/90 shadow-xl shadow-slate-200/50 space-y-6"
      x-data="{ loading: false }">
     <!-- Header -->
     <div>
         <div class="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-blue-50 text-[#0056D2] border border-blue-100 text-xs font-bold mb-3">
-            <span>🔑 Account Security</span>
+            <span>{{ $badgeText }}</span>
         </div>
         <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
-            Forgot Password?
+            {{ $heading }}
         </h2>
         <p class="text-xs sm:text-sm text-slate-500 mt-1">
-            No worries! Enter your registered account email and we'll send you a secure password reset link.
+            Enter your registered account email and we'll send you a secure password reset link.
         </p>
     </div>
 
     @if (session('status'))
         <x-alert type="success" :message="session('status')" />
     @endif
+
+    @if (session('dev_reset_url'))
+        <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs space-y-2">
+            <div class="font-bold">Local Dev Mode (Mail Driver: log)</div>
+            <p class="text-[11px] text-amber-800">SMTP email is logged locally. Use the button below to open your password reset link directly:</p>
+            <a href="{{ session('dev_reset_url') }}" class="inline-flex items-center px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs transition">
+                Open Password Reset Link &rarr;
+            </a>
+        </div>
+    @endif
+
     @if ($errors->any())
         <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs space-y-1">
             <div class="font-bold flex items-center space-x-1.5">
@@ -33,8 +78,9 @@
         </div>
     @endif
 
-    <form method="POST" action="{{ route('password.email') }}" class="space-y-4" @submit="loading = true">
+    <form method="POST" action="{{ $submitRoute }}" class="space-y-4" @submit="loading = true">
         @csrf
+        <input type="hidden" name="portal" value="{{ $portal }}">
 
         <div>
             <label for="email" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
@@ -49,7 +95,7 @@
                     id="email"
                     name="email" 
                     value="{{ old('email') }}" 
-                    placeholder="you@example.com" 
+                    placeholder="{{ $emailPlaceholder }}" 
                     required 
                     autofocus 
                     class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-slate-900 text-xs sm:text-sm font-medium focus:bg-white focus:border-[#0056D2] focus:ring-2 focus:ring-[#0056D2]/20 transition outline-none"
@@ -69,9 +115,9 @@
     </form>
 
     <div class="pt-4 border-t border-slate-100 text-center">
-        <a href="{{ route('login') }}" class="text-xs font-bold text-[#0056D2] hover:text-[#0044A8] inline-flex items-center space-x-1">
+        <a href="{{ $loginRoute }}" class="text-xs font-bold text-[#0056D2] hover:text-[#0044A8] inline-flex items-center space-x-1">
             <span>&larr;</span>
-            <span>Return to Sign In</span>
+            <span>{{ $loginLabel }}</span>
         </a>
     </div>
 </div>

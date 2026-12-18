@@ -171,10 +171,23 @@ class Seller extends Model
 
     /**
      * Get effective commission rate for this seller.
-     * Uses seller override if set, otherwise falls back to platform settings.
+     * Uses seller override or active seller rule if set, otherwise falls back to platform settings.
      */
     public function effectiveCommissionRate(): float
     {
+        $activeRule = CommissionRule::query()
+            ->where('scope', \App\Enums\CommissionRuleScope::SELLER)
+            ->where('seller_id', $this->id)
+            ->where('is_active', true)
+            ->where(fn ($q) => $q->whereNull('starts_at')->orWhere('starts_at', '<=', now()))
+            ->where(fn ($q) => $q->whereNull('ends_at')->orWhere('ends_at', '>=', now()))
+            ->orderByDesc('priority')
+            ->first();
+
+        if ($activeRule) {
+            return (float) $activeRule->percent;
+        }
+
         return $this->commission_override ?? (float) setting('default_commission_pct', 10.00);
     }
 

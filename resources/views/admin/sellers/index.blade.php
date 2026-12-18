@@ -271,10 +271,21 @@
                                     <span class="font-bold text-amber-600 dark:text-amber-400">
                                         {{ $seller->commission_override }}%
                                     </span>
-                                    <div class="text-[9px] text-amber-500 font-sans">Custom</div>
+                                    <div class="text-[9px] text-amber-500 font-sans">Fixed Override</div>
                                 @else
-                                    <span class="text-slate-400">Default ({{ setting('default_commission_pct', 10) }}%)</span>
+                                    <span class="text-slate-500">Default ({{ setting('default_commission_pct', 10) }}%)</span>
                                 @endif
+                                @can('updateCommission', $seller)
+                                    <div class="mt-1 font-sans">
+                                        <button
+                                            type="button"
+                                            @click="openCommissionModal({{ $seller->id }}, @js($seller->business_name), {{ $seller->commission_override !== null ? $seller->commission_override : 'null' }})"
+                                            class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline"
+                                        >
+                                            Set %
+                                        </button>
+                                    </div>
+                                @endcan
                             </td>
                             <td class="py-3.5 px-4 text-slate-600 dark:text-slate-400">
                                 {{ $seller->stores->first()?->locations->first()?->city ?? 'N/A' }}
@@ -310,6 +321,39 @@
             <x-pagination :paginator="$sellers" />
         </div>
     </x-card>
+
+    <!-- Quick Set Seller Commission % Modal -->
+    <x-modal name="quick-commission-modal" title="Fix Seller Commission Percentage" size="sm">
+        <form :action="'{{ url('/admin/sellers') }}/' + commSellerId + '/commission'" method="POST" class="space-y-4">
+            @csrf
+            <input type="hidden" name="redirect_to" value="index">
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs">
+                <div class="text-slate-400">Merchant</div>
+                <div class="font-bold text-slate-900 dark:text-white" x-text="commSellerName"></div>
+            </div>
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
+                    Fixed Commission Percentage (%)
+                </label>
+                <div class="relative">
+                    <input type="number" step="0.01" min="0" max="100" name="commission_override" x-model="commRate"
+                        placeholder="Leave blank for platform default ({{ setting('default_commission_pct', 10) }}%)"
+                        class="w-full py-2.5 px-3.5 pr-8 text-xs font-mono font-bold rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white">
+                    <span class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 font-bold text-xs">%</span>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-1">Empty chhodne par platform default ({{ setting('default_commission_pct', 10) }}%) apply hoga.</p>
+            </div>
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">Remarks</label>
+                <input type="text" name="remarks" placeholder="e.g. Agreed merchant commission rate"
+                    class="w-full py-2 px-3 text-xs rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white">
+            </div>
+            <div class="flex items-center justify-end space-x-2 pt-2">
+                <button type="button" @click="$dispatch('close-modal', 'quick-commission-modal')" class="px-3 py-1.5 text-xs text-slate-600 hover:text-slate-900">Cancel</button>
+                <button type="submit" class="px-4 py-2 text-xs font-bold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition">Save Commission %</button>
+            </div>
+        </form>
+    </x-modal>
 </div>
 
 <script>
@@ -318,6 +362,9 @@
             selectedIds: [],
             bulkActionType: '',
             allIds: @js($sellers->pluck('id')->toArray()),
+            commSellerId: null,
+            commSellerName: '',
+            commRate: '',
 
             toggleAll(event) {
                 if (event.target.checked) {
@@ -325,6 +372,13 @@
                 } else {
                     this.selectedIds = [];
                 }
+            },
+
+            openCommissionModal(id, name, currentRate) {
+                this.commSellerId = id;
+                this.commSellerName = name;
+                this.commRate = currentRate === null ? '' : String(currentRate);
+                this.$dispatch('open-modal', 'quick-commission-modal');
             }
         };
     }

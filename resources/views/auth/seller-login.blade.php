@@ -66,7 +66,7 @@
                 <label for="password" class="block text-xs font-bold uppercase tracking-wider text-slate-700">
                     Account Password
                 </label>
-                <a href="{{ route('password.request') }}" class="text-xs font-bold text-[#0056D2] hover:text-[#0044A8]">
+                <a href="{{ route('seller.password.request') }}" class="text-xs font-bold text-[#0056D2] hover:text-[#0044A8]">
                     Forgot password?
                 </a>
             </div>

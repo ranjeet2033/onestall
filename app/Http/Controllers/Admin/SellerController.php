@@ -198,6 +198,18 @@ class SellerController extends Controller
             $request->user()
         );
 
+        $redirectTarget = $request->input('redirect_to');
+        if ($redirectTarget === 'index') {
+            return redirect()
+                ->route('admin.sellers.index')
+                ->with('success', "Commission percentage updated for '{$seller->business_name}'.");
+        }
+        if ($redirectTarget === 'commissions') {
+            return redirect()
+                ->route('admin.commissions.index')
+                ->with('success', "Fixed commission percentage updated for '{$seller->business_name}'.");
+        }
+
         return redirect()
             ->route('admin.sellers.show', ['seller' => $seller, 'tab' => 'commission'])
             ->with('success', 'Commission override updated successfully.');
@@ -243,6 +255,7 @@ class SellerController extends Controller
     public function verifyBankAccount(Request $request, Seller $seller, SellerBankAccount $bankAccount): RedirectResponse
     {
         $this->authorize('verifyBank', $seller);
+        abort_if($bankAccount->seller_id !== $seller->id, 404);
 
         $verified = filter_var($request->input('verified', true), FILTER_VALIDATE_BOOLEAN);
 
@@ -253,6 +266,72 @@ class SellerController extends Controller
         return redirect()
             ->route('admin.sellers.show', ['seller' => $seller, 'tab' => 'bank'])
             ->with('success', $msg);
+    }
+
+    /**
+     * Reset a seller account password (direct override or send reset link email).
+     */
+    public function resetPassword(Request $request, Seller $seller): RedirectResponse
+    {
+        $this->authorize('update', $seller);
+
+        $seller->loadMissing('user');
+        $sellerUser = $seller->user;
+        if (!$sellerUser) {
+            return redirect()
+                ->route('admin.sellers.show', ['seller' => $seller, 'tab' => 'overview'])
+                ->with('error', 'No login user linked to this seller account.');
+        }
+
+        $mode = (string) $request->input('mode', 'direct');
+
+        if ($mode === 'email') {
+            \Illuminate\Auth\Notifications\ResetPassword::createUrlUsing(function (object $notifiable, string $token): string {
+                return url(route('seller.password.reset', [
+                    'token' => $token,
+                    'email' => $notifiable->getEmailForPasswordReset(),
+                ], false));
+            });
+
+            try {
+                $status = \Illuminate\Support\Facades\Password::sendResetLink(['email' => $sellerUser->email]);
+            } finally {
+                $ref = new \ReflectionProperty(\Illuminate\Auth\Notifications\ResetPassword::class, 'createUrlCallback');
+                $ref->setAccessible(true);
+                $ref->setValue(null, null);
+            }
+
+            if (function_exists('activity')) {
+                activity('seller_security')
+                    ->performedOn($seller)
+                    ->causedBy($request->user())
+                    ->log("Admin sent password reset link to {$sellerUser->email}");
+            }
+
+            return redirect()
+                ->route('admin.sellers.show', ['seller' => $seller, 'tab' => 'overview'])
+                ->with('success', "Password reset email dispatched to {$sellerUser->email} (" . __($status) . ').');
+        }
+
+        $validated = $request->validate([
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ]);
+
+        $sellerUser->forceFill([
+            'password' => \Illuminate\Support\Facades\Hash::make($validated['password']),
+            'remember_token' => \Illuminate\Support\Str::random(60),
+        ])->save();
+
+        if (function_exists('activity')) {
+            activity('seller_security')
+                ->performedOn($seller)
+                ->causedBy($request->user())
+                ->log("Admin reset password for seller user {$sellerUser->email}");
+        }
+
+        return redirect()
+            ->route('admin.sellers.show', ['seller' => $seller, 'tab' => 'overview'])
+            ->with('success', "Password updated for merchant login '{$sellerUser->email}'.");
     }
 
     /**

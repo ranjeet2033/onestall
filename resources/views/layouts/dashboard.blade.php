@@ -1162,6 +1162,9 @@
                                     <a href="{{ route('seller.profile') }}" class="flex items-center px-4 py-2 hover:bg-slate-50 text-slate-700 transition">
                                         My Profile
                                     </a>
+                                    <a href="{{ route('seller.profile') }}#security" class="flex items-center px-4 py-2 hover:bg-slate-50 text-slate-700 transition">
+                                        Password &amp; Security
+                                    </a>
                                     <a href="{{ route('seller.store.edit') }}" class="flex items-center px-4 py-2 hover:bg-slate-50 text-slate-700 transition">
                                         Storefront Settings
                                     </a>
@@ -1172,6 +1175,9 @@
                                         Public Storefront ↗
                                     </a>
                                 @else
+                                    <a href="{{ route('admin.profile') }}" class="flex items-center px-4 py-2 hover:bg-slate-50 text-slate-700 transition">
+                                        My Profile &amp; Password
+                                    </a>
                                     <a href="{{ route('home') }}" target="_blank" class="flex items-center px-4 py-2 hover:bg-slate-50 text-[#0056D2] font-semibold transition">
                                         Customer Storefront ↗
                                     </a>

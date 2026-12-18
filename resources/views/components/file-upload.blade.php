@@ -17,17 +17,32 @@
         fileName: '',
         fileSize: '',
         isDragging: false,
-        handleDrop(e) {
-            this.isDragging = false;
-            if (e.dataTransfer.files.length > 0) {
-                const file = e.dataTransfer.files[0];
-                this.updatePreview(file);
-                $refs.input.files = e.dataTransfer.files;
+        async snapshotToMemory(file) {
+            try {
+                const buf = await file.arrayBuffer();
+                const stableFile = new File([buf], file.name, {
+                    type: file.type || 'application/octet-stream',
+                    lastModified: Date.now()
+                });
+                const dt = new DataTransfer();
+                dt.items.add(stableFile);
+                $refs.input.files = dt.files;
+                return stableFile;
+            } catch (err) {
+                return file;
             }
         },
-        handleSelect(e) {
+        async handleDrop(e) {
+            this.isDragging = false;
+            if (e.dataTransfer.files.length > 0) {
+                const stableFile = await this.snapshotToMemory(e.dataTransfer.files[0]);
+                this.updatePreview(stableFile);
+            }
+        },
+        async handleSelect(e) {
             if (e.target.files.length > 0) {
-                this.updatePreview(e.target.files[0]);
+                const stableFile = await this.snapshotToMemory(e.target.files[0]);
+                this.updatePreview(stableFile);
             }
         },
         updatePreview(file) {

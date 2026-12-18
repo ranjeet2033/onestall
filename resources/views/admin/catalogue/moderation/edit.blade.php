@@ -155,6 +155,41 @@
                 >{{ old('description', $product->description) }}</textarea>
             </div>
 
+            <!-- SEO Metadata -->
+            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 space-y-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-white">Product SEO Metadata</h4>
+                        <p class="text-[11px] text-slate-500">Custom HTML meta title, description, canonical URL &amp; indexing override.</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Meta Title</label>
+                        <input type="text" name="meta_title" maxlength="255" value="{{ old('meta_title', $product->meta_title) }}"
+                            placeholder="{{ $product->title }} - Buy Online | {{ setting('name', 'OneStall') }}"
+                            class="w-full p-2.5 text-xs rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Canonical URL (Optional)</label>
+                        <input type="text" name="canonical_url" maxlength="255" value="{{ old('canonical_url', $product->canonical_url) }}"
+                            placeholder="{{ route('product.show', $product->slug) }}"
+                            class="w-full p-2.5 text-xs font-mono rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white" />
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Meta Description</label>
+                        <textarea name="meta_description" rows="2" maxlength="500" placeholder="SEO meta description shown in Google search snippets (recommended 120-160 characters)..."
+                            class="w-full p-2.5 text-xs rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white">{{ old('meta_description', $product->meta_description) }}</textarea>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="inline-flex items-center space-x-2 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer">
+                            <input type="checkbox" name="noindex" value="1" {{ old('noindex', $product->noindex) ? 'checked' : '' }} class="rounded text-rose-600 focus:ring-rose-500">
+                            <span>Set noindex (hide product page from search engines)</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
             <!-- Toggles -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-slate-100 dark:border-slate-800">
                 <label class="flex items-center space-x-2 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer">

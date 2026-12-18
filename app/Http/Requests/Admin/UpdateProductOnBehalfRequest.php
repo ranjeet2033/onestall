@@ -32,6 +32,10 @@ class UpdateProductOnBehalfRequest extends FormRequest
             'return_window_days' => ['nullable', 'integer', 'min:0', 'max:90'],
             'mrp' => ['nullable', 'numeric', 'min:0'],
             'selling_price' => ['nullable', 'numeric', 'min:0'],
+            'meta_title' => ['nullable', 'string', 'max:255'],
+            'meta_description' => ['nullable', 'string', 'max:500'],
+            'canonical_url' => ['nullable', 'string', 'max:255'],
+            'noindex' => ['nullable', 'boolean'],
         ];
     }
 }

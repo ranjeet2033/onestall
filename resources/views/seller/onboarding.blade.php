@@ -497,16 +497,16 @@
                         <p class="text-[10px] text-slate-400 mt-1">10-character business or proprietor PAN card number.</p>
                     </div>
 
-                    <!-- GSTIN Exemption Checkbox & Input -->
+                    <!-- GSTIN (Optional) Checkbox & Input -->
                     <div>
                         <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
-                            Goods & Services Tax ID (GSTIN)
+                            Goods &amp; Services Tax ID (GSTIN) <span class="text-slate-400 font-normal">(Optional)</span>
                         </label>
                         <input 
                             type="text" 
                             name="gstin" 
                             maxlength="15" 
-                            placeholder="29ABCDE1234F1Z5" 
+                            placeholder="Optional — 29ABCDE1234F1Z5" 
                             value="{{ old('gstin', $seller->gstin) }}" 
                             :disabled="isLocked || isExempt"
                             class="w-full p-2.5 text-xs font-mono uppercase tracking-wider rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white disabled:opacity-60"
@@ -522,7 +522,7 @@
                                 class="rounded border-slate-300 text-[#0056D2] focus:ring-[#0056D2]"
                             />
                             <span class="text-xs text-slate-600 dark:text-slate-400">
-                                My business is exempt / below GST threshold turnover (Local Store)
+                                Not GST registered / Exempt (GST is optional)
                             </span>
                         </label>
                     </div>

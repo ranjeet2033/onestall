@@ -262,8 +262,12 @@
                                     {{ $fo->order?->customer?->user?->name ?? 'Guest Buyer' }}
                                 </td>
                                 <td class="py-3 px-4">
-                                    <span class="px-2 py-0.5 rounded text-[10px] font-bold {{ $fo->fulfilment_type->value === 'quick' ? 'bg-amber-100 text-amber-800' : 'bg-indigo-100 text-indigo-800' }}">
-                                        {{ $fo->fulfilment_type->value === 'quick' ? '⚡ 10m Quick' : 'Standard' }}
+                                    @php
+                                        $foTypeVal = $fo->fulfilment_type instanceof \BackedEnum ? $fo->fulfilment_type->value : (string) $fo->fulfilment_type;
+                                        $foStatusVal = $fo->status instanceof \BackedEnum ? $fo->status->value : (string) $fo->status;
+                                    @endphp
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-bold {{ $foTypeVal === 'quick' ? 'bg-amber-100 text-amber-800' : 'bg-indigo-100 text-indigo-800' }}">
+                                        {{ $foTypeVal === 'quick' ? '⚡ 10m Quick' : 'Standard' }}
                                     </span>
                                 </td>
                                 <td class="py-3 px-4 text-right font-mono font-bold text-slate-900 dark:text-white">
@@ -271,7 +275,7 @@
                                 </td>
                                 <td class="py-3 px-4 text-center">
                                     <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-slate-100 text-slate-700 border border-slate-200">
-                                        {{ $fo->status->value }}
+                                        {{ str_replace('_', ' ', $foStatusVal) }}
                                     </span>
                                 </td>
                                 <td class="py-3 px-4 text-right text-slate-400 font-mono text-[11px]">

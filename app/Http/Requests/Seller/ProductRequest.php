@@ -40,8 +40,12 @@ class ProductRequest extends FormRequest
             $returnWindow = $adminDefaultDays;
         }
 
+        $rawTax = $this->input('tax_percent');
+        $cleanTax = ($rawTax === null || $rawTax === '') ? '0.00' : $rawTax;
+
         $this->merge([
             'brand_id' => $cleanBrandId,
+            'tax_percent' => $cleanTax,
             'submit_action' => $this->input('submit_action') ?: 'save_draft',
             'is_returnable' => $isReturnable,
             'return_window_days' => $returnWindow,
@@ -60,12 +64,12 @@ class ProductRequest extends FormRequest
         return [
             'title' => ['required', 'string', 'max:255'],
             'category_id' => ['required', 'exists:categories,id'],
-            'brand_id' => ['required', 'exists:brands,id'],
+            'brand_id' => ['nullable', 'exists:brands,id'],
             'product_type' => ['required', 'in:simple,variable'],
             'short_desc' => ['nullable', 'string', 'max:1000'],
             'description' => ['nullable', 'string'],
             'hsn_code' => ['nullable', 'string', 'max:20'],
-            'tax_percent' => ['required', 'numeric', 'min:0', 'max:40'],
+            'tax_percent' => ['nullable', 'numeric', 'min:0', 'max:40'],
             'return_window_days' => ['required', 'integer', 'min:0', 'max:90'],
             'is_returnable' => ['nullable', 'boolean'],
             'is_cod_allowed' => ['nullable', 'boolean'],

@@ -143,6 +143,45 @@
         </div>
     </div>
 
+    <!-- Per-Seller Fixed Commission % Quick Manager -->
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 mb-4 border-b border-slate-100 dark:border-slate-800">
+            <div>
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white">Seller Fixed Commission Percentages</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Har seller ka individual fixed commission % set karein ya platform default ({{ $defaultCommissionPct }}%) par reset karein.</p>
+            </div>
+            <a href="{{ route('admin.sellers.index') }}" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline">Manage All Sellers &rarr;</a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            @foreach($sellers as $sellerItem)
+                <form method="POST" action="{{ route('admin.sellers.commission.update', $sellerItem) }}"
+                      class="p-3 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40 flex items-center justify-between gap-2">
+                    @csrf
+                    <input type="hidden" name="redirect_to" value="commissions">
+                    <div class="min-w-0">
+                        <a href="{{ route('admin.sellers.show', ['seller' => $sellerItem, 'tab' => 'commission']) }}" class="text-xs font-bold text-slate-900 dark:text-white hover:text-indigo-600 truncate block">
+                            {{ $sellerItem->business_name }}
+                        </a>
+                        <span class="text-[10px] {{ $sellerItem->commission_override !== null ? 'text-amber-600 font-semibold' : 'text-slate-400' }}">
+                            {{ $sellerItem->commission_override !== null ? 'Fixed: ' . $sellerItem->commission_override . '%' : 'Using Default (' . $defaultCommissionPct . '%)' }}
+                        </span>
+                    </div>
+                    <div class="flex items-center space-x-1.5 shrink-0">
+                        <input type="number" step="0.01" min="0" max="100" name="commission_override"
+                            value="{{ $sellerItem->commission_override }}"
+                            placeholder="{{ $defaultCommissionPct }}"
+                            class="w-16 py-1 px-2 text-xs font-mono font-bold rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white">
+                        <span class="text-[11px] font-bold text-slate-400">%</span>
+                        <button type="submit" class="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white transition">
+                            Fix
+                        </button>
+                    </div>
+                </form>
+            @endforeach
+        </div>
+    </div>
+
     <!-- Filter & Scope Bar -->
     <div class="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
         <div class="flex items-center space-x-2">

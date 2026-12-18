@@ -276,15 +276,24 @@
         <tr>
             <td width="50%" style="padding-right: 6px; vertical-align: top;">
                 <div class="meta-card">
+                    @php
+                        $custName = $maskedCustomer['name'] ?? ($order->address_snapshot['name'] ?? $order->customer?->user?->name ?? 'Valued Customer');
+                        $maskedLine1 = $maskedCustomer['line1'] ?? \App\Services\Order\OrderPdfService::maskAddressLine($order->address_snapshot['line1'] ?? null);
+                        $maskedLine2 = $maskedCustomer['line2'] ?? \App\Services\Order\OrderPdfService::maskAddressLine($order->address_snapshot['line2'] ?? null);
+                        $custCity = $maskedCustomer['city'] ?? trim((string) ($order->address_snapshot['city'] ?? ''));
+                        $custState = $maskedCustomer['state'] ?? trim((string) ($order->address_snapshot['state'] ?? ''));
+                        $maskedPin = $maskedCustomer['pincode'] ?? \App\Services\Order\OrderPdfService::maskPincode($order->address_snapshot['pincode'] ?? null);
+                        $maskedPhone = $maskedCustomer['phone'] ?? \App\Services\Order\OrderPdfService::maskPhone($order->address_snapshot['phone'] ?? $order->customer?->user?->phone ?? null);
+                        $addressLine = collect([$maskedLine1, $maskedLine2])->filter(fn ($part) => $part !== '')->implode(', ');
+                        $cityStatePart = collect([$custCity, $custState])->filter(fn ($part) => $part !== '')->implode(', ');
+                    @endphp
                     <div class="meta-card-title">Billed &amp; Shipped To:</div>
-                    <strong>{{ $order->address_snapshot['name'] ?? $order->customer?->user?->name ?? 'Valued Customer' }}</strong><br>
-                    {{ $order->address_snapshot['line1'] ?? '' }}
-                    @if(!empty($order->address_snapshot['line2']))
-                        , {{ $order->address_snapshot['line2'] }}
+                    <strong>{{ $custName }}</strong><br>
+                    @if($addressLine !== '')
+                        {{ $addressLine }}<br>
                     @endif
-                    <br>
-                    {{ $order->address_snapshot['city'] ?? '' }}, {{ $order->address_snapshot['state'] ?? '' }} - {{ $order->address_snapshot['pincode'] ?? '' }}<br>
-                    <strong>Contact Phone:</strong> {{ $order->address_snapshot['phone'] ?? $order->customer?->user?->phone ?? 'N/A' }}<br>
+                    {{ $cityStatePart }}@if($maskedPin !== '') - {{ $maskedPin }}@endif<br>
+                    <strong>Contact Phone:</strong> {{ $maskedPhone }}<br>
                     @if(!empty($order->address_snapshot['gstin']) || !empty($order->customer?->gstin))
                         <strong>Customer GSTIN:</strong> {{ $order->address_snapshot['gstin'] ?? $order->customer?->gstin }}<br>
                     @endif

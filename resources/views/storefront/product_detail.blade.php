@@ -293,7 +293,13 @@
                         <span class="px-2 py-0.5 rounded-md text-[10px] sm:text-xs font-black bg-amber-400 text-slate-950 shadow-2xs" x-text="currentVariant.discount_percent + '% OFF'"></span>
                     </template>
                 </div>
-                <p class="text-[10px] sm:text-[11px] text-slate-400">Inclusive of all taxes &bull; GST {{ (int) $product->tax_percent }}% included</p>
+                <p class="text-[10px] sm:text-[11px] text-slate-400">
+                    @if((float) $product->tax_percent > 0)
+                        Inclusive of all taxes &bull; GST {{ (int) $product->tax_percent }}% included
+                    @else
+                        All-inclusive price
+                    @endif
+                </p>
             </div>
 
             @php

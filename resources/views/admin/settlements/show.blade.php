@@ -176,6 +176,29 @@
                     <strong class="font-mono text-emerald-600 dark:text-emerald-400">{{ $settlement->reference ?: 'Not disbursed yet' }}</strong>
                 </div>
             </div>
+
+            @php
+                $settlementBank = $settlement->seller?->bankAccounts?->firstWhere('is_primary', true) ?? $settlement->seller?->bankAccounts?->first();
+            @endphp
+            <div class="pt-3 border-t border-slate-100 dark:border-slate-800 text-xs">
+                <span class="text-slate-400 block mb-1">Merchant Bank Account:</span>
+                @if($settlementBank)
+                    <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 dark:bg-slate-800/60 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700">
+                        <div>
+                            <strong class="text-slate-900 dark:text-white">{{ $settlementBank->bank_name }}</strong>
+                            <span class="text-slate-500">({{ $settlementBank->account_holder }})</span>
+                            <div class="font-mono text-slate-700 dark:text-slate-300 mt-0.5">
+                                A/C: <strong>{{ $settlementBank->account_no }}</strong> &bull; IFSC: <strong>{{ $settlementBank->ifsc }}</strong>
+                            </div>
+                        </div>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {{ $settlementBank->verified_at ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700' }}">
+                            {{ $settlementBank->verified_at ? 'Verified' : 'Unverified' }}
+                        </span>
+                    </div>
+                @else
+                    <span class="text-rose-500 font-semibold">No bank account on file</span>
+                @endif
+            </div>
         </div>
     </div>
 

@@ -22,7 +22,6 @@ class SettingController extends Controller
         $groups = [
             'general' => 'General & Platform Info',
             'returns' => 'Returns & Refunds Policy',
-            'delivery' => 'Shipping & Delivery Governance',
             'seo' => 'SEO & Meta Tags',
             'payment' => 'Payment Gateways & COD',
             'notification' => 'Notifications & Alerts',
@@ -82,6 +81,106 @@ class SettingController extends Controller
     }
 
     /**
+     * Test Payment Gateway (Cashfree or Razorpay) API connectivity & credentials.
+     */
+    public function testGateway(Request $request): \Illuminate\Http\JsonResponse
+    {
+        $gateway = strtolower((string) $request->input('gateway', 'cashfree'));
+
+        if ($gateway === 'razorpay') {
+            $keyId = trim((string) ($request->input('razorpay_key_id') ?: Setting::get('razorpay_key_id', config('services.razorpay.key_id', ''))));
+            $keySecret = trim((string) ($request->input('razorpay_key_secret') ?: Setting::get('razorpay_key_secret', config('services.razorpay.key_secret', ''))));
+
+            if ($keyId === '' || $keySecret === '') {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Razorpay Key ID and Key Secret are required before testing connection.',
+                ], 422);
+            }
+
+            if (str_contains($keyId, 'sample') || str_contains($keyId, 'onestall_key')) {
+                return response()->json([
+                    'success' => true,
+                    'sandbox' => true,
+                    'message' => 'Razorpay sandbox placeholder keys validated locally. Enter live/test API keys from Razorpay Dashboard to verify remote handshake.',
+                ]);
+            }
+
+            try {
+                $response = \Illuminate\Support\Facades\Http::withBasicAuth($keyId, $keySecret)
+                    ->timeout(8)
+                    ->get('https://api.razorpay.com/v1/orders', ['count' => 1]);
+
+                if ($response->successful()) {
+                    return response()->json([
+                        'success' => true,
+                        'message' => 'Connected to Razorpay API successfully (' . (str_starts_with($keyId, 'rzp_live_') ? 'Live Mode' : 'Test Mode') . ').',
+                    ]);
+                }
+
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Razorpay rejected credentials: ' . ($response->json('error.description') ?? 'HTTP ' . $response->status()),
+                ], 422);
+            } catch (\Throwable $e) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Razorpay API unreachable: ' . $e->getMessage(),
+                ], 502);
+            }
+        }
+
+        // Default: Cashfree
+        $appId = trim((string) ($request->input('cashfree_app_id') ?: Setting::get('cashfree_app_id', config('services.cashfree.app_id', ''))));
+        $secret = trim((string) ($request->input('cashfree_secret_key') ?: Setting::get('cashfree_secret_key', config('services.cashfree.secret_key', ''))));
+        $env = strtolower((string) ($request->input('cashfree_environment') ?: Setting::get('cashfree_environment', config('services.cashfree.environment', 'sandbox'))));
+        $apiVer = (string) ($request->input('cashfree_api_version') ?: Setting::get('cashfree_api_version', '2023-08-01'));
+
+        if ($appId === '' || $secret === '') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Cashfree App ID and Secret Key are required before testing connection.',
+            ], 422);
+        }
+
+        if (str_contains($appId, 'cf_test')) {
+            return response()->json([
+                'success' => true,
+                'sandbox' => true,
+                'message' => 'Cashfree sandbox credentials formatted properly. Enter real Cashfree App ID & Secret to run remote handshake.',
+            ]);
+        }
+
+        $baseUrl = $env === 'production' ? 'https://api.cashfree.com/pg' : 'https://sandbox.cashfree.com/pg';
+
+        try {
+            $response = \Illuminate\Support\Facades\Http::withHeaders([
+                'x-client-id' => $appId,
+                'x-client-secret' => $secret,
+                'x-api-version' => $apiVer,
+            ])->timeout(8)->get("{$baseUrl}/orders/nonexistent-ping");
+
+            // 404 from Cashfree PG orders endpoint means auth headers succeeded and order simply doesn't exist
+            if ($response->status() === 404 || $response->successful()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => "Connected to Cashfree PG ({$env}) successfully!",
+                ]);
+            }
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Cashfree authentication error: ' . ($response->json('message') ?? 'HTTP ' . $response->status()),
+            ], 422);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Cashfree API unreachable: ' . $e->getMessage(),
+            ], 502);
+        }
+    }
+
+    /**
      * Ensure core platform default keys exist in DB.
      */
     protected function ensureEssentialSettings(): void
@@ -119,12 +218,15 @@ class SettingController extends Controller
 
             // Payment
             ['key' => 'payment_gateway_default', 'value' => 'cashfree', 'group' => 'payment', 'label' => 'Default Payment Gateway', 'type' => 'string'],
+            ['key' => 'cashfree_enabled', 'value' => '1', 'group' => 'payment', 'label' => 'Enable Cashfree Payment Gateway', 'type' => 'boolean'],
             ['key' => 'cashfree_app_id', 'value' => '', 'group' => 'payment', 'label' => 'Cashfree App ID (Client ID)', 'type' => 'string'],
             ['key' => 'cashfree_secret_key', 'value' => '', 'group' => 'payment', 'label' => 'Cashfree Secret Key', 'type' => 'string'],
             ['key' => 'cashfree_environment', 'value' => 'sandbox', 'group' => 'payment', 'label' => 'Cashfree Environment (sandbox/production)', 'type' => 'string'],
             ['key' => 'cashfree_api_version', 'value' => '2023-08-01', 'group' => 'payment', 'label' => 'Cashfree API Version', 'type' => 'string'],
+            ['key' => 'razorpay_enabled', 'value' => '1', 'group' => 'payment', 'label' => 'Enable Razorpay Payment Gateway', 'type' => 'boolean'],
             ['key' => 'razorpay_key_id', 'value' => 'rzp_test_sample', 'group' => 'payment', 'label' => 'Razorpay Key ID (Backup)', 'type' => 'string'],
             ['key' => 'razorpay_key_secret', 'value' => 'rzp_secret_sample', 'group' => 'payment', 'label' => 'Razorpay Secret Key (Backup)', 'type' => 'string'],
+            ['key' => 'razorpay_webhook_secret', 'value' => '', 'group' => 'payment', 'label' => 'Razorpay Webhook Secret', 'type' => 'string'],
             ['key' => 'cod_allowed', 'value' => '1', 'group' => 'payment', 'label' => 'Enable Cash On Delivery (COD)', 'type' => 'boolean'],
             ['key' => 'cod_max_limit_amount', 'value' => '5000', 'group' => 'payment', 'label' => 'Maximum COD Order Limit (INR)', 'type' => 'number'],
 

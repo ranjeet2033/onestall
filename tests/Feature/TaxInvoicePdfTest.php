@@ -284,4 +284,46 @@ class TaxInvoicePdfTest extends TestCase
             $this->pdfService->numberToWordsIndian(999.50)
         );
     }
+
+    public function test_invoice_masks_customer_phone_and_address_details(): void
+    {
+        $order = Order::create([
+            'order_number' => 'AZ-TEST-MASK-001',
+            'customer_id' => $this->customer->id,
+            'address_snapshot' => [
+                'name' => 'Vivektech',
+                'phone' => '9534354791',
+                'line1' => 'Uttam Nagar',
+                'line2' => 'House 42, Gali 5',
+                'city' => 'Delhi',
+                'state' => 'Delhi',
+                'pincode' => '110059',
+            ],
+            'subtotal' => 698.00,
+            'discount' => 0.00,
+            'delivery_fee' => 0.00,
+            'tax' => 106.47,
+            'total' => 698.00,
+            'payment_method' => PaymentMethod::UPI,
+            'payment_status' => PaymentStatus::PENDING,
+            'status' => OrderStatus::PLACED,
+        ]);
+
+        $data = $this->pdfService->prepareInvoiceData($order);
+
+        $this->assertEquals('******4791', $data['maskedCustomer']['phone']);
+        $this->assertEquals('U**** N****', $data['maskedCustomer']['line1']);
+        $this->assertEquals('H**** **, G*** *', $data['maskedCustomer']['line2']);
+        $this->assertEquals('11****', $data['maskedCustomer']['pincode']);
+        $this->assertEquals('+91 ******3210', OrderPdfService::maskPhone('+91 9876543210'));
+
+        $html = view('pdf.invoice', $data)->render();
+
+        $this->assertStringContainsString('******4791', $html);
+        $this->assertStringContainsString('U**** N****, H**** **, G*** *', $html);
+        $this->assertStringContainsString('Delhi, Delhi - 11****', $html);
+        $this->assertStringNotContainsString('9534354791', $html);
+        $this->assertStringNotContainsString('Uttam Nagar', $html);
+        $this->assertStringNotContainsString('110059', $html);
+    }
 }

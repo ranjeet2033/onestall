@@ -15,6 +15,12 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [SellerAuthController::class, 'login'])->name('login.submit');
     Route::get('/register', [SellerAuthController::class, 'showRegister'])->name('register');
     Route::post('/register', [SellerAuthController::class, 'register'])->name('register.submit');
+
+    // Seller Portal Password Reset
+    Route::get('/forgot-password', [\App\Http\Controllers\Auth\PasswordResetController::class, 'showLinkRequestForm'])->name('password.request');
+    Route::post('/forgot-password', [\App\Http\Controllers\Auth\PasswordResetController::class, 'sendResetLinkEmail'])->name('password.email');
+    Route::get('/reset-password/{token}', [\App\Http\Controllers\Auth\PasswordResetController::class, 'showResetForm'])->name('password.reset');
+    Route::post('/reset-password', [\App\Http\Controllers\Auth\PasswordResetController::class, 'reset'])->name('password.store');
 });
 
 // Authenticated Seller Operations
@@ -193,6 +199,8 @@ Route::middleware(['auth', 'seller.status'])->group(function () {
     // Seller Profile & KYC Credentials
     Route::get('/profile', [\App\Http\Controllers\Seller\ProfileController::class, 'show'])->name('profile');
     Route::put('/profile', [\App\Http\Controllers\Seller\ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/password', [\App\Http\Controllers\Seller\ProfileController::class, 'updatePassword'])->name('password.update');
+    Route::put('/bank-account', [\App\Http\Controllers\Seller\ProfileController::class, 'updateBankAccount'])->name('bank_account.update');
 
     // Merchant Wallet & Withdrawal Requests
     Route::get('/wallet', [\App\Http\Controllers\Seller\WalletController::class, 'index'])->name('wallet.index');

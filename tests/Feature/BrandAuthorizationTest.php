@@ -110,14 +110,14 @@ class BrandAuthorizationTest extends TestCase
         $response->assertSessionHasErrors(['brand_id']);
     }
 
-    public function test_seller_cannot_sell_without_brand_approval_unbranded_is_blocked(): void
+    public function test_seller_can_create_product_without_brand_when_brand_is_optional(): void
     {
         $payload = [
             'title' => 'Generic High Speed USB-C Fast Charging Cable',
             'category_id' => $this->category->id,
-            'brand_id' => null, // Unbranded / Generic is now strictly blocked
+            'brand_id' => null, // Brand is optional for generic / unbranded products
             'product_type' => 'simple',
-            'tax_percent' => 18.00,
+            'tax_percent' => null, // GST is also optional (defaults to 0%)
             'return_window_days' => 7,
             'is_returnable' => '1',
             'submit_action' => 'save_draft',
@@ -129,7 +129,15 @@ class BrandAuthorizationTest extends TestCase
         $response = $this->actingAs($this->sellerUser)
             ->post(route('seller.products.store'), $payload);
 
-        $response->assertSessionHasErrors(['brand_id']);
+        $response->assertRedirect(route('seller.products.index'));
+        $response->assertSessionHas('success');
+
+        $this->assertDatabaseHas('products', [
+            'seller_id' => $this->seller->id,
+            'title' => 'Generic High Speed USB-C Fast Charging Cable',
+            'brand_id' => null,
+            'tax_percent' => 0.00,
+        ]);
     }
 
     public function test_seller_can_submit_brand_authorization_and_admin_approves(): void

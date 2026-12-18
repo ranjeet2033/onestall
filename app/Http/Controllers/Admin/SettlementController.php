@@ -159,7 +159,7 @@ class SettlementController extends Controller
      */
     public function show(SellerSettlement $settlement): View
     {
-        $settlement->load(['seller', 'items.fulfilmentOrder.order', 'items.commissionEntry']);
+        $settlement->load(['seller.bankAccounts', 'items.fulfilmentOrder.order', 'items.commissionEntry']);
 
         return view('admin.settlements.show', compact('settlement'));
     }

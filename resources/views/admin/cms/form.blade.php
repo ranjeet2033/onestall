@@ -121,28 +121,53 @@
                 </div>
 
                 <!-- SEO Card -->
-                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm space-y-4">
-                    <h3 class="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider text-[11px]">SEO Metadata</h3>
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm space-y-4"
+                     x-data="{
+                        metaTitle: @js((string) old('meta_title', $page->meta_title ?? '')),
+                        metaDesc: @js((string) old('meta_description', $page->meta_description ?? '')),
+                        pageTitle: @js((string) old('title', $page->title ?? '')),
+                        pageSlug: @js((string) old('slug', $page->slug ?? ''))
+                     }">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider text-[11px]">SEO Metadata</h3>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-50 text-indigo-700">Google Snippet</span>
+                    </div>
                     
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Meta Title</label>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">Meta Title</label>
+                            <span class="text-[10px] font-mono text-slate-400" x-text="(metaTitle || '').length + '/60 chars'"></span>
+                        </div>
                         <input 
                             type="text" 
                             name="meta_title" 
-                            value="{{ old('meta_title', $page->meta_title) }}" 
-                            placeholder="Optional custom HTML title" 
+                            x-model="metaTitle"
+                            maxlength="255"
+                            placeholder="Optional custom SEO HTML title" 
                             class="w-full text-xs rounded-lg border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white p-2.5 focus:ring-1 focus:ring-indigo-500"
                         >
                     </div>
 
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Meta Description</label>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">Meta Description</label>
+                            <span class="text-[10px] font-mono text-slate-400" x-text="(metaDesc || '').length + '/160 chars'"></span>
+                        </div>
                         <textarea 
                             name="meta_description" 
                             rows="4" 
+                            x-model="metaDesc"
+                            maxlength="500"
                             placeholder="Summary snippet for search engine indexation..." 
                             class="w-full text-xs rounded-lg border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white p-2.5 focus:ring-1 focus:ring-indigo-500"
-                        >{{ old('meta_description', $page->meta_description) }}</textarea>
+                        ></textarea>
+                    </div>
+
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700 space-y-1">
+                        <div class="text-[10px] uppercase font-bold text-slate-400">Search Engine Preview</div>
+                        <div class="text-xs font-semibold text-blue-700 dark:text-blue-400 truncate" x-text="metaTitle || (pageTitle ? pageTitle + ' | {{ setting('name', 'OneStall') }}' : 'Page Title | {{ setting('name', 'OneStall') }}')"></div>
+                        <div class="text-[10px] font-mono text-emerald-700 dark:text-emerald-400 truncate">{{ url('/page') }}/<span x-text="pageSlug || 'page-slug'"></span></div>
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2" x-text="metaDesc || 'Add a meta description to control how this page appears in Google search results.'"></div>
                     </div>
                 </div>
 
