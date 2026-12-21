@@ -149,6 +149,34 @@
             </div>
         </div>
 
+        @if(filter_var(setting('referral_enabled', '1'), FILTER_VALIDATE_BOOLEAN))
+            @php
+                $prefillRef = old('referral_code', (string) request()->query('ref', ''));
+                $welcomeBonus = (float) setting('referral_referee_bonus', 50);
+            @endphp
+            <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200/80 space-y-1.5">
+                <div class="flex items-center justify-between">
+                    <label for="referral_code" class="block text-xs font-bold uppercase tracking-wider text-emerald-900">
+                        🎁 Referral Code (Optional)
+                    </label>
+                    @if($welcomeBonus > 0)
+                        <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-600 text-white">
+                            Get ₹{{ number_format($welcomeBonus) }} Wallet Bonus
+                        </span>
+                    @endif
+                </div>
+                <input
+                    type="text"
+                    id="referral_code"
+                    name="referral_code"
+                    value="{{ $prefillRef }}"
+                    maxlength="20"
+                    placeholder="Have a friend's referral code? e.g. OSROHA1234"
+                    class="w-full px-3.5 py-2 rounded-xl border border-emerald-300 bg-white text-slate-900 text-xs sm:text-sm font-mono font-bold uppercase focus:border-[#0056D2] focus:ring-2 focus:ring-[#0056D2]/20 transition outline-none"
+                />
+            </div>
+        @endif
+
         <p class="text-[11px] text-slate-500 leading-normal">
             By creating an account, you agree to {{ setting('name', 'OneStall') }}'s <a href="#" class="text-[#0056D2] font-semibold hover:underline">Terms of Service</a> and <a href="#" class="text-[#0056D2] font-semibold hover:underline">Privacy Policy</a>.
         </p>

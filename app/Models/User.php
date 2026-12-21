@@ -8,12 +8,14 @@ use App\Enums\UserStatus;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Str;
 use Laravel\Sanctum\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
 
@@ -34,6 +36,8 @@ class User extends Authenticatable
         'password',
         'status',
         'wallet_balance',
+        'referral_code',
+        'referred_by',
         'email_verified_at',
         'phone_verified_at',
         'last_login_at',
@@ -97,6 +101,49 @@ class User extends Authenticatable
     public function seller(): HasOne
     {
         return $this->hasOne(Seller::class);
+    }
+
+    public function referrer(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'referred_by');
+    }
+
+    public function referralsMade(): HasMany
+    {
+        return $this->hasMany(Referral::class, 'referrer_id');
+    }
+
+    public function referralRecord(): HasOne
+    {
+        return $this->hasOne(Referral::class, 'referee_id');
+    }
+
+    /**
+     * Generate and persist a unique referral code for the user if missing.
+     */
+    public function ensureReferralCode(): string
+    {
+        if (!empty($this->referral_code)) {
+            return $this->referral_code;
+        }
+
+        $prefix = strtoupper(substr(preg_replace('/[^A-Za-z0-9]/', '', (string) $this->name) ?: 'USER', 0, 4));
+        do {
+            $candidate = 'OS' . $prefix . strtoupper(Str::random(4));
+        } while (self::withTrashed()->where('referral_code', $candidate)->exists());
+
+        $this->referral_code = $candidate;
+        $this->saveQuietly();
+
+        return $candidate;
+    }
+
+    /**
+     * Public referral registration URL for sharing.
+     */
+    public function referralShareUrl(): string
+    {
+        return route('register', ['ref' => $this->ensureReferralCode()]);
     }
 
     /**

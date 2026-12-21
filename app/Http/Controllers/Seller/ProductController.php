@@ -34,7 +34,7 @@ class ProductController extends Controller
         $seller = Auth::user()?->seller;
         abort_if(!$seller, 403, 'No seller profile attached.');
 
-        $filters = $request->only(['search', 'category_id', 'brand_id', 'status', 'stock', 'quick_capable']);
+        $filters = $request->only(['search', 'category_id', 'brand_id', 'status', 'stock', 'quick_capable', 'selling_channel']);
         $products = $this->productService->listProducts($seller, $filters, 15);
 
         // Load categories and brands for filter dropdowns (cached)

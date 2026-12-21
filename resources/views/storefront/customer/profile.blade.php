@@ -151,6 +151,11 @@
                     class="py-2.5 sm:py-3 px-3 sm:px-4 border-b-2 rounded-t-xl sm:rounded-none whitespace-nowrap transition cursor-pointer flex items-center space-x-1.5">
                 <span>🔒 Security &amp; Password</span>
             </button>
+            <button type="button" @click="activeTab = 'referrals'"
+                    :class="activeTab === 'referrals' ? 'text-blue-600 border-blue-600 bg-blue-50/40' : 'text-slate-500 hover:text-slate-900 border-transparent hover:bg-slate-100/50'"
+                    class="py-2.5 sm:py-3 px-3 sm:px-4 border-b-2 rounded-t-xl sm:rounded-none whitespace-nowrap transition cursor-pointer flex items-center space-x-1.5">
+                <span>🎁 Refer &amp; Earn</span>
+            </button>
         </div>
 
         <!-- TAB 1: OVERVIEW -->
@@ -253,6 +258,12 @@
                     <div class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-xs space-y-2 text-xs">
                         <h4 class="font-bold text-slate-900">Quick Shortcuts</h4>
                         <ul class="space-y-2.5 text-slate-600 pt-1">
+                            <li>
+                                <button type="button" @click="activeTab = 'referrals'" class="w-full flex items-center justify-between hover:text-blue-600 transition cursor-pointer">
+                                    <span class="flex items-center gap-2">🎁 <span>Refer &amp; Earn (Wallet ₹{{ number_format((float) ($user->wallet_balance ?? 0)) }})</span></span>
+                                    <span class="font-bold bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full text-[10px]">{{ $referralStats['total_referred'] ?? 0 }}</span>
+                                </button>
+                            </li>
                             <li>
                                 <a href="{{ route('wishlist.index') }}" class="flex items-center justify-between hover:text-blue-600 transition">
                                     <span class="flex items-center gap-2">❤️ <span>Saved Wishlist</span></span>
@@ -462,6 +473,92 @@
                     </button>
                 </div>
             </form>
+        </div>
+
+        <!-- TAB 5: REFER & EARN -->
+        <div x-show="activeTab === 'referrals'" x-cloak class="space-y-6" x-data="{ copiedRef: false, copiedLink: false }">
+            <div class="rounded-2xl sm:rounded-3xl bg-gradient-to-r from-[#0044A8] via-[#0056D2] to-indigo-600 p-5 sm:p-7 text-white shadow-lg flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+                <div class="space-y-1.5 max-w-xl">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-white/15 border border-white/20">
+                        🎁 OneStall Refer &amp; Earn
+                    </span>
+                    <h3 class="text-xl sm:text-2xl font-black tracking-tight">
+                        Invite Friends &amp; Earn ₹{{ number_format($referralStats['referrer_bonus'] ?? 50) }} Per Signup
+                    </h3>
+                    <p class="text-xs sm:text-sm text-blue-100">
+                        Share your referral code or link. Your friend gets <strong>₹{{ number_format($referralStats['referee_bonus'] ?? 50) }}</strong> welcome bonus in their wallet, and you earn <strong>₹{{ number_format($referralStats['referrer_bonus'] ?? 50) }}</strong> instantly usable at checkout!
+                    </p>
+                </div>
+
+                <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-4 space-y-2.5 shrink-0 min-w-[260px]">
+                    <div class="text-[10px] uppercase tracking-wider font-bold text-blue-100">Your Referral Code</div>
+                    <div class="flex items-center justify-between gap-2 bg-white text-slate-900 rounded-xl px-3.5 py-2">
+                        <span class="font-mono font-black text-base tracking-widest">{{ $referralStats['code'] ?? $user->ensureReferralCode() }}</span>
+                        <button type="button"
+                                @click="navigator.clipboard.writeText('{{ $referralStats['code'] ?? '' }}'); copiedRef = true; setTimeout(() => copiedRef = false, 2000)"
+                                class="px-2.5 py-1 rounded-lg bg-[#0056D2] hover:bg-[#0044A8] text-white text-[11px] font-bold cursor-pointer transition"
+                                x-text="copiedRef ? '✓ Copied' : 'Copy'">
+                            Copy
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button"
+                                @click="navigator.clipboard.writeText('{{ $referralStats['share_url'] ?? '' }}'); copiedLink = true; setTimeout(() => copiedLink = false, 2000)"
+                                class="flex-1 py-2 px-3 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold text-center transition cursor-pointer"
+                                x-text="copiedLink ? '✓ Link Copied!' : '📋 Copy Invite Link'">
+                            📋 Copy Invite Link
+                        </button>
+                        <a href="https://wa.me/?text={{ urlencode('Join ' . setting('name', 'OneStall') . ' using my referral code ' . ($referralStats['code'] ?? '') . ' & get ₹' . number_format($referralStats['referee_bonus'] ?? 50) . ' wallet bonus: ' . ($referralStats['share_url'] ?? '')) }}"
+                           target="_blank"
+                           rel="noopener"
+                           class="py-2 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold transition">
+                            WhatsApp
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
+                    <span class="text-xs font-bold text-slate-400 uppercase">Current Wallet Balance</span>
+                    <div class="text-2xl font-black text-emerald-600 mt-1">₹{{ number_format((float) ($user->wallet_balance ?? 0), 2) }}</div>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
+                    <span class="text-xs font-bold text-slate-400 uppercase">Friends Joined</span>
+                    <div class="text-2xl font-black text-slate-900 mt-1">{{ $referralStats['total_referred'] ?? 0 }}</div>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
+                    <span class="text-xs font-bold text-slate-400 uppercase">Total Referral Earnings</span>
+                    <div class="text-2xl font-black text-[#0056D2] mt-1">₹{{ number_format((float) ($referralStats['total_earned'] ?? 0), 2) }}</div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+                <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between">
+                    <h4 class="text-sm font-black text-slate-900">Referral Rewards History</h4>
+                    <span class="text-[11px] font-bold text-slate-400">{{ $referrals->count() }} referral(s)</span>
+                </div>
+                @if($referrals->isEmpty())
+                    <div class="p-8 text-center text-xs text-slate-500">
+                        You haven't referred any friends yet. Share your code above to start earning wallet rewards!
+                    </div>
+                @else
+                    <div class="divide-y divide-slate-100 text-xs">
+                        @foreach($referrals as $ref)
+                            <div class="p-4 flex items-center justify-between gap-4">
+                                <div>
+                                    <div class="font-bold text-slate-900">{{ $ref->referee?->name ?? 'Friend Signup' }}</div>
+                                    <div class="text-[11px] text-slate-400">Joined {{ $ref->created_at->format('d M Y, h:i A') }}</div>
+                                </div>
+                                <div class="text-right">
+                                    <span class="font-black text-emerald-600">+₹{{ number_format((float) $ref->referrer_bonus, 2) }}</span>
+                                    <span class="block text-[10px] font-bold uppercase text-emerald-700">{{ $ref->status }}</span>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+            </div>
         </div>
 
     </div>

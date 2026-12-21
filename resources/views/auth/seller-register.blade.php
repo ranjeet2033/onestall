@@ -88,6 +88,37 @@
         </div>
 
         <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                Where Do You Want to Sell? (Selling Channel) <span class="text-rose-500">*</span>
+            </label>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                @foreach(\App\Enums\SellingChannel::cases() as $channelOption)
+                    <label class="relative flex items-start space-x-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50/70 hover:border-[#0056D2] cursor-pointer transition has-[:checked]:border-[#0056D2] has-[:checked]:bg-blue-50/70">
+                        <input
+                            type="radio"
+                            name="selling_channel"
+                            value="{{ $channelOption->value }}"
+                            {{ old('selling_channel', \App\Enums\SellingChannel::BOTH->value) === $channelOption->value ? 'checked' : '' }}
+                            class="mt-0.5 text-[#0056D2] border-slate-300 focus:ring-[#0056D2]"
+                        />
+                        <div class="min-w-0">
+                            <span class="block text-xs font-bold text-slate-900">
+                                @if($channelOption === \App\Enums\SellingChannel::ECOMMERCE)
+                                    📦 E-Commerce
+                                @elseif($channelOption === \App\Enums\SellingChannel::QUICK_COMMERCE)
+                                    ⚡ Quick Commerce
+                                @else
+                                    🚀 Both (Recommended)
+                                @endif
+                            </span>
+                            <span class="block text-[10px] text-slate-500 leading-snug mt-0.5">{{ $channelOption->description() }}</span>
+                        </div>
+                    </label>
+                @endforeach
+            </div>
+        </div>
+
+        <div>
             <label for="category_focus" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
                 Primary Product Category <span class="text-rose-500">*</span>
             </label>

@@ -33,6 +33,22 @@ class CustomerProfileController extends Controller
             $customer = Customer::firstOrCreate(['user_id' => $user->id]);
         }
 
+        $referralCode = $user->ensureReferralCode();
+        $referrals = $user->referralsMade()
+            ->with('referee:id,name,created_at')
+            ->latest('id')
+            ->get();
+
+        $referralStats = [
+            'enabled' => filter_var(setting('referral_enabled', '1'), FILTER_VALIDATE_BOOLEAN),
+            'code' => $referralCode,
+            'share_url' => route('register', ['ref' => $referralCode]),
+            'total_referred' => $referrals->count(),
+            'total_earned' => (float) $referrals->sum('referrer_bonus'),
+            'referrer_bonus' => (float) setting('referral_referrer_bonus', 50.00),
+            'referee_bonus' => (float) setting('referral_referee_bonus', 50.00),
+        ];
+
         $addresses = CustomerAddress::where('user_id', $user->id)
             ->orWhere('customer_id', $customer->id)
             ->orderByDesc('is_default')
@@ -67,6 +83,8 @@ class CustomerProfileController extends Controller
             'addresses' => $addresses,
             'recentOrders' => $recentOrders,
             'stats' => $stats,
+            'referrals' => $referrals,
+            'referralStats' => $referralStats,
             'activeTab' => $request->query('tab', 'overview'),
         ]);
     }

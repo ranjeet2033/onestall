@@ -15,6 +15,9 @@
 <title>{{ $meta['title'] }}</title>
 <meta name="title" content="{{ $meta['title'] }}">
 <meta name="description" content="{{ $meta['description'] }}">
+@if(!empty($meta['keywords']))
+    <meta name="keywords" content="{{ $meta['keywords'] }}">
+@endif
 <meta name="robots" content="{{ $meta['robots'] }}">
 
 <!-- Favicons -->

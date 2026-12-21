@@ -34,6 +34,10 @@ class OneStallStoreStrategy implements FulfilmentStrategyInterface
             return null;
         }
 
+        if ($variant->product && !$variant->product->allowsQuickCommerce()) {
+            return null;
+        }
+
         $typeValue = is_object($location->type) ? $location->type->value : (string) $location->type;
         if ($typeValue !== 'onestall_store' && $typeValue !== InventoryLocationType::ONESTALL_STORE->value) {
             return null;

@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\SellingChannel;
 use App\Enums\StoreStatus;
 use App\Models\Seller;
 use App\Models\Store;
@@ -31,6 +32,7 @@ class StoreFactory extends Factory
             'status' => StoreStatus::ACTIVE,
             'is_onestall_owned' => false,
             'accepts_quick_commerce' => true,
+            'selling_channel' => SellingChannel::BOTH,
             'accepts_pickup' => true,
             'rating_avg' => fake()->randomFloat(2, 4.0, 5.0),
             'rating_count' => fake()->numberBetween(10, 500),

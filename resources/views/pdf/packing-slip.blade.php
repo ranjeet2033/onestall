@@ -76,7 +76,7 @@
                     <div style="font-size: 10px; font-weight: bold; text-transform: uppercase; color: #64748b; margin-bottom: 4px;">Delivery Destination:</div>
                     <strong>{{ $fo->order?->address_snapshot['name'] ?? 'Customer' }}</strong><br>
                     {{ $fo->order?->address_snapshot['line1'] ?? '' }}, {{ $fo->order?->address_snapshot['city'] ?? '' }} - {{ $fo->order?->address_snapshot['pincode'] ?? '' }}<br>
-                    Contact: {{ $fo->order?->address_snapshot['phone'] ?? 'N/A' }}
+                    Contact: Privacy Protected
                 </div>
             </td>
         </tr>

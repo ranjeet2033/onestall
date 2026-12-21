@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Seller;
 
+use App\Enums\SellingChannel;
 use App\Enums\StoreStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
@@ -12,6 +13,7 @@ use App\Services\Seller\StoreService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class StoreOutletController extends Controller
@@ -88,6 +90,7 @@ class StoreOutletController extends Controller
             'lat' => 'required|numeric',
             'lng' => 'required|numeric',
             'delivery_radius_km' => 'nullable|numeric|min:0.5|max:100',
+            'selling_channel' => ['nullable', Rule::enum(SellingChannel::class)],
             'accepts_quick_commerce' => 'nullable|boolean',
             'quick_max_orders' => 'nullable|integer|min:1|max:200',
             'quick_prep_time_minutes' => 'nullable|integer|min:1|max:120',

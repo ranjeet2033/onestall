@@ -89,6 +89,12 @@
                     <strong>{{ $store->is_onestall_owned ? (setting('name', 'OneStall') . ' Direct Hub') : 'Third-Party Merchant' }}</strong>
                 </div>
                 <div class="flex justify-between py-1 border-b border-slate-100 dark:border-slate-800">
+                    <span class="text-slate-400">Selling Channel:</span>
+                    <span class="font-bold text-indigo-600 dark:text-indigo-400">
+                        {{ $store->effectiveSellingChannel()->shortLabel() }}
+                    </span>
+                </div>
+                <div class="flex justify-between py-1 border-b border-slate-100 dark:border-slate-800">
                     <span class="text-slate-400">Quick Commerce:</span>
                     <span class="font-bold {{ $store->accepts_quick_commerce ? 'text-amber-500' : 'text-slate-400' }}">
                         {{ $store->accepts_quick_commerce ? 'Enabled (10-30 min)' : 'Disabled' }}

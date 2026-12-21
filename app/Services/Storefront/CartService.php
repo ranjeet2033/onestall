@@ -538,6 +538,7 @@ class CartService
                 'is_low_stock' => $isLowStock,
                 'available_stock' => $availableStock,
                 'is_quick_capable' => (bool) ($product?->is_quick_capable ?? false),
+                'tax_percent' => $product && $product->tax_percent !== null ? (float) $product->tax_percent : 0.00,
                 'seller_id' => $seller?->id,
                 'seller_name' => 'OneStall Verified Partner',
             ];
@@ -583,9 +584,27 @@ class CartService
         // Product discount
         $productDiscount = max(0.0, $totalMrp - $subtotal);
 
-        // Taxes (inclusive estimate from dynamic settings)
-        $defaultGstRate = (float) setting('default_gst_rate', 18.00);
-        $estimatedTax = $subtotal > 0 ? round($subtotal * ($defaultGstRate / (100 + $defaultGstRate)), 2) : 0.00;
+        // Taxes (computed per product's actual tax_percent after pro-rata coupon discount)
+        $isTaxInclusive = (bool) setting('tax_inclusive', true);
+        $discountRatio = ($subtotal > 0 && $couponDiscount > 0)
+            ? max(0.0, ($subtotal - $couponDiscount) / $subtotal)
+            : 1.0;
+
+        $estimatedTax = 0.00;
+        foreach ($activeItemsData as $itemRow) {
+            $rate = (float) ($itemRow['tax_percent'] ?? 0.00);
+            if ($rate <= 0) {
+                continue;
+            }
+
+            $netLineAmount = (float) $itemRow['subtotal'] * $discountRatio;
+            if ($isTaxInclusive) {
+                $estimatedTax += round($netLineAmount * ($rate / (100 + $rate)), 2);
+            } else {
+                $estimatedTax += round($netLineAmount * ($rate / 100), 2);
+            }
+        }
+        $estimatedTax = round($estimatedTax, 2);
 
         // Total payable
         $totalPayable = max(0.0, $subtotal - $couponDiscount + $deliveryFee);

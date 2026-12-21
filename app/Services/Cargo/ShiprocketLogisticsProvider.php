@@ -335,6 +335,7 @@ class ShiprocketLogisticsProvider implements LogisticsProvider
         $fo = $orderReturn->fulfilmentOrder;
         $destAddress = $fo?->order?->customerAddress;
         $store = $fo?->store;
+        $storeLoc = $store?->location;
 
         $payload = [
             'order_id' => 'RET-' . $orderReturn->return_number,
@@ -345,10 +346,10 @@ class ShiprocketLogisticsProvider implements LogisticsProvider
             'pickup_state' => $destAddress?->state ?? 'Karnataka',
             'pickup_pincode' => $destAddress?->pincode ?? '560001',
             'pickup_phone' => $destAddress?->phone ?? '9876543210',
-            'delivery_address' => $store?->address ?? 'Warehouse',
-            'delivery_city' => $store?->city ?? 'Bengaluru',
-            'delivery_state' => $store?->state ?? 'Karnataka',
-            'delivery_pincode' => $store?->pincode ?? '560038',
+            'delivery_address' => $storeLoc?->address ?? 'Warehouse',
+            'delivery_city' => $storeLoc?->city ?? 'Bengaluru',
+            'delivery_state' => $storeLoc?->state ?? 'Karnataka',
+            'delivery_pincode' => $storeLoc?->pincode ?? '560038',
             'delivery_phone' => $store?->phone ?? '9876543210',
             'order_items' => [
                 [

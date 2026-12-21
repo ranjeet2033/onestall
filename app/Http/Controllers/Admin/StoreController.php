@@ -213,6 +213,9 @@ class StoreController extends Controller
         $this->authorize('update', $store);
 
         $store->accepts_quick_commerce = !$store->accepts_quick_commerce;
+        $store->selling_channel = $store->accepts_quick_commerce
+            ? \App\Enums\SellingChannel::BOTH
+            : \App\Enums\SellingChannel::ECOMMERCE;
         $store->save();
 
         $state = $store->accepts_quick_commerce ? 'enabled' : 'disabled';

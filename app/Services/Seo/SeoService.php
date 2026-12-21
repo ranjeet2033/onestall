@@ -31,6 +31,7 @@ class SeoService
 
         $title = $overrides['title'] ?? null;
         $description = $overrides['description'] ?? null;
+        $keywords = $overrides['keywords'] ?? null;
         $ogImage = $overrides['og_image'] ?? null;
         $canonical = $overrides['canonical'] ?? null;
         $ogType = $overrides['og_type'] ?? 'website';
@@ -44,6 +45,7 @@ class SeoService
                 if ($model instanceof Product) {
                     $title = $title ?? ($model->meta_title ?: "{$model->title} - Buy Online at Best Price in India | {$siteName}");
                     $description = $description ?? ($model->meta_description ?: Str::limit(strip_tags((string) $model->description), 160));
+                    $keywords = $keywords ?? ($model->keywords ?: null);
                     $ogImage = $ogImage ?? ($model->og_image ?: ($model->featured_image_url ?: $defaultOgImage));
                     $canonical = $canonical ?? ($model->canonical_url ?: route('product.show', $model->slug));
                     $ogType = 'product';
@@ -140,6 +142,7 @@ class SeoService
         return [
             'title' => $title ?? $defaultTitle,
             'description' => $description ?? $defaultDesc,
+            'keywords' => $keywords ?: setting('meta_keywords'),
             'canonical' => $cleanCanonical,
             'noindex' => $noindex,
             'robots' => $noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
@@ -300,6 +303,10 @@ class SeoService
                 '@type' => 'Brand',
                 'name' => $product->brand->name,
             ];
+        }
+
+        if (!empty($product->keywords)) {
+            $schema['keywords'] = $product->keywords;
         }
 
         return $schema;

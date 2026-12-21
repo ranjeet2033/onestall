@@ -16,9 +16,9 @@ class OrderPdfService
     /**
      * Generate Tax Invoice PDF for an order.
      */
-    public function generateInvoicePdf(Order $order, bool $stream = false): Response
+    public function generateInvoicePdf(Order $order, bool $stream = false, bool $hideContactForSeller = false): Response
     {
-        $invoiceData = $this->prepareInvoiceData($order);
+        $invoiceData = $this->prepareInvoiceData($order, $hideContactForSeller);
 
         $pdf = Pdf::loadView('pdf.invoice', $invoiceData)
             ->setPaper('a4', 'portrait');
@@ -33,9 +33,9 @@ class OrderPdfService
     /**
      * Render raw PDF binary data (useful for programmatic testing, attachments, and archiving).
      */
-    public function getInvoicePdfRaw(Order $order): string
+    public function getInvoicePdfRaw(Order $order, bool $hideContactForSeller = false): string
     {
-        $invoiceData = $this->prepareInvoiceData($order);
+        $invoiceData = $this->prepareInvoiceData($order, $hideContactForSeller);
 
         $pdf = Pdf::loadView('pdf.invoice', $invoiceData)
             ->setPaper('a4', 'portrait');
@@ -49,7 +49,7 @@ class OrderPdfService
      * @param Order $order
      * @return array<string, mixed>
      */
-    public function prepareInvoiceData(Order $order): array
+    public function prepareInvoiceData(Order $order, bool $hideContactForSeller = false): array
     {
         $order->loadMissing([
             'customer.user',
@@ -72,7 +72,7 @@ class OrderPdfService
             'city' => trim((string) ($snapshot['city'] ?? '')),
             'state' => trim((string) ($snapshot['state'] ?? '')),
             'pincode' => self::maskPincode($snapshot['pincode'] ?? null),
-            'phone' => self::maskPhone($rawPhone),
+            'phone' => $hideContactForSeller ? 'Privacy Protected' : self::maskPhone($rawPhone),
         ];
 
         $stateCodes = [
@@ -181,24 +181,40 @@ class OrderPdfService
         $taxAnalysisMap = [];
         $itemIndex = 1;
 
+        $discountRatio = ($subtotal > 0 && $discount > 0 && $discount < $subtotal)
+            ? max(0.0, ($subtotal - $discount) / $subtotal)
+            : ($discount >= $subtotal && $subtotal > 0 ? 0.0 : 1.0);
+
+        $computedTaxableTotal = 0.00;
+        $computedTaxTotal = 0.00;
+        $hasLineItems = false;
+
         foreach ($order->fulfilmentOrders as $fo) {
             $itemsData = [];
             foreach ($fo->items as $item) {
+                $hasLineItems = true;
                 $product = $item->variant?->product;
                 $hsn = $product?->hsn_code ?: '8418'; // Standard Indian electronics HSN fallback
                 $qty = max(1, (int) $item->qty);
                 $unitPrice = (float) $item->price;
                 $lineDiscount = (float) ($item->discount ?? 0);
                 $lineGross = (float) $item->total;
-                $taxRate = (float) ($product?->tax_percent ?: 18.00);
+                $effectiveLineGross = round($lineGross * $discountRatio, 2);
+                $taxRate = ($product && $product->tax_percent !== null) ? (float) $product->tax_percent : 0.00;
 
-                if ($isTaxInclusive) {
-                    $lineTax = ($lineGross > 0) ? round($lineGross * ($taxRate / (100 + $taxRate)), 2) : 0.00;
-                    $lineTaxable = round($lineGross - $lineTax, 2);
+                if ($taxRate <= 0) {
+                    $lineTax = 0.00;
+                    $lineTaxable = $effectiveLineGross;
+                } elseif ($isTaxInclusive) {
+                    $lineTax = ($effectiveLineGross > 0) ? round($effectiveLineGross * ($taxRate / (100 + $taxRate)), 2) : 0.00;
+                    $lineTaxable = round($effectiveLineGross - $lineTax, 2);
                 } else {
-                    $lineTaxable = $lineGross;
+                    $lineTaxable = $effectiveLineGross;
                     $lineTax = round($lineTaxable * ($taxRate / 100), 2);
                 }
+
+                $computedTaxableTotal += $lineTaxable;
+                $computedTaxTotal += $lineTax;
 
                 $itemsData[] = [
                     'index' => $itemIndex++,
@@ -248,6 +264,21 @@ class OrderPdfService
                 'store_name' => $fo->store?->name,
                 'items' => $itemsData,
             ];
+        }
+
+        // Reconcile order-level GST figures with computed product-rate line items when line items exist
+        if ($hasLineItems) {
+            $orderTax = round($computedTaxTotal, 2);
+            $taxableAmount = round($computedTaxableTotal, 2);
+            if ($isIntraState) {
+                $cgst = round($orderTax / 2, 2);
+                $sgst = round($orderTax - $cgst, 2);
+                $igst = 0.00;
+            } else {
+                $cgst = 0.00;
+                $sgst = 0.00;
+                $igst = $orderTax;
+            }
         }
 
         return [
@@ -464,8 +495,11 @@ class OrderPdfService
     {
         $fo->loadMissing([
             'order.customer.user',
-            'store',
+            'order.customerAddress',
+            'store.location',
             'seller',
+            'shipment',
+            'items.variant',
         ]);
 
         $pdf = Pdf::loadView('pdf.shipping-label', [

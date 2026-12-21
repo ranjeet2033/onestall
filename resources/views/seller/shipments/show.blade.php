@@ -250,7 +250,7 @@
                         <div class="font-semibold text-slate-900 dark:text-slate-100">
                             {{ $customer?->name ?? 'Customer' }}
                         </div>
-                        <div class="text-slate-500 font-mono text-[11px]">{{ $customer?->phone ?? '9876543210' }}</div>
+                        <div class="text-slate-400 text-[11px]">Contact: Privacy Protected</div>
                     </div>
 
                     <div>

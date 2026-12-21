@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\SellingChannel;
 use App\Enums\StoreStatus;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -36,6 +37,7 @@ class Store extends Model
         'status',
         'is_onestall_owned',
         'accepts_quick_commerce',
+        'selling_channel',
         'quick_max_orders',
         'quick_prep_time_minutes',
         'quick_order_timeout_seconds',
@@ -51,6 +53,7 @@ class Store extends Model
             'status' => StoreStatus::class,
             'is_onestall_owned' => 'boolean',
             'accepts_quick_commerce' => 'boolean',
+            'selling_channel' => SellingChannel::class,
             'quick_max_orders' => 'integer',
             'quick_prep_time_minutes' => 'integer',
             'quick_order_timeout_seconds' => 'integer',
@@ -214,12 +217,40 @@ class Store extends Model
         return $query->where('status', StoreStatus::ACTIVE);
     }
 
+    public function effectiveSellingChannel(): SellingChannel
+    {
+        if ($this->selling_channel instanceof SellingChannel) {
+            return $this->selling_channel;
+        }
+
+        return SellingChannel::fromQuickFlag((bool) $this->accepts_quick_commerce);
+    }
+
+    public function allowsEcommerce(): bool
+    {
+        return $this->effectiveSellingChannel()->allowsEcommerce();
+    }
+
+    public function allowsQuickCommerce(): bool
+    {
+        return (bool) $this->accepts_quick_commerce && $this->effectiveSellingChannel()->allowsQuickCommerce();
+    }
+
     /**
      * Scope query to stores enabled for 10-30 min quick commerce.
      */
     public function scopeQuickCommerce(Builder $query): Builder
     {
-        return $query->where('accepts_quick_commerce', true);
+        return $query->where('accepts_quick_commerce', true)
+            ->whereIn('selling_channel', [SellingChannel::QUICK_COMMERCE->value, SellingChannel::BOTH->value]);
+    }
+
+    /**
+     * Scope query to stores enabled for standard e-commerce delivery.
+     */
+    public function scopeEcommerce(Builder $query): Builder
+    {
+        return $query->whereIn('selling_channel', [SellingChannel::ECOMMERCE->value, SellingChannel::BOTH->value]);
     }
 
     /**

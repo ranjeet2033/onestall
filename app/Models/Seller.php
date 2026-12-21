@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Enums\SellerStatus;
 use App\Enums\SellerType;
+use App\Enums\SellingChannel;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -23,6 +24,7 @@ class Seller extends Model
         'business_name',
         'legal_name',
         'seller_type',
+        'selling_channel',
         'category_focus',
         'pan',
         'gstin',
@@ -40,6 +42,7 @@ class Seller extends Model
     {
         return [
             'seller_type' => SellerType::class,
+            'selling_channel' => SellingChannel::class,
             'status' => SellerStatus::class,
             'onboarding_step' => 'integer',
             'commission_override' => 'float',
@@ -146,6 +149,23 @@ class Seller extends Model
     {
         return $this->status === SellerStatus::APPROVED 
             && $this->documents()->where('status', \App\Enums\SellerDocumentStatus::APPROVED)->exists();
+    }
+
+    public function effectiveSellingChannel(): SellingChannel
+    {
+        return $this->selling_channel instanceof SellingChannel
+            ? $this->selling_channel
+            : SellingChannel::BOTH;
+    }
+
+    public function allowsEcommerce(): bool
+    {
+        return $this->effectiveSellingChannel()->allowsEcommerce();
+    }
+
+    public function allowsQuickCommerce(): bool
+    {
+        return $this->effectiveSellingChannel()->allowsQuickCommerce();
     }
 
     public function hasPendingDocuments(): bool

@@ -596,23 +596,46 @@
                 </div>
             </div>
 
-            <!-- Fulfillment Mode Toggles -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-slate-100 dark:border-slate-800">
-                <!-- Express Dispatch Toggle -->
-                <label class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/40 flex items-start space-x-3 cursor-pointer">
-                    <input 
-                        type="checkbox" 
-                        name="accepts_quick_commerce" 
-                        value="1" 
-                        {{ old('accepts_quick_commerce', $store->accepts_quick_commerce) ? 'checked' : '' }}
-                        class="mt-0.5 rounded border-slate-300 text-amber-500 focus:ring-amber-500"
-                    />
-                    <div>
-                        <span class="text-xs font-bold text-slate-900 dark:text-white block">⚡ Express Local Dispatch</span>
-                        <span class="text-[11px] text-slate-500">Enable priority dispatch within store service zone.</span>
-                    </div>
-                </label>
+            <!-- Selling Channel Selection (E-Commerce vs Quick Commerce vs Both) -->
+            <div class="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                        Selling Channel (E-Commerce / Quick Commerce / Both)
+                    </label>
+                    <p class="text-[11px] text-slate-500">Choose whether this store fulfills standard Pan-India E-Commerce orders, 10-25 min Quick Commerce express orders, or both.</p>
+                </div>
+                @php
+                    $selectedStoreChannel = old('selling_channel', $store->effectiveSellingChannel()->value);
+                @endphp
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    @foreach(\App\Enums\SellingChannel::cases() as $channelOption)
+                        <label class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/40 flex items-start space-x-3 cursor-pointer hover:border-indigo-500 transition has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50/70 dark:has-[:checked]:bg-indigo-950/30">
+                            <input
+                                type="radio"
+                                name="selling_channel"
+                                value="{{ $channelOption->value }}"
+                                {{ $selectedStoreChannel === $channelOption->value ? 'checked' : '' }}
+                                class="mt-0.5 border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                            />
+                            <div>
+                                <span class="text-xs font-bold text-slate-900 dark:text-white block">
+                                    @if($channelOption === \App\Enums\SellingChannel::ECOMMERCE)
+                                        📦 E-Commerce Only
+                                    @elseif($channelOption === \App\Enums\SellingChannel::QUICK_COMMERCE)
+                                        ⚡ Quick Commerce Only
+                                    @else
+                                        🚀 Both (E-Commerce &amp; Quick Commerce)
+                                    @endif
+                                </span>
+                                <span class="text-[11px] text-slate-500">{{ $channelOption->description() }}</span>
+                            </div>
+                        </label>
+                    @endforeach
+                </div>
+            </div>
 
+            <!-- Additional Fulfillment & Live Status Toggles -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-slate-100 dark:border-slate-800">
                 <!-- Store Pickup Toggle -->
                 <label class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/40 flex items-start space-x-3 cursor-pointer">
                     <input 

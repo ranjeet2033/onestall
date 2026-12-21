@@ -315,12 +315,7 @@
                         <div class="font-semibold text-slate-900 dark:text-slate-100">
                             {{ $order?->customerAddress?->name ?? ($order?->address_snapshot['name'] ?? ($customer?->name ?? 'Customer')) }}
                         </div>
-                        @if($customer?->email || !empty($order?->address_snapshot['email']))
-                            <div class="text-slate-500 font-mono text-[11px]">{{ $order?->address_snapshot['email'] ?? $customer?->email }}</div>
-                        @endif
-                        <div class="text-slate-500 font-mono text-[11px]">
-                            {{ $order?->customerAddress?->phone ?? ($order?->address_snapshot['phone'] ?? ($customer?->phone ?? 'No phone')) }}
-                        </div>
+                        <div class="text-slate-400 text-[11px]">Contact: Privacy Protected</div>
                     </div>
 
                     <div>

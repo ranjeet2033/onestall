@@ -239,8 +239,13 @@
                     <span class="text-[10px] sm:text-[11px] font-bold text-slate-800">100% Genuine</span>
                 </div>
                 <div class="p-2 sm:p-2.5 rounded-xl sm:rounded-2xl bg-white border border-slate-200/80 shadow-2xs">
-                    <span class="text-base sm:text-lg block">🔄</span>
-                    <span class="text-[10px] sm:text-[11px] font-bold text-slate-800">{{ $product->return_window_days }}-Day Return</span>
+                    @if($product->is_returnable && (int) $product->return_window_days > 0)
+                        <span class="text-base sm:text-lg block">🔄</span>
+                        <span class="text-[10px] sm:text-[11px] font-bold text-slate-800">{{ $product->return_window_days }}-Day Return</span>
+                    @else
+                        <span class="text-base sm:text-lg block">🚫</span>
+                        <span class="text-[10px] sm:text-[11px] font-bold text-rose-700">Non-Returnable</span>
+                    @endif
                 </div>
                 <div class="p-2 sm:p-2.5 rounded-xl sm:rounded-2xl bg-white border border-slate-200/80 shadow-2xs">
                     <span class="text-base sm:text-lg block">💵</span>
@@ -426,8 +431,13 @@
                     <span class="text-[10px] font-bold text-slate-800">100% Genuine</span>
                 </div>
                 <div class="p-2 rounded-xl bg-white border border-slate-200/80 shadow-2xs">
-                    <span class="text-base block">🔄</span>
-                    <span class="text-[10px] font-bold text-slate-800">{{ $product->return_window_days }}-Day Return</span>
+                    @if($product->is_returnable && (int) $product->return_window_days > 0)
+                        <span class="text-base block">🔄</span>
+                        <span class="text-[10px] font-bold text-slate-800">{{ $product->return_window_days }}-Day Return</span>
+                    @else
+                        <span class="text-base block">🚫</span>
+                        <span class="text-[10px] font-bold text-rose-700">Non-Returnable</span>
+                    @endif
                 </div>
                 <div class="p-2 rounded-xl bg-white border border-slate-200/80 shadow-2xs">
                     <span class="text-base block">💵</span>

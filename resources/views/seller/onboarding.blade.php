@@ -446,6 +446,34 @@
                     </div>
                 </div>
 
+                <!-- Selling Channel Selection -->
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+                        Selling Channel (Where You Want to Sell) <span class="text-rose-500">*</span>
+                    </label>
+                    @php
+                        $selectedOnboardingChannel = old('selling_channel', $seller->effectiveSellingChannel()->value);
+                    @endphp
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        @foreach (\App\Enums\SellingChannel::cases() as $channelOption)
+                            <label class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950/60 flex items-start space-x-2.5 cursor-pointer hover:border-[#0056D2] transition has-[:checked]:border-[#0056D2] has-[:checked]:bg-blue-50/70 dark:has-[:checked]:bg-blue-950/30">
+                                <input
+                                    type="radio"
+                                    name="selling_channel"
+                                    value="{{ $channelOption->value }}"
+                                    {{ $selectedOnboardingChannel === $channelOption->value ? 'checked' : '' }}
+                                    :disabled="isLocked"
+                                    class="mt-0.5 text-[#0056D2] border-slate-300 focus:ring-[#0056D2] disabled:opacity-60"
+                                />
+                                <div>
+                                    <span class="block text-xs font-bold text-slate-900 dark:text-white">{{ $channelOption->label() }}</span>
+                                    <span class="block text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{{ $channelOption->description() }}</span>
+                                </div>
+                            </label>
+                        @endforeach
+                    </div>
+                </div>
+
                 <!-- Step 2 Navigation -->
                 <div class="pt-6 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
                     <a href="{{ route('seller.onboarding', ['step' => 1]) }}" class="px-4 py-2 text-xs font-semibold text-slate-500 hover:text-slate-800 transition">

@@ -6,6 +6,7 @@ namespace Database\Factories;
 
 use App\Enums\ProductStatus;
 use App\Enums\ProductType;
+use App\Enums\SellingChannel;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
@@ -23,6 +24,7 @@ class ProductFactory extends Factory
     public function definition(): array
     {
         $title = fake()->sentence(3);
+        $isQuick = fake()->boolean(50);
 
         return [
             'seller_id' => Seller::factory(),
@@ -39,7 +41,8 @@ class ProductFactory extends Factory
             'return_window_days' => 7,
             'is_returnable' => true,
             'is_cod_allowed' => true,
-            'is_quick_capable' => fake()->boolean(50),
+            'is_quick_capable' => $isQuick,
+            'selling_channel' => $isQuick ? SellingChannel::BOTH : SellingChannel::ECOMMERCE,
             'meta_title' => $title,
             'meta_description' => fake()->sentence(),
         ];

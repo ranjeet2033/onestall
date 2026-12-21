@@ -93,14 +93,14 @@
                     <div style="font-size: 14px; font-weight: 900; margin-top: 2px;">
                         PIN: {{ $dest?->pincode ?? $snapshot['pincode'] ?? '560001' }}
                     </div>
-                    <div>Phone: {{ $dest?->phone ?? $snapshot['phone'] ?? '9876543210' }}</div>
+                    <div>Phone: Privacy Protected</div>
                 </div>
 
                 <div class="details-grid">
                     <div>
                         <strong>Shipped By:</strong><br>
-                        {{ $fo?->store?->name ?? $fo?->seller?->company_name ?? 'Seller' }}<br>
-                        PIN: {{ $fo?->store?->pincode ?? '560038' }}
+                        {{ $fo?->store?->name ?? $fo?->seller?->business_name ?? 'Seller' }}<br>
+                        PIN: {{ $fo?->store?->location?->pincode ?? setting('default_pincode', '226023') }}
                     </div>
                     <div style="text-align: right;">
                         <strong>Weight:</strong> {{ $shipment->weight }} KG<br>

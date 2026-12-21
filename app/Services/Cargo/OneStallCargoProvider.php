@@ -178,12 +178,13 @@ class OneStallCargoProvider implements LogisticsProvider
     {
         $fo = $shipment->fulfilmentOrder;
         $store = $fo?->store;
+        $storeLoc = $store?->location;
 
         $payload = array_merge([
             'shipment_number' => $shipment->shipment_number,
             'awb' => $shipment->awb,
-            'pickup_pincode' => $store?->pincode ?? '560038',
-            'pickup_address' => $store?->address ?? 'Warehouse',
+            'pickup_pincode' => $storeLoc?->pincode ?? setting('default_pincode', '226023'),
+            'pickup_address' => $storeLoc?->address ?? 'Warehouse',
             'contact_phone' => $store?->phone ?? '9876543210',
             'packages_count' => 1,
             'total_weight_kg' => (float) $shipment->weight,

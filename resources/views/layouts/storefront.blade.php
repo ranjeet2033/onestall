@@ -413,6 +413,10 @@
                                         <span>📦</span>
                                         <span>My Orders</span>
                                     </a>
+                                    <a href="{{ route('customer.profile', ['tab' => 'referrals']) }}" class="flex items-center space-x-2.5 px-4 py-2 text-slate-700 hover:text-blue-600 hover:bg-blue-50/50 font-bold transition">
+                                        <span>🎁</span>
+                                        <span>Refer &amp; Earn</span>
+                                    </a>
                                     <a href="{{ route('wishlist.index') }}" class="flex items-center space-x-2.5 px-4 py-2 text-slate-700 hover:text-blue-600 hover:bg-blue-50/50 font-bold transition">
                                         <span>❤️</span>
                                         <span>My Wishlist</span>

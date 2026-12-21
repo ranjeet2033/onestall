@@ -199,6 +199,10 @@ class ProductDetailController extends Controller
             ],
         ];
 
+        if (!empty($product->keywords)) {
+            $schema['keywords'] = $product->keywords;
+        }
+
         return view('storefront.product_detail', [
             'product' => $product,
             'seoType' => 'product',
@@ -232,13 +236,13 @@ class ProductDetailController extends Controller
         $product = Product::with(['seller.stores.location'])->findOrFail($validated['product_id']);
 
         // Check if seller's store covers this pincode or within quick delivery zone
-        $isQuickEligible = (bool) $product->is_quick_capable;
+        $isQuickEligible = $product->allowsQuickCommerce();
         $nearbyStore = null;
 
         if ($isQuickEligible && $product->seller) {
             $nearbyStore = $product->seller->stores()
                 ->where('status', 'active')
-                ->where('accepts_quick_commerce', true)
+                ->quickCommerce()
                 ->whereHas('location', fn ($l) => $l->where('pincode', $pincode))
                 ->first();
         }
@@ -257,6 +261,20 @@ class ProductDetailController extends Controller
                 'fulfilled_by' => $nearbyStore->name,
                 'cod_available' => (bool) $product->is_cod_allowed,
                 'message' => 'Express 15-minute quick delivery available from ' . $nearbyStore->name,
+            ]);
+        }
+
+        if (!$product->allowsEcommerce()) {
+            return response()->json([
+                'status' => 'unavailable',
+                'pincode' => $pincode,
+                'is_deliverable' => false,
+                'is_quick_commerce' => true,
+                'estimated_delivery' => 'Quick Commerce Only (Local Store Area)',
+                'delivery_fee' => 0,
+                'fulfilled_by' => null,
+                'cod_available' => (bool) $product->is_cod_allowed,
+                'message' => 'Available exclusively via 10-25 Min Quick Commerce near the seller\'s store.',
             ]);
         }
 

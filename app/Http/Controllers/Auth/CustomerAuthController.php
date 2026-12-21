@@ -9,7 +9,9 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\CustomerLoginRequest;
 use App\Http\Requests\Auth\CustomerRegisterRequest;
 use App\Models\Customer;
+use App\Models\Referral;
 use App\Models\User;
+use App\Models\WalletTransaction;
 use App\Services\Auth\AuthRedirectService;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
@@ -48,21 +50,72 @@ class CustomerAuthController extends Controller
     public function register(CustomerRegisterRequest $request): RedirectResponse
     {
         $user = DB::transaction(function () use ($request) {
+            $referralEnabled = filter_var(setting('referral_enabled', '1'), FILTER_VALIDATE_BOOLEAN);
+            $refCodeInput = strtoupper(trim((string) $request->input('referral_code', '')));
+            $referrer = ($referralEnabled && $refCodeInput !== '')
+                ? User::where('referral_code', $refCodeInput)->first()
+                : null;
+
+            $refereeBonus = $referrer ? max(0.0, (float) setting('referral_referee_bonus', 50.00)) : 0.00;
+            $referrerBonus = $referrer ? max(0.0, (float) setting('referral_referrer_bonus', 50.00)) : 0.00;
+
             $user = User::create([
                 'name' => $request->input('name'),
                 'email' => $request->input('email'),
                 'phone' => $request->input('phone'),
                 'password' => Hash::make($request->input('password')),
                 'status' => UserStatus::ACTIVE,
+                'wallet_balance' => $refereeBonus,
+                'referred_by' => $referrer?->id,
                 'email_verified_at' => now(),
                 'phone_verified_at' => now(),
             ]);
 
+            $user->ensureReferralCode();
             $user->assignRole('customer');
 
             Customer::create([
                 'user_id' => $user->id,
             ]);
+
+            if ($referrer && $referrer->id !== $user->id) {
+                if ($referrerBonus > 0) {
+                    $newReferrerBal = round((float) $referrer->wallet_balance + $referrerBonus, 2);
+                    $referrer->update(['wallet_balance' => $newReferrerBal]);
+
+                    WalletTransaction::create([
+                        'user_id' => $referrer->id,
+                        'type' => 'credit',
+                        'amount' => $referrerBonus,
+                        'balance_after' => $newReferrerBal,
+                        'reference_type' => User::class,
+                        'reference_id' => $user->id,
+                        'description' => "Referral reward for inviting {$user->name}",
+                    ]);
+                }
+
+                if ($refereeBonus > 0) {
+                    WalletTransaction::create([
+                        'user_id' => $user->id,
+                        'type' => 'credit',
+                        'amount' => $refereeBonus,
+                        'balance_after' => $refereeBonus,
+                        'reference_type' => User::class,
+                        'reference_id' => $referrer->id,
+                        'description' => "Welcome referral bonus via code {$referrer->referral_code}",
+                    ]);
+                }
+
+                Referral::create([
+                    'referrer_id' => $referrer->id,
+                    'referee_id' => $user->id,
+                    'referral_code' => (string) $referrer->referral_code,
+                    'referrer_bonus' => $referrerBonus,
+                    'referee_bonus' => $refereeBonus,
+                    'status' => 'rewarded',
+                    'rewarded_at' => now(),
+                ]);
+            }
 
             return $user;
         });

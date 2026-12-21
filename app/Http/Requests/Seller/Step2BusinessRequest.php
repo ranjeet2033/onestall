@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests\Seller;
 
 use App\Enums\SellerType;
+use App\Enums\SellingChannel;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -25,6 +26,7 @@ class Step2BusinessRequest extends FormRequest
             'business_name' => ['required', 'string', 'max:255'],
             'legal_name' => ['required', 'string', 'max:255'],
             'seller_type' => ['required', Rule::enum(SellerType::class)],
+            'selling_channel' => ['nullable', Rule::enum(SellingChannel::class)],
             'category_focus' => ['required', 'string', 'max:100'],
         ];
     }

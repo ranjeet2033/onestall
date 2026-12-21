@@ -58,7 +58,14 @@ class NearbySellerStrategy implements FulfilmentStrategyInterface
         }
 
         $allocated = min($requestedQty, $available);
-        $isQuick = (bool) ($variant->product?->is_quick_capable && $distanceKm <= (float) Setting::get('default_delivery_radius_km', 8.0));
+        $allowsQuick = (bool) ($variant->product?->allowsQuickCommerce());
+        $allowsEcomm = (bool) ($variant->product?->allowsEcommerce() ?? true);
+        $isQuick = (bool) ($allowsQuick && $distanceKm <= (float) Setting::get('default_delivery_radius_km', 8.0));
+
+        if (!$isQuick && !$allowsEcomm) {
+            return null;
+        }
+
         $estimatedMinutes = $isQuick ? 30 : 240; // 30m if within 8km quick, else 4-hour local delivery
 
         return new CandidateMatch(

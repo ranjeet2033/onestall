@@ -28,6 +28,7 @@ class SettingController extends Controller
             'fulfilment' => 'Fulfilment Priorities & SLAs',
             'commission' => 'Commissions & Tax Defaults',
             'delivery' => 'Delivery Radius & Thresholds',
+            'referral' => 'Referral Program (Refer & Earn)',
             'rider_payout' => 'Rider Payout & Fleet Rates',
         ];
 
@@ -207,6 +208,7 @@ class SettingController extends Controller
             // SEO
             ['key' => 'meta_title', 'value' => 'OneStall - Multi-Vendor Marketplace', 'group' => 'seo', 'label' => 'Default SEO Meta Title', 'type' => 'string'],
             ['key' => 'meta_description', 'value' => 'Shop groceries, electronics, and daily essentials with instant 10-30 min quick delivery or nationwide cargo shipping.', 'group' => 'seo', 'label' => 'Default Meta Description', 'type' => 'textarea'],
+            ['key' => 'meta_keywords', 'value' => 'onestall, online shopping india, electronics, appliances, perfumes, quick commerce delivery', 'group' => 'seo', 'label' => 'Default E-Commerce Product SEO Keywords', 'type' => 'textarea'],
             ['key' => 'google_site_verification', 'value' => '', 'group' => 'seo', 'label' => 'Google Search Console Verification Code', 'type' => 'string'],
             ['key' => 'bing_site_verification', 'value' => '', 'group' => 'seo', 'label' => 'Bing Webmaster Verification Code', 'type' => 'string'],
             ['key' => 'default_og_image', 'value' => '', 'group' => 'seo', 'label' => 'Default Social Share Image (OG Image URL)', 'type' => 'string'],
@@ -261,6 +263,11 @@ class SettingController extends Controller
             ['key' => 'free_shipping_threshold', 'value' => '499.00', 'group' => 'delivery', 'label' => 'Free Shipping Order Minimum (INR)', 'type' => 'number'],
             ['key' => 'standard_delivery_fee', 'value' => '40.00', 'group' => 'delivery', 'label' => 'Base Delivery Fee (INR)', 'type' => 'number'],
             ['key' => 'min_order_value', 'value' => '99.00', 'group' => 'delivery', 'label' => 'Minimum Order Checkout Amount (INR)', 'type' => 'number'],
+
+            // Referral Program
+            ['key' => 'referral_enabled', 'value' => '1', 'group' => 'referral', 'label' => 'Enable Customer Referral Program (Refer & Earn)', 'type' => 'boolean'],
+            ['key' => 'referral_referrer_bonus', 'value' => '50', 'group' => 'referral', 'label' => 'Referrer Wallet Reward per Signup (₹)', 'type' => 'number'],
+            ['key' => 'referral_referee_bonus', 'value' => '50', 'group' => 'referral', 'label' => 'New Customer Welcome Bonus via Referral (₹)', 'type' => 'number'],
 
             // Rider Payout & Fleet Rates
             ['key' => 'rider_base_payout', 'value' => '35.00', 'group' => 'rider_payout', 'label' => 'Rider Base Payout per Order (₹)', 'type' => 'number'],

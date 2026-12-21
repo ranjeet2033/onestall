@@ -127,7 +127,7 @@
                 <div style="font-size: 14px; font-weight: 900; margin-top: 2px;">
                     PIN: {{ $dest?->pincode ?? $snapshot['pincode'] ?? '226023' }}
                 </div>
-                <div>Phone: {{ $dest?->phone ?? $snapshot['phone'] ?? '9876543210' }}</div>
+                <div>Phone: Privacy Protected</div>
             </div>
         </div>
 

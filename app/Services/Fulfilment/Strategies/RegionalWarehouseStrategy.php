@@ -33,6 +33,10 @@ class RegionalWarehouseStrategy implements FulfilmentStrategyInterface
             return null;
         }
 
+        if ($variant->product && !$variant->product->allowsEcommerce()) {
+            return null;
+        }
+
         $typeValue = is_object($location->type) ? $location->type->value : (string) $location->type;
         if ($typeValue !== 'warehouse' && $typeValue !== InventoryLocationType::WAREHOUSE->value) {
             return null;

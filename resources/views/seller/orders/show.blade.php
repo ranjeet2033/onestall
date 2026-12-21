@@ -6,7 +6,7 @@
     <!-- Page Header & Action Bar -->
     <x-page-header 
         title="Package #{{ $fo->fulfilment_order_number }}" 
-        subtitle="Parent Order: #{{ $fo->order?->order_number }} &bull; Channel: {{ $fo->fulfilment_type->label() }} &bull; Placed {{ $fo->created_at->format('d M Y, h:i A') }}"
+        subtitle="Parent Order: #{{ $fo->order?->order_number }} • Channel: {{ $fo->fulfilment_type->label() }} • Placed {{ $fo->created_at->format('d M Y, h:i A') }}"
         :breadcrumbs="['Seller Studio' => route('seller.dashboard'), 'Orders' => route('seller.orders.index'), '#' . $fo->fulfilment_order_number => '#']"
     >
         <x-slot name="badge">
@@ -109,7 +109,7 @@
                 {{ $fo->order?->address_snapshot['city'] ?? '' }}, {{ $fo->order?->address_snapshot['state'] ?? '' }} - {{ $fo->order?->address_snapshot['pincode'] ?? '' }}
             </div>
             <div class="pt-2 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500">
-                Phone: <strong class="text-slate-800 dark:text-slate-200">{{ $fo->order?->address_snapshot['phone'] ?? 'N/A' }}</strong>
+                Contact: <strong class="text-slate-600 dark:text-slate-300">Privacy Protected</strong>
             </div>
         </div>
 

@@ -32,6 +32,10 @@ class NationalSellerStrategy implements FulfilmentStrategyInterface
             return null;
         }
 
+        if ($variant->product && !$variant->product->allowsEcommerce()) {
+            return null;
+        }
+
         $available = (int) ($inventory->quantity_on_hand - $inventory->quantity_reserved);
         if ($available <= 0) {
             return null;

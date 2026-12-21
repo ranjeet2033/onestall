@@ -137,15 +137,16 @@
 
             <!-- Quick Capable & Filter Submit -->
             <div class="flex items-center space-x-2">
-                <select name="quick_capable" class="w-full text-xs rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-700 p-2.5 text-slate-900 dark:text-white">
-                    <option value="">Delivery: All</option>
-                    <option value="1" {{ request('quick_capable') === '1' ? 'selected' : '' }}>Express Fast Dispatch</option>
-                    <option value="0" {{ request('quick_capable') === '0' ? 'selected' : '' }}>Standard Cargo Only</option>
+                <select name="selling_channel" class="w-full text-xs rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-700 p-2.5 text-slate-900 dark:text-white">
+                    <option value="">Channel: All</option>
+                    <option value="both" {{ request('selling_channel') === 'both' ? 'selected' : '' }}>Both (E-Comm + Quick)</option>
+                    <option value="ecommerce" {{ request('selling_channel') === 'ecommerce' ? 'selected' : '' }}>E-Commerce Only</option>
+                    <option value="quick_commerce" {{ request('selling_channel') === 'quick_commerce' ? 'selected' : '' }}>Quick Commerce Only</option>
                 </select>
                 <button type="submit" class="p-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shrink-0">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                 </button>
-                @if(request()->anyFilled(['search', 'category_id', 'brand_id', 'stock', 'quick_capable', 'status']))
+                @if(request()->anyFilled(['search', 'category_id', 'brand_id', 'stock', 'quick_capable', 'selling_channel', 'status']))
                     <a href="{{ route('seller.products.index') }}" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0" title="Clear Filters">
                         &times;
                     </a>
@@ -247,9 +248,15 @@
                                                 <span class="px-1.5 py-0.5 rounded uppercase font-bold {{ $product->product_type->value === 'variable' ? 'bg-purple-100 text-purple-700 dark:bg-purple-950 dark:text-purple-300' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400' }}">
                                                     {{ $product->product_type->value }}
                                                 </span>
-                                                @if($product->is_quick_capable)
-                                                    <span class="px-1.5 py-0.5 rounded bg-blue-100 dark:bg-blue-950/80 text-blue-700 dark:text-blue-300 font-bold">
-                                                        Express
+                                                @php
+                                                    $productChannel = $product->effectiveSellingChannel();
+                                                @endphp
+                                                <span class="px-1.5 py-0.5 rounded border font-bold {{ $productChannel->badgeClass() }}">
+                                                    {{ $productChannel->shortLabel() }}
+                                                </span>
+                                                @if(!$product->is_returnable)
+                                                    <span class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 font-bold">
+                                                        Non-Returnable
                                                     </span>
                                                 @endif
                                             </div>

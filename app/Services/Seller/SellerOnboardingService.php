@@ -7,6 +7,7 @@ namespace App\Services\Seller;
 use App\Enums\SellerDocumentStatus;
 use App\Enums\SellerDocumentType;
 use App\Enums\SellerStatus;
+use App\Enums\SellingChannel;
 use App\Models\Category;
 use App\Models\Seller;
 use App\Models\SellerBankAccount;
@@ -169,13 +170,27 @@ class SellerOnboardingService
      */
     public function saveStep2Business(Seller $seller, array $data): Seller
     {
+        $channel = isset($data['selling_channel'])
+            ? (SellingChannel::tryFrom((string) $data['selling_channel']) ?? $seller->effectiveSellingChannel())
+            : $seller->effectiveSellingChannel();
+
         $seller->update([
             'business_name' => $data['business_name'],
             'legal_name' => $data['legal_name'],
             'seller_type' => $data['seller_type'],
+            'selling_channel' => $channel->value,
             'category_focus' => $data['category_focus'],
             'onboarding_step' => max($seller->onboarding_step ?? 1, 3),
         ]);
+
+        // Keep initial default store synced when seller configures their selling channel
+        $primaryStore = $seller->stores()->first();
+        if ($primaryStore) {
+            $primaryStore->update([
+                'selling_channel' => $channel->value,
+                'accepts_quick_commerce' => $channel->allowsQuickCommerce(),
+            ]);
+        }
 
         return $seller->fresh();
     }
@@ -264,12 +279,14 @@ class SellerOnboardingService
                 $baseSlug = Str::slug($seller->business_name ?: 'store');
                 $slug = $baseSlug . '-' . $seller->id;
 
+                $channel = $seller->effectiveSellingChannel();
                 $store = $seller->stores()->create([
                     'name' => $seller->business_name ?: 'Default Store',
                     'slug' => $slug,
                     'description' => 'Official storefront for ' . ($seller->business_name ?: 'merchant'),
                     'status' => 'draft',
-                    'accepts_quick_commerce' => true,
+                    'accepts_quick_commerce' => $channel->allowsQuickCommerce(),
+                    'selling_channel' => $channel->value,
                     'accepts_pickup' => true,
                 ]);
             }

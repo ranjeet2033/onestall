@@ -4,6 +4,7 @@ namespace Database\Factories;
 
 use App\Enums\SellerStatus;
 use App\Enums\SellerType;
+use App\Enums\SellingChannel;
 use App\Models\Seller;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -22,6 +23,7 @@ class SellerFactory extends Factory
             'business_name' => fake()->company(),
             'legal_name' => fake()->company() . ' Private Limited',
             'seller_type' => fake()->randomElement(SellerType::cases()),
+            'selling_channel' => SellingChannel::BOTH,
             'pan' => strtoupper(fake()->bothify('?????####?')),
             'gstin' => '29' . strtoupper(fake()->bothify('?????####?')) . '1Z5',
             'status' => SellerStatus::APPROVED,

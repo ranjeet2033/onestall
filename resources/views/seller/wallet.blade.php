@@ -4,7 +4,7 @@
 <div class="space-y-6 max-w-6xl mx-auto" x-data="{ withdrawModal: false }">
     <!-- Page Header -->
     <x-page-header 
-        title="Merchant Wallet &amp; Payouts" 
+        title="Merchant Wallet & Payouts" 
         subtitle="Manage available matured payout balances, track orders in escrow, and initiate disbursement withdrawals."
         :breadcrumbs="['Seller Studio' => route('seller.dashboard'), 'Wallet & Withdrawals' => '#']"
     >

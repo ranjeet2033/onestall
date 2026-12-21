@@ -91,7 +91,8 @@
             border-radius: 6px;
             padding: 8px 10px;
             font-size: 8pt;
-            height: 105px;
+            min-height: 105px;
+            height: auto;
             vertical-align: top;
         }
         .meta-card-title {
@@ -386,12 +387,13 @@
                     <thead>
                         <tr>
                             <th style="text-align: left;">HSN</th>
+                            <th>Rate</th>
                             <th>Taxable</th>
                             @if($isIntraState)
-                                <th>CGST (9%)</th>
-                                <th>SGST (9%)</th>
+                                <th>CGST</th>
+                                <th>SGST</th>
                             @else
-                                <th>IGST (18%)</th>
+                                <th>IGST</th>
                             @endif
                             <th>Total GST</th>
                         </tr>
@@ -400,6 +402,7 @@
                         @foreach($taxAnalysis as $taxRow)
                             <tr>
                                 <td style="text-align: left; font-family: monospace;">{{ $taxRow['hsn'] }}</td>
+                                <td>{{ number_format((float) ($taxRow['rate'] ?? 0), 1) }}%</td>
                                 <td>&#8377; {{ number_format($taxRow['taxable'], 2) }}</td>
                                 @if($isIntraState)
                                     <td>&#8377; {{ number_format($taxRow['cgst'], 2) }}</td>
@@ -412,6 +415,7 @@
                         @endforeach
                         <tr style="background-color: #f8fafc; font-weight: bold;">
                             <td style="text-align: left;">Total</td>
+                            <td>-</td>
                             <td>&#8377; {{ number_format($financials['taxableAmount'], 2) }}</td>
                             @if($isIntraState)
                                 <td>&#8377; {{ number_format($financials['cgst'], 2) }}</td>
@@ -434,12 +438,12 @@
                     <table class="totals-table">
                         <tr>
                             <td class="text-muted">Gross Items Subtotal:</td>
-                            <td class="text-right" style="font-weight: 600;">&#8377; {{ number_format($financials['subtotal'], 2) }}</td>
+                            <td class="text-right" style="font-weight: bold;">&#8377; {{ number_format($financials['subtotal'], 2) }}</td>
                         </tr>
                         @if($financials['discount'] > 0)
                         <tr>
                             <td style="color: #15803d;">Instant Coupon Savings:</td>
-                            <td class="text-right" style="color: #15803d; font-weight: 600;">-&#8377; {{ number_format($financials['discount'], 2) }}</td>
+                            <td class="text-right" style="color: #15803d; font-weight: bold;">-&#8377; {{ number_format($financials['discount'], 2) }}</td>
                         </tr>
                         @endif
                         <tr>

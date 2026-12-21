@@ -119,7 +119,7 @@ class FulfilmentPipeline
             // If no inventory records exist at all (e.g. unmanaged/demo stock), create a virtual candidate match
             if ($inventories->isEmpty()) {
                 $seller = $variant->product?->seller;
-                $isQuick = (bool) ($variant->product?->is_quick_capable);
+                $isQuick = (bool) ($variant->product?->allowsQuickCommerce());
                 $allocatedMatches[] = [
                     'variant' => $variant,
                     'match' => new CandidateMatch(

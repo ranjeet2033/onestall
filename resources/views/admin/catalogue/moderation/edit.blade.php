@@ -182,6 +182,12 @@
                             class="w-full p-2.5 text-xs rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white">{{ old('meta_description', $product->meta_description) }}</textarea>
                     </div>
                     <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Product Keywords / Search Tags (Comma-Separated)</label>
+                        <input type="text" name="keywords" maxlength="500" value="{{ old('keywords', $product->keywords) }}"
+                            placeholder="e.g. black perfume, mens fragrance, long lasting deo"
+                            class="w-full p-2.5 text-xs rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white" />
+                    </div>
+                    <div class="sm:col-span-2">
                         <label class="inline-flex items-center space-x-2 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer">
                             <input type="checkbox" name="noindex" value="1" {{ old('noindex', $product->noindex) ? 'checked' : '' }} class="rounded text-rose-600 focus:ring-rose-500">
                             <span>Set noindex (hide product page from search engines)</span>
@@ -190,21 +196,39 @@
                 </div>
             </div>
 
-            <!-- Toggles -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-slate-100 dark:border-slate-800">
-                <label class="flex items-center space-x-2 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer">
-                    <input type="checkbox" name="is_quick_capable" value="1" {{ old('is_quick_capable', $product->is_quick_capable) ? 'checked' : '' }} class="rounded text-indigo-600 focus:ring-indigo-500">
-                    <span>Priority Express Capable</span>
+            <!-- Selling Channel Selection -->
+            <div class="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-white">
+                    Selling Channel (E-Commerce / Quick Commerce / Both)
                 </label>
+                @php
+                    $modChannel = old('selling_channel', $product->effectiveSellingChannel()->value);
+                @endphp
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    @foreach(\App\Enums\SellingChannel::cases() as $channelOption)
+                        <label class="p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/60 flex items-start space-x-2.5 cursor-pointer has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50/70 dark:has-[:checked]:bg-indigo-950/30">
+                            <input type="radio" name="selling_channel" value="{{ $channelOption->value }}" {{ $modChannel === $channelOption->value ? 'checked' : '' }} class="mt-0.5 text-indigo-600 focus:ring-indigo-500">
+                            <div>
+                                <span class="block text-xs font-bold text-slate-900 dark:text-white">{{ $channelOption->shortLabel() }}</span>
+                                <span class="block text-[10px] text-slate-500">{{ $channelOption->description() }}</span>
+                            </div>
+                        </label>
+                    @endforeach
+                </div>
+            </div>
 
+            <!-- Toggles -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-100 dark:border-slate-800">
                 <label class="flex items-center space-x-2 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer">
                     <input type="checkbox" name="is_cod_allowed" value="1" {{ old('is_cod_allowed', $product->is_cod_allowed) ? 'checked' : '' }} class="rounded text-indigo-600 focus:ring-indigo-500">
                     <span>Cash on Delivery (COD) Allowed</span>
                 </label>
 
                 <label class="flex items-center space-x-2 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer">
-                    <input type="checkbox" name="is_returnable" value="1" {{ old('is_returnable', $product->is_returnable) ? 'checked' : '' }} class="rounded text-indigo-600 focus:ring-indigo-500">
-                    <span>Return Policy Allowed</span>
+                    <input type="checkbox" name="is_returnable" id="mod_is_returnable" value="1" {{ old('is_returnable', $product->is_returnable) ? 'checked' : '' }}
+                        onchange="if(!this.checked) document.getElementById('mod_return_window_days').value = 0;"
+                        class="rounded text-indigo-600 focus:ring-indigo-500">
+                    <span>Return Policy Allowed (Uncheck for Non-Returnable)</span>
                 </label>
             </div>
 

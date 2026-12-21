@@ -6,7 +6,7 @@
     <!-- Page Header & Action Bar -->
     <x-page-header 
         title="Order #{{ $order->order_number }}" 
-        subtitle="Placed on {{ $order->created_at->format('l, d M Y, h:i A') }} &bull; Total: {{ format_currency((float) $order->total) }}"
+        subtitle="Placed on {{ $order->created_at->format('l, d M Y, h:i A') }} • Total: {{ format_currency((float) $order->total) }}"
         :breadcrumbs="['Admin Central' => route('admin.dashboard'), 'Orders' => route('admin.orders.index'), '#' . $order->order_number => '#']"
     >
         <x-slot name="badge">

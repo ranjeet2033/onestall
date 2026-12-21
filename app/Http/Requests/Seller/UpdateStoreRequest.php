@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Seller;
 
+use App\Enums\SellingChannel;
 use App\Models\Store;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -32,8 +33,20 @@ class UpdateStoreRequest extends FormRequest
             ]);
         }
 
+        $rawChannel = $this->input('selling_channel');
+        $parsedChannel = is_string($rawChannel) ? SellingChannel::tryFrom($rawChannel) : null;
+
+        if ($parsedChannel) {
+            $acceptsQuick = $parsedChannel->allowsQuickCommerce();
+            $channelValue = $parsedChannel->value;
+        } else {
+            $acceptsQuick = filter_var($this->input('accepts_quick_commerce', false), FILTER_VALIDATE_BOOLEAN);
+            $channelValue = SellingChannel::fromQuickFlag($acceptsQuick)->value;
+        }
+
         $this->merge([
-            'accepts_quick_commerce' => filter_var($this->input('accepts_quick_commerce', false), FILTER_VALIDATE_BOOLEAN),
+            'selling_channel' => $channelValue,
+            'accepts_quick_commerce' => $acceptsQuick,
             'accepts_pickup' => filter_var($this->input('accepts_pickup', false), FILTER_VALIDATE_BOOLEAN),
             'is_active' => filter_var($this->input('is_active', false), FILTER_VALIDATE_BOOLEAN),
         ]);
@@ -67,6 +80,7 @@ class UpdateStoreRequest extends FormRequest
             'category_ids' => ['nullable', 'array'],
             'category_ids.*' => ['exists:categories,id'],
             'delivery_radius_km' => ['nullable', 'numeric', 'min:0.5', 'max:100'],
+            'selling_channel' => ['nullable', Rule::enum(SellingChannel::class)],
             'accepts_quick_commerce' => ['nullable', 'boolean'],
             'accepts_pickup' => ['nullable', 'boolean'],
             'is_active' => ['nullable', 'boolean'],

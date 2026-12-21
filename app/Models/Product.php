@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Enums\ProductStatus;
 use App\Enums\ProductType;
+use App\Enums\SellingChannel;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -36,8 +37,10 @@ class Product extends Model
         'is_returnable',
         'is_cod_allowed',
         'is_quick_capable',
+        'selling_channel',
         'meta_title',
         'meta_description',
+        'keywords',
         'og_image',
         'canonical_url',
         'noindex',
@@ -51,6 +54,7 @@ class Product extends Model
         'is_returnable' => 'boolean',
         'is_cod_allowed' => 'boolean',
         'is_quick_capable' => 'boolean',
+        'selling_channel' => SellingChannel::class,
         'noindex' => 'boolean',
     ];
 
@@ -189,8 +193,50 @@ class Product extends Model
         return $query->where('products.status', ProductStatus::ACTIVE);
     }
 
+    /**
+     * Return normalized array of search/SEO keywords for this product.
+     *
+     * @return array<int, string>
+     */
+    public function keywordsList(): array
+    {
+        if (empty($this->keywords)) {
+            return [];
+        }
+
+        return array_values(array_unique(array_filter(
+            array_map('trim', explode(',', (string) $this->keywords)),
+            fn (string $kw) => $kw !== ''
+        )));
+    }
+
+    public function effectiveSellingChannel(): SellingChannel
+    {
+        if ($this->selling_channel instanceof SellingChannel) {
+            return $this->selling_channel;
+        }
+
+        return SellingChannel::fromQuickFlag((bool) $this->is_quick_capable);
+    }
+
+    public function allowsEcommerce(): bool
+    {
+        return $this->effectiveSellingChannel()->allowsEcommerce();
+    }
+
+    public function allowsQuickCommerce(): bool
+    {
+        return (bool) $this->is_quick_capable && $this->effectiveSellingChannel()->allowsQuickCommerce();
+    }
+
     public function scopeQuickCapable(Builder $query): Builder
     {
-        return $query->where('is_quick_capable', true);
+        return $query->where('is_quick_capable', true)
+            ->whereIn('selling_channel', [SellingChannel::QUICK_COMMERCE->value, SellingChannel::BOTH->value]);
+    }
+
+    public function scopeEcommerceEligible(Builder $query): Builder
+    {
+        return $query->whereIn('selling_channel', [SellingChannel::ECOMMERCE->value, SellingChannel::BOTH->value]);
     }
 }

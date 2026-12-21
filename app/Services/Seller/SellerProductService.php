@@ -7,6 +7,7 @@ namespace App\Services\Seller;
 use App\Enums\InventoryLocationType;
 use App\Enums\ProductStatus;
 use App\Enums\ProductType;
+use App\Enums\SellingChannel;
 use App\Jobs\OptimizeProductMediaJob;
 use App\Models\Inventory;
 use App\Models\InventoryLocation;
@@ -53,6 +54,7 @@ class SellerProductService
             $query->where(function ($q) use ($search) {
                 $q->where('title', 'like', "%{$search}%")
                     ->orWhere('slug', 'like', "%{$search}%")
+                    ->orWhere('keywords', 'like', "%{$search}%")
                     ->orWhereHas('variants', function ($vq) use ($search) {
                         $vq->where('sku', 'like', "%{$search}%")
                             ->orWhere('barcode', 'like', "%{$search}%");
@@ -73,6 +75,14 @@ class SellerProductService
         // Status filter
         if (!empty($filters['status']) && $filters['status'] !== 'all') {
             $query->where('status', $filters['status']);
+        }
+
+        // Selling channel filter
+        if (!empty($filters['selling_channel']) && $filters['selling_channel'] !== 'all') {
+            $channel = SellingChannel::tryFrom((string) $filters['selling_channel']);
+            if ($channel) {
+                $query->where('selling_channel', $channel->value);
+            }
         }
 
         // Quick Commerce capable filter
@@ -120,6 +130,10 @@ class SellerProductService
                 ? ProductStatus::PENDING_REVIEW
                 : ProductStatus::DRAFT;
 
+            $channel = isset($data['selling_channel'])
+                ? (SellingChannel::tryFrom((string) $data['selling_channel']) ?? SellingChannel::fromQuickFlag((bool) ($data['is_quick_capable'] ?? false)))
+                : SellingChannel::fromQuickFlag((bool) ($data['is_quick_capable'] ?? false));
+
             $product = Product::create([
                 'seller_id' => $seller->id,
                 'category_id' => (int) $data['category_id'],
@@ -135,9 +149,11 @@ class SellerProductService
                 'return_window_days' => (int) ($data['return_window_days'] ?? 7),
                 'is_returnable' => (bool) ($data['is_returnable'] ?? true),
                 'is_cod_allowed' => (bool) ($data['is_cod_allowed'] ?? true),
-                'is_quick_capable' => (bool) ($data['is_quick_capable'] ?? false),
+                'is_quick_capable' => $channel->allowsQuickCommerce(),
+                'selling_channel' => $channel->value,
                 'meta_title' => $data['meta_title'] ?? null,
                 'meta_description' => $data['meta_description'] ?? null,
+                'keywords' => $data['keywords'] ?? null,
             ]);
 
             // 1. Resolve or create seller inventory location
@@ -307,6 +323,10 @@ class SellerProductService
                 $retriggeredReview = true;
             }
 
+            $channel = isset($data['selling_channel'])
+                ? (SellingChannel::tryFrom((string) $data['selling_channel']) ?? SellingChannel::fromQuickFlag((bool) ($data['is_quick_capable'] ?? false)))
+                : SellingChannel::fromQuickFlag((bool) ($data['is_quick_capable'] ?? false));
+
             $product->update([
                 'category_id' => (int) $data['category_id'],
                 'brand_id' => !empty($data['brand_id']) ? (int) $data['brand_id'] : null,
@@ -320,9 +340,11 @@ class SellerProductService
                 'return_window_days' => (int) ($data['return_window_days'] ?? 7),
                 'is_returnable' => (bool) ($data['is_returnable'] ?? true),
                 'is_cod_allowed' => (bool) ($data['is_cod_allowed'] ?? true),
-                'is_quick_capable' => (bool) ($data['is_quick_capable'] ?? false),
+                'is_quick_capable' => $channel->allowsQuickCommerce(),
+                'selling_channel' => $channel->value,
                 'meta_title' => $data['meta_title'] ?? null,
                 'meta_description' => $data['meta_description'] ?? null,
+                'keywords' => $data['keywords'] ?? null,
             ]);
 
             // Sync Inventory location

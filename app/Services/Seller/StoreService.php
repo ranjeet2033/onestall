@@ -10,6 +10,7 @@ use App\Enums\InventoryLocationType;
 use App\Enums\ProductStatus;
 use App\Enums\ReviewStatus;
 use App\Enums\SellerStatus;
+use App\Enums\SellingChannel;
 use App\Enums\StoreStaffRole;
 use App\Enums\StoreStatus;
 use App\Http\Requests\Seller\UpdateStoreRequest;
@@ -123,6 +124,10 @@ class StoreService
             // 2. Status determination
             $newStatus = !empty($data['is_active']) ? StoreStatus::ACTIVE : StoreStatus::INACTIVE;
 
+            $channel = isset($data['selling_channel'])
+                ? (SellingChannel::tryFrom((string) $data['selling_channel']) ?? SellingChannel::fromQuickFlag((bool) ($data['accepts_quick_commerce'] ?? $store->accepts_quick_commerce)))
+                : SellingChannel::fromQuickFlag((bool) ($data['accepts_quick_commerce'] ?? false));
+
             $storeUpdateData = [
                 'name' => $data['name'],
                 'slug' => $data['slug'],
@@ -133,7 +138,8 @@ class StoreService
                 'meta_description' => $data['meta_description'] ?? null,
                 'delivery_radius_km' => !empty($data['delivery_radius_km']) ? (float) $data['delivery_radius_km'] : null,
                 'category_ids' => $data['category_ids'] ?? [],
-                'accepts_quick_commerce' => (bool) ($data['accepts_quick_commerce'] ?? false),
+                'selling_channel' => $channel->value,
+                'accepts_quick_commerce' => $channel->allowsQuickCommerce(),
                 'accepts_pickup' => (bool) ($data['accepts_pickup'] ?? false),
                 'status' => $newStatus,
             ];
@@ -353,6 +359,10 @@ class StoreService
                 $counter++;
             }
 
+            $channel = isset($data['selling_channel'])
+                ? (SellingChannel::tryFrom((string) $data['selling_channel']) ?? SellingChannel::BOTH)
+                : SellingChannel::fromQuickFlag((bool) ($data['accepts_quick_commerce'] ?? true));
+
             $store = $seller->stores()->create([
                 'name' => $name,
                 'slug' => $slug,
@@ -361,7 +371,8 @@ class StoreService
                 'email' => $data['email'] ?? $seller->user?->email,
                 'delivery_radius_km' => (float) ($data['delivery_radius_km'] ?? setting('default_delivery_radius_km', 8.00)),
                 'status' => isset($data['status']) ? (is_string($data['status']) ? StoreStatus::tryFrom($data['status']) ?? StoreStatus::ACTIVE : $data['status']) : StoreStatus::ACTIVE,
-                'accepts_quick_commerce' => (bool) ($data['accepts_quick_commerce'] ?? true),
+                'selling_channel' => $channel->value,
+                'accepts_quick_commerce' => $channel->allowsQuickCommerce(),
                 'accepts_pickup' => (bool) ($data['accepts_pickup'] ?? true),
                 'category_ids' => $data['category_ids'] ?? null,
             ]);

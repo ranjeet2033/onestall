@@ -5,7 +5,7 @@
     <!-- Page Header -->
     <x-page-header 
         title="Ticket #{{ $ticket->ticket_number }}" 
-        subtitle="Opened {{ $ticket->created_at->format('d M Y, h:i A') }} &bull; Category: {{ ucfirst($ticket->category) }}"
+        subtitle="Opened {{ $ticket->created_at->format('d M Y, h:i A') }} • Category: {{ ucfirst($ticket->category) }}"
         :breadcrumbs="['Seller Studio' => route('seller.dashboard'), 'Support Desk' => route('seller.support.index'), '#' . $ticket->ticket_number => '#']"
     >
         <x-slot name="badge">

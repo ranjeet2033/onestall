@@ -57,7 +57,7 @@ class QuickCommerceService
         // Fetch active quick commerce stores with locations
         $stores = Store::query()
             ->with(['location', 'timings'])
-            ->where('accepts_quick_commerce', true)
+            ->quickCommerce()
             ->where('status', StoreStatus::ACTIVE)
             ->get();
 
@@ -103,7 +103,7 @@ class QuickCommerceService
 
         $query = Product::query()
             ->with(['defaultVariant', 'variants.inventories.location', 'seller', 'media', 'category', 'brand'])
-            ->where('is_quick_capable', true)
+            ->quickCapable()
             ->where('status', \App\Enums\ProductStatus::ACTIVE);
 
         if ($categorySlug) {
@@ -113,7 +113,8 @@ class QuickCommerceService
         if ($search) {
             $query->where(function ($q) use ($search) {
                 $q->where('title', 'like', "%{$search}%")
-                  ->orWhere('tags', 'like', "%{$search}%")
+                  ->orWhere('short_desc', 'like', "%{$search}%")
+                  ->orWhere('keywords', 'like', "%{$search}%")
                   ->orWhereHas('brand', fn ($bq) => $bq->where('name', 'like', "%{$search}%"));
             });
         }
@@ -175,7 +176,7 @@ class QuickCommerceService
         // 3. Store Capacities & Live Loads
         $stores = Store::query()
             ->with(['location'])
-            ->where('accepts_quick_commerce', true)
+            ->quickCommerce()
             ->where('status', StoreStatus::ACTIVE)
             ->get()
             ->map(function ($store) {

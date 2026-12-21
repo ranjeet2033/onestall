@@ -69,7 +69,7 @@ class ReturnService
 
         // Product returnable rule
         $product = $item->product ?? $item->variant?->product;
-        if ($product && !$product->is_returnable) {
+        if ($product && (!$product->is_returnable || (int) $product->return_window_days <= 0)) {
             return [
                 'allowed' => false,
                 'reason' => 'This product is marked as non-returnable under its policy.',

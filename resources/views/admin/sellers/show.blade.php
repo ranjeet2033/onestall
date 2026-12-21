@@ -23,6 +23,10 @@
                 <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
                     {{ $seller->seller_type->label() }}
                 </span>
+                @php $sellerChannel = $seller->effectiveSellingChannel(); @endphp
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-bold border {{ $sellerChannel->badgeClass() }}">
+                    {{ $sellerChannel->shortLabel() }}
+                </span>
             </div>
             <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
                 Legal Name: <strong class="text-slate-700 dark:text-slate-200">{{ $seller->legal_name }}</strong> &bull; Merchant ID: <span class="font-mono font-bold">#{{ $seller->id }}</span>

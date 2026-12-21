@@ -197,7 +197,7 @@ class OrderController extends Controller
             abort(404, 'Parent order not found.');
         }
 
-        return $this->pdfService->generateInvoicePdf($fulfilmentOrder->order);
+        return $this->pdfService->generateInvoicePdf($fulfilmentOrder->order, hideContactForSeller: true);
     }
 
     /**

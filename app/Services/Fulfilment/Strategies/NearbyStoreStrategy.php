@@ -40,7 +40,7 @@ class NearbyStoreStrategy implements FulfilmentStrategyInterface
         }
 
         // 1. Must be quick delivery capable
-        if (!$variant->product || !$variant->product->is_quick_capable || !$store->accepts_quick_commerce) {
+        if (!$variant->product || !$variant->product->allowsQuickCommerce() || !$store->allowsQuickCommerce()) {
             return null;
         }
 

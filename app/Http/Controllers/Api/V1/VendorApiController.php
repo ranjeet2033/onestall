@@ -307,6 +307,8 @@ class VendorApiController extends ApiController
             return $this->error('No store found for this seller.', 404);
         }
 
+        $location = $store->location;
+
         return $this->success([
             'id' => $store->id,
             'name' => $store->name,
@@ -314,10 +316,10 @@ class VendorApiController extends ApiController
             'description' => $store->description,
             'phone' => $store->phone,
             'email' => $store->email,
-            'address' => $store->address,
-            'city' => $store->city,
-            'state' => $store->state,
-            'pincode' => $store->pincode,
+            'address' => $location?->address,
+            'city' => $location?->city,
+            'state' => $location?->state,
+            'pincode' => $location?->pincode,
             'logo_url' => $store->logo_url,
             'banner_url' => $store->banner_url,
             'is_open' => (bool) $store->is_active,
@@ -350,9 +352,30 @@ class VendorApiController extends ApiController
             return $this->error('Validation error', 422, $validator->errors());
         }
 
-        $store->update($validator->validated());
+        $data = $validator->validated();
+        $storeFields = array_intersect_key($data, array_flip(['name', 'description', 'phone']));
+        $store->update($storeFields);
 
-        return $this->success($store, 'Store profile updated successfully.');
+        $locationInput = array_filter(
+            array_intersect_key($data, array_flip(['address', 'city', 'state', 'pincode'])),
+            static fn ($v) => $v !== null
+        );
+        if ($locationInput !== []) {
+            $existing = $store->location;
+            $store->location()->updateOrCreate(
+                ['store_id' => $store->id],
+                [
+                    'address' => $locationInput['address'] ?? ($existing?->address ?? ''),
+                    'city' => $locationInput['city'] ?? ($existing?->city ?? ''),
+                    'state' => $locationInput['state'] ?? ($existing?->state ?? ''),
+                    'pincode' => $locationInput['pincode'] ?? ($existing?->pincode ?? ''),
+                    'lat' => $existing?->lat ?? 0.0,
+                    'lng' => $existing?->lng ?? 0.0,
+                ]
+            );
+        }
+
+        return $this->success($store->fresh('location'), 'Store profile updated successfully.');
     }
 
     /**

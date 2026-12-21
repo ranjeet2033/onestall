@@ -176,6 +176,7 @@ class StorefrontService
     {
         return Cache::remember("storefront.deals_{$limit}", 300, function () use ($limit) {
             return Product::active()
+                ->ecommerceEligible()
                 ->with(['media', 'defaultVariant', 'variants', 'brand', 'seller'])
                 ->whereHas('variants', function ($q) {
                     $q->where('is_active', true)
@@ -194,6 +195,7 @@ class StorefrontService
     {
         return Cache::remember("storefront.bestsellers_{$limit}", 300, function () use ($limit) {
             return Product::active()
+                ->ecommerceEligible()
                 ->with(['media', 'defaultVariant', 'variants', 'brand', 'seller'])
                 ->orderBy('id', 'asc') // Consistent ordering
                 ->take($limit)
@@ -251,6 +253,7 @@ class StorefrontService
             
             // 1. Fetch active sponsored products from live seller campaigns (Meesho/Amazon style)
             $sponsored = Product::active()
+                ->ecommerceEligible()
                 ->with(['media', 'defaultVariant', 'variants', 'brand', 'seller', 'category'])
                 ->whereHas('sellerCampaigns', function ($q) use ($today) {
                     $q->where('seller_campaigns.status', 'active')
@@ -272,6 +275,7 @@ class StorefrontService
             $sponsoredIds = $sponsored->pluck('id')->toArray();
 
             $organic = Product::active()
+                ->ecommerceEligible()
                 ->with(['media', 'defaultVariant', 'variants', 'brand', 'seller', 'category'])
                 ->when(!empty($sponsoredIds), fn($q) => $q->whereNotIn('id', $sponsoredIds))
                 ->latest('id')

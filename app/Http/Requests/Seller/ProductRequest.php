@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Http\Requests\Seller;
 
 use App\Enums\ProductType;
+use App\Enums\SellingChannel;
 use App\Models\ProductVariant;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
 class ProductRequest extends FormRequest
@@ -31,7 +33,10 @@ class ProductRequest extends FormRequest
         $rawBrand = $this->input('brand_id');
         $cleanBrandId = ($rawBrand === 'generic' || $rawBrand === '' || $rawBrand === '0') ? null : $rawBrand;
 
-        $isReturnable = filter_var($this->input('is_returnable', false), FILTER_VALIDATE_BOOLEAN);
+        $rawPolicyType = (string) $this->input('return_policy_type', '');
+        $isReturnable = $rawPolicyType === 'no_returns'
+            ? false
+            : filter_var($this->input('is_returnable', false), FILTER_VALIDATE_BOOLEAN);
         $adminDefaultDays = (int) setting('return_window_days', 2);
         $returnWindow = (int) $this->input('return_window_days', $isReturnable ? $adminDefaultDays : 0);
         if (!$isReturnable) {
@@ -40,8 +45,24 @@ class ProductRequest extends FormRequest
             $returnWindow = $adminDefaultDays;
         }
 
+        $rawKeywords = trim((string) $this->input('keywords', ''));
+        $cleanKeywords = $rawKeywords !== ''
+            ? implode(', ', array_values(array_unique(array_filter(array_map('trim', explode(',', $rawKeywords)), fn ($k) => $k !== ''))))
+            : null;
+
         $rawTax = $this->input('tax_percent');
         $cleanTax = ($rawTax === null || $rawTax === '') ? '0.00' : $rawTax;
+
+        $rawChannel = $this->input('selling_channel');
+        $parsedChannel = is_string($rawChannel) ? SellingChannel::tryFrom($rawChannel) : null;
+
+        if ($parsedChannel) {
+            $isQuickCapable = $parsedChannel->allowsQuickCommerce();
+            $channelValue = $parsedChannel->value;
+        } else {
+            $isQuickCapable = filter_var($this->input('is_quick_capable', false), FILTER_VALIDATE_BOOLEAN);
+            $channelValue = SellingChannel::fromQuickFlag($isQuickCapable)->value;
+        }
 
         $this->merge([
             'brand_id' => $cleanBrandId,
@@ -50,7 +71,9 @@ class ProductRequest extends FormRequest
             'is_returnable' => $isReturnable,
             'return_window_days' => $returnWindow,
             'is_cod_allowed' => filter_var($this->input('is_cod_allowed', false), FILTER_VALIDATE_BOOLEAN),
-            'is_quick_capable' => filter_var($this->input('is_quick_capable', false), FILTER_VALIDATE_BOOLEAN),
+            'is_quick_capable' => $isQuickCapable,
+            'selling_channel' => $channelValue,
+            'keywords' => $cleanKeywords,
         ]);
     }
 
@@ -74,8 +97,10 @@ class ProductRequest extends FormRequest
             'is_returnable' => ['nullable', 'boolean'],
             'is_cod_allowed' => ['nullable', 'boolean'],
             'is_quick_capable' => ['nullable', 'boolean'],
+            'selling_channel' => ['nullable', Rule::enum(SellingChannel::class)],
             'meta_title' => ['nullable', 'string', 'max:160'],
             'meta_description' => ['nullable', 'string', 'max:320'],
+            'keywords' => ['nullable', 'string', 'max:500'],
             'submit_action' => ['required', 'in:save_draft,submit_review,save_changes'],
 
             // Simple product variant rules

@@ -204,12 +204,35 @@
                 </div>
             </div>
 
-            <div class="mt-4 pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-wrap gap-6">
-                <label class="flex items-center space-x-2 text-xs font-bold cursor-pointer">
-                    <input type="checkbox" name="accepts_quick_commerce" value="1" checked class="rounded border-slate-300 text-amber-500 focus:ring-amber-500" />
-                    <span>⚡ Enable express store dispatch</span>
-                </label>
-                <label class="flex items-center space-x-2 text-xs font-bold cursor-pointer">
+            <div class="mt-4 pt-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                        Selling Channel (E-Commerce / Quick Commerce / Both)
+                    </label>
+                    <p class="text-[11px] text-slate-500">Select how customers can order from this store outlet.</p>
+                </div>
+                @php
+                    $defaultNewStoreChannel = old('selling_channel', $seller->effectiveSellingChannel()->value);
+                @endphp
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    @foreach(\App\Enums\SellingChannel::cases() as $channelOption)
+                        <label class="p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/40 flex items-start space-x-2.5 cursor-pointer has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50/70 dark:has-[:checked]:bg-indigo-950/30">
+                            <input
+                                type="radio"
+                                name="selling_channel"
+                                value="{{ $channelOption->value }}"
+                                {{ $defaultNewStoreChannel === $channelOption->value ? 'checked' : '' }}
+                                class="mt-0.5 border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                            />
+                            <div>
+                                <span class="text-xs font-bold text-slate-900 dark:text-white block">{{ $channelOption->shortLabel() }}</span>
+                                <span class="text-[10px] text-slate-500">{{ $channelOption->description() }}</span>
+                            </div>
+                        </label>
+                    @endforeach
+                </div>
+
+                <label class="flex items-center space-x-2 text-xs font-bold cursor-pointer pt-1">
                     <input type="checkbox" name="accepts_pickup" value="1" checked class="rounded border-slate-300 text-sky-500 focus:ring-sky-500" />
                     <span>Enable Customer Click &amp; Collect Pickup</span>
                 </label>

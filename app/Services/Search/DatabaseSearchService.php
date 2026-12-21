@@ -74,6 +74,9 @@ class DatabaseSearchService implements SearchServiceInterface
                         ->orWhere('title', 'like', "%{$q}%");
                 });
 
+                // Match in Product Keywords / Search Tags
+                $builder->orWhere('products.keywords', 'like', "%{$q}%");
+
                 // Match in Product Specifications (model numbers, specs)
                 $builder->orWhereHas('specifications', function ($s) use ($q) {
                     $s->where('value', 'like', "%{$q}%");
@@ -81,7 +84,8 @@ class DatabaseSearchService implements SearchServiceInterface
 
                 // Match individual tokens (trigram-like token matching)
                 foreach ($words as $token) {
-                    $builder->orWhere('products.title', 'like', "%{$token}%");
+                    $builder->orWhere('products.title', 'like', "%{$token}%")
+                        ->orWhere('products.keywords', 'like', "%{$token}%");
                 }
             });
         }
@@ -135,7 +139,9 @@ class DatabaseSearchService implements SearchServiceInterface
         if (!empty($filters['delivery_type'])) {
             $type = (string) $filters['delivery_type'];
             if ($type === 'quick') {
-                $productQuery->where('products.is_quick_capable', true);
+                $productQuery->quickCapable();
+            } elseif ($type === 'standard') {
+                $productQuery->ecommerceEligible();
             } elseif ($type === 'pickup') {
                 $productQuery->whereHas('seller.stores', fn ($s) => $s->where('accepts_pickup', true));
             }
@@ -143,7 +149,7 @@ class DatabaseSearchService implements SearchServiceInterface
 
         // 8. Delivery Time Filter (under_30_mins / today)
         if (!empty($filters['delivery_time']) && $filters['delivery_time'] === 'under_30_mins') {
-            $productQuery->where('products.is_quick_capable', true);
+            $productQuery->quickCapable();
         }
 
         // 9. Minimum Rating Filter

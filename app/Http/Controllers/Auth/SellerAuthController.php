@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Auth;
 
 use App\Enums\SellerStatus;
+use App\Enums\SellingChannel;
 use App\Enums\StoreStatus;
 use App\Enums\UserStatus;
 use App\Http\Controllers\Controller;
@@ -58,11 +59,15 @@ class SellerAuthController extends Controller
 
             $user->assignRole('seller_owner');
 
+            $channelInput = (string) $request->input('selling_channel', SellingChannel::BOTH->value);
+            $channel = SellingChannel::tryFrom($channelInput) ?? SellingChannel::BOTH;
+
             $seller = Seller::create([
                 'user_id' => $user->id,
                 'business_name' => $request->input('business_name'),
                 'legal_name' => $request->input('business_name'),
                 'seller_type' => $request->input('seller_type'),
+                'selling_channel' => $channel->value,
                 'category_focus' => $request->input('category_focus'),
                 'status' => SellerStatus::PENDING,
                 'onboarding_step' => 2,
@@ -75,6 +80,8 @@ class SellerAuthController extends Controller
                 'slug' => Str::slug($request->input('business_name')) . '-' . rand(100, 999),
                 'email' => $request->input('email'),
                 'phone' => $request->input('phone'),
+                'accepts_quick_commerce' => $channel->allowsQuickCommerce(),
+                'selling_channel' => $channel->value,
                 'status' => StoreStatus::INACTIVE,
             ]);
 

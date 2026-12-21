@@ -61,6 +61,7 @@
     initialVariants: @js($existingVariants),
     initialSpecs: @js($existingSpecs),
     initialKeyFeatures: @js($keyFeatures),
+    initialKeywords: @js(old('keywords', $product->keywords ?? '')),
     initialExistingMedia: @js($existingMediaList),
     checkSkuUrl: '{{ route("seller.products.check_sku") }}'
 })">
@@ -816,11 +817,71 @@
                         </div>
                     </div>
 
-                    <!-- Platform Policy Defaults (Governed strictly by Admin via Platform Settings) -->
-                    <input type="hidden" name="is_returnable" value="{{ $product->is_returnable ? '1' : '0' }}">
-                    <input type="hidden" name="return_window_days" value="{{ (int) ($product->return_window_days ?? setting('return_window_days', 2)) }}">
-                    <input type="hidden" name="return_policy_type" value="return_refund">
-                    <input type="hidden" name="return_shipping_paid_by" value="{{ (string) setting('default_return_shipping_paid_by', 'seller') }}">
+                    <!-- Return & Non-Returnable Policy Selector -->
+                    <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs space-y-3">
+                        <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+                            <div class="flex items-center space-x-2 text-slate-900 font-extrabold text-sm">
+                                <span class="w-6 h-6 rounded-lg bg-blue-50 text-[#0056D2] flex items-center justify-center text-xs">🔄</span>
+                                <span>Return &amp; Replacement Policy</span>
+                            </div>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full"
+                                  :class="policyType === 'no_returns' ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'"
+                                  x-text="policyType === 'no_returns' ? 'Non-Returnable' : (policyWindow + '-Day Return')"></span>
+                        </div>
+
+                        <input type="hidden" name="is_returnable" :value="policyType === 'no_returns' ? '0' : '1'">
+                        <input type="hidden" name="return_window_days" :value="policyType === 'no_returns' ? 0 : policyWindow">
+                        <input type="hidden" name="return_policy_type" :value="policyType">
+                        <input type="hidden" name="return_shipping_paid_by" :value="shippingPaidBy">
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <button type="button"
+                                    @click="policyType = 'return_refund'; if (!policyWindow || Number(policyWindow) <= 0) policyWindow = {{ $adminDefaultWindow }}; markDirty()"
+                                    class="p-3.5 rounded-xl border text-left transition cursor-pointer flex items-start space-x-2.5"
+                                    :class="policyType !== 'no_returns' ? 'border-[#0056D2] bg-blue-50/70 ring-2 ring-[#0056D2]/15' : 'border-slate-200 bg-slate-50/60 hover:border-slate-300'">
+                                <span class="text-base leading-none mt-0.5">🔄</span>
+                                <div>
+                                    <span class="block text-xs font-black text-slate-900">Returnable Item</span>
+                                    <span class="block text-[11px] text-slate-500 mt-0.5">Allow customer return/replacement within selected days.</span>
+                                </div>
+                            </button>
+
+                            <button type="button"
+                                    @click="policyType = 'no_returns'; markDirty()"
+                                    class="p-3.5 rounded-xl border text-left transition cursor-pointer flex items-start space-x-2.5"
+                                    :class="policyType === 'no_returns' ? 'border-rose-500 bg-rose-50/80 ring-2 ring-rose-500/15' : 'border-slate-200 bg-slate-50/60 hover:border-slate-300'">
+                                <span class="text-base leading-none mt-0.5">🚫</span>
+                                <div>
+                                    <span class="block text-xs font-black text-slate-900">Non-Returnable (No Returns)</span>
+                                    <span class="block text-[11px] text-slate-500 mt-0.5">Final sale item (perfumes, cosmetics, innerwear, perishables).</span>
+                                </div>
+                            </button>
+                        </div>
+
+                        <div x-show="policyType !== 'no_returns'" class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <span class="text-xs font-bold text-slate-700 block">Return Window Days</span>
+                                <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                                    @foreach($adminAllowedWindows as $wDay)
+                                        <button type="button"
+                                                @click="policyWindow = {{ $wDay }}; markDirty()"
+                                                class="px-2.5 py-1 rounded-lg text-xs font-bold border transition cursor-pointer"
+                                                :class="Number(policyWindow) === {{ $wDay }} ? 'bg-[#0056D2] text-white border-[#0056D2]' : 'bg-white text-slate-700 border-slate-200 hover:bg-blue-50'">
+                                            {{ $wDay }} Days
+                                        </button>
+                                    @endforeach
+                                </div>
+                            </div>
+                            <div class="w-32">
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1">Custom Days</label>
+                                <input type="number" min="1" max="90" x-model.number="policyWindow" @input="markDirty()" class="w-full p-2 text-xs font-mono rounded-xl border border-slate-200 bg-white font-bold" />
+                            </div>
+                        </div>
+
+                        <div x-show="policyType === 'no_returns'" x-cloak class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-semibold">
+                            🚫 Marked as <strong>Non-Returnable</strong>: Customers will see "Non-Returnable" on the product page and cannot raise return requests.
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -948,6 +1009,43 @@
                                     <input type="hidden" name="key_features[]" :value="feat" />
                                 </template>
                             </div>
+                        </div>
+
+                        <!-- Product Keywords / Search Tags (Step 4) -->
+                        <div class="space-y-2 pt-3 border-t border-slate-100">
+                            <div class="flex items-center justify-between">
+                                <label class="block text-xs font-bold text-slate-700">
+                                    Product Keywords / Search Tags <span class="text-[10px] text-slate-400 font-normal">(Helps customers find this product in search &amp; Google)</span>
+                                </label>
+                                <span class="text-[10px] font-bold text-[#0056D2]" x-text="`${keywordTags.length} keywords`"></span>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50/60 min-h-[46px] focus-within:border-[#0056D2] focus-within:ring-1 focus-within:ring-[#0056D2]/20 focus-within:bg-white transition">
+                                <template x-for="(kw, kIdx) in keywordTags" :key="'kw-tag-4-' + kIdx">
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 text-amber-800 text-xs font-bold border border-amber-200 shadow-2xs">
+                                        <span x-text="kw"></span>
+                                        <button type="button" @click="removeKeyword(kIdx)" class="w-4 h-4 rounded-full flex items-center justify-center hover:bg-amber-200/70 text-amber-800 text-xs leading-none transition cursor-pointer" title="Remove">&times;</button>
+                                    </span>
+                                </template>
+                                <div class="flex-1 min-w-[220px] flex items-center gap-2">
+                                    <input
+                                        type="text"
+                                        x-model="keywordInput"
+                                        @keydown.enter.prevent="addKeyword()"
+                                        @keydown.comma.prevent="addKeyword()"
+                                        placeholder="Add keywords (e.g. black perfume, luxury deo, men fragrance)..."
+                                        class="flex-1 bg-transparent border-0 text-xs text-slate-800 placeholder-slate-400 focus:ring-0 p-0 font-medium"
+                                    />
+                                    <button
+                                        type="button"
+                                        @click="addKeyword()"
+                                        class="px-2.5 py-1 rounded-lg bg-[#0056D2] hover:bg-[#0044A8] text-white text-xs font-bold shadow-2xs transition cursor-pointer shrink-0"
+                                    >
+                                        + Add
+                                    </button>
+                                </div>
+                            </div>
+                            <p class="text-[10px] text-slate-400">Separate multiple keywords with commas or press Enter. Synced automatically with Step 5 SEO Keywords.</p>
+                            <input type="hidden" name="keywords" :value="keywordTags.join(', ')" />
                         </div>
 
                         <!-- Video URL & Country of Origin (Image 4) -->
@@ -1165,6 +1263,27 @@
                                         class="w-full p-2.5 text-xs rounded-xl border border-slate-200 bg-white focus:border-[#0056D2] focus:ring-2 focus:ring-[#0056D2]/15"></textarea>
                                 </div>
 
+                                <div>
+                                    <div class="flex items-center justify-between mb-1">
+                                        <label class="block text-[11px] font-bold text-slate-600">Product Keywords / Search Tags (Optional)</label>
+                                        <span class="text-[10px] font-mono text-slate-400" x-text="keywordTags.join(', ').length + '/500'"></span>
+                                    </div>
+                                    <div class="flex flex-wrap items-center gap-1.5 p-2 rounded-xl border border-slate-200 bg-white min-h-[42px] focus-within:border-[#0056D2]">
+                                        <template x-for="(kw, kIdx) in keywordTags" :key="'kw-tag-5-' + kIdx">
+                                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 text-[11px] font-bold border border-amber-200">
+                                                <span x-text="kw"></span>
+                                                <button type="button" @click="removeKeyword(kIdx)" class="hover:text-rose-600 font-bold cursor-pointer">&times;</button>
+                                            </span>
+                                        </template>
+                                        <div class="flex-1 min-w-[180px] flex items-center gap-1.5">
+                                            <input type="text" x-model="keywordInput" @keydown.enter.prevent="addKeyword()" @keydown.comma.prevent="addKeyword()"
+                                                placeholder="Type keyword & press Enter..."
+                                                class="flex-1 bg-transparent border-0 text-xs text-slate-800 placeholder-slate-400 focus:ring-0 p-0" />
+                                            <button type="button" @click="addKeyword()" class="px-2 py-0.5 rounded bg-blue-50 text-[#0056D2] text-[10px] font-bold hover:bg-blue-100 cursor-pointer">+ Add</button>
+                                        </div>
+                                    </div>
+                                </div>
+
                                 <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1">
                                     <div class="text-[10px] font-bold uppercase text-slate-400">Live Google Search Preview</div>
                                     <div class="text-xs font-semibold text-blue-700 truncate" x-text="metaTitle || (title ? title + ' | {{ setting('name', 'OneStall') }}' : 'Product Title | {{ setting('name', 'OneStall') }}')"></div>
@@ -1275,28 +1394,45 @@
         <!-- Hidden standard feature flags (SEO inputs are in Step 5) -->
         <input type="hidden" name="is_cod_allowed" value="1" />
 
-        <!-- Fulfillment & Quick Commerce Eligibility -->
-        <div class="mt-4 p-4 rounded-2xl bg-amber-50/70 border border-amber-200 flex items-center justify-between gap-4">
+        <!-- Selling Channel Selection (E-Commerce vs Quick Commerce vs Both) -->
+        <div class="mt-4 p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
             <div>
                 <h4 class="text-xs font-black text-slate-900 flex items-center space-x-1.5">
-                    <span>⚡</span>
-                    <span>Quick Commerce 10-25 Min Express Eligibility</span>
+                    <span>🚀</span>
+                    <span>Selling Channel (Where Do You Want to Sell This Product?)</span>
                 </h4>
                 <p class="text-[11px] text-slate-600 mt-0.5">
-                    Allow nearby Quick-enabled hubs and outlets to dispatch this product in 10-25 minutes when local stock is available.
+                    Choose whether to sell on Pan-India E-Commerce, 10-25 Min Quick Commerce, or both channels simultaneously.
                 </p>
             </div>
-            <label class="inline-flex items-center space-x-2 shrink-0 cursor-pointer">
-                <input type="hidden" name="is_quick_capable" value="0" />
-                <input
-                    type="checkbox"
-                    name="is_quick_capable"
-                    value="1"
-                    {{ old('is_quick_capable', $product->is_quick_capable) ? 'checked' : '' }}
-                    class="w-4 h-4 rounded border-amber-300 text-amber-600 focus:ring-amber-500"
-                />
-                <span class="text-xs font-bold text-slate-800">Enable Express</span>
-            </label>
+            @php
+                $selectedProductChannel = old('selling_channel', $product->effectiveSellingChannel()->value);
+            @endphp
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                @foreach(\App\Enums\SellingChannel::cases() as $channelOption)
+                    <label class="p-3.5 rounded-xl border border-slate-200 bg-white flex items-start space-x-2.5 cursor-pointer hover:border-[#0056D2] transition has-[:checked]:border-[#0056D2] has-[:checked]:bg-blue-50/70 has-[:checked]:ring-2 has-[:checked]:ring-[#0056D2]/15">
+                        <input
+                            type="radio"
+                            name="selling_channel"
+                            value="{{ $channelOption->value }}"
+                            {{ $selectedProductChannel === $channelOption->value ? 'checked' : '' }}
+                            class="mt-0.5 border-slate-300 text-[#0056D2] focus:ring-[#0056D2]"
+                        />
+                        <div>
+                            <span class="block text-xs font-black text-slate-900">
+                                @if($channelOption === \App\Enums\SellingChannel::ECOMMERCE)
+                                    📦 E-Commerce Only
+                                @elseif($channelOption === \App\Enums\SellingChannel::QUICK_COMMERCE)
+                                    ⚡ Quick Commerce Only
+                                @else
+                                    🚀 Both (E-Commerce &amp; Quick Commerce)
+                                @endif
+                            </span>
+                            <span class="block text-[11px] text-slate-500 mt-0.5">{{ $channelOption->description() }}</span>
+                        </div>
+                    </label>
+                @endforeach
+            </div>
         </div>
         <!-- Dedicated Picker Input for file browsing (cleared after each pick without clearing form data) -->
         <input type="file" id="picker-media-input" multiple accept="image/jpeg,image/png,image/webp,video/mp4" @change="handleFileSelect($event)" class="hidden" />
@@ -1470,6 +1606,25 @@ function sellerProductWizard(config) {
         specifications: config.initialSpecs || [],
         keyFeatures: Array.isArray(config.initialKeyFeatures) ? [...config.initialKeyFeatures] : [],
         featureInput: '',
+        keywordTags: String(config.initialKeywords || '').split(',').map(s => s.trim()).filter(Boolean),
+        keywordInput: '',
+
+        addKeyword() {
+            const raw = (this.keywordInput || '').trim();
+            if (!raw) return;
+            raw.split(',').map(s => s.trim()).filter(Boolean).forEach(item => {
+                if (!this.keywordTags.includes(item)) {
+                    this.keywordTags.push(item);
+                }
+            });
+            this.keywordInput = '';
+            this.markDirty();
+        },
+
+        removeKeyword(idx) {
+            this.keywordTags.splice(idx, 1);
+            this.markDirty();
+        },
 
         addKeyFeature() {
             const raw = (this.featureInput || '').trim();
@@ -1750,6 +1905,8 @@ function sellerProductWizard(config) {
                 }
             }
 
+            this.addKeyword();
+            this.addKeyFeature();
             this.syncFileInput();
             this.isSubmitting = true;
 
@@ -1760,6 +1917,8 @@ function sellerProductWizard(config) {
         },
 
         handleFormSubmit(event) {
+            this.addKeyword();
+            this.addKeyFeature();
             const actionInput = document.getElementById('submit-action-input-edit');
             if (actionInput && this.submitAction) {
                 actionInput.value = this.submitAction;

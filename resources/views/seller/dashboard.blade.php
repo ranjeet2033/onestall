@@ -61,7 +61,7 @@
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- Sales & Orders Trend (Dual Line Chart) -->
         <div class="lg:col-span-2">
-            <x-card title="Sales &amp; Order Trajectory" subtitle="Revenue (₹) and daily order counts across the last 30 days">
+            <x-card title="Sales & Order Trajectory" subtitle="Revenue (₹) and daily order counts across the last 30 days">
                 <x-slot name="action">
                     <div class="flex items-center space-x-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl text-xs font-bold">
                         <button 
@@ -249,7 +249,7 @@
         </x-card>
 
         <!-- Settlements & Payouts Card -->
-        <x-card title="Settlements &amp; Payouts" subtitle="Automated clearing and earnings ledger">
+        <x-card title="Settlements & Payouts" subtitle="Automated clearing and earnings ledger">
             <x-slot name="action">
                 <a href="{{ route('seller.settlements.index') }}" class="text-xs font-bold text-[#0056D2] hover:underline">
                     View Settlements &rarr;

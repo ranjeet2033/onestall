@@ -463,6 +463,10 @@ class AdminCatalogueService
         return DB::transaction(function () use ($product, $data, $admin) {
             $oldAttributes = $product->only(['title', 'category_id', 'brand_id', 'hsn_code', 'tax_percent']);
 
+            $channel = isset($data['selling_channel'])
+                ? (\App\Enums\SellingChannel::tryFrom((string) $data['selling_channel']) ?? \App\Enums\SellingChannel::fromQuickFlag(!empty($data['is_quick_capable'])))
+                : \App\Enums\SellingChannel::fromQuickFlag(!empty($data['is_quick_capable']));
+
             $product->update([
                 'title' => $data['title'],
                 'category_id' => $data['category_id'],
@@ -471,12 +475,14 @@ class AdminCatalogueService
                 'description' => $data['description'] ?? null,
                 'hsn_code' => $data['hsn_code'] ?? null,
                 'tax_percent' => (float) ($data['tax_percent'] ?? 0.00),
-                'is_quick_capable' => !empty($data['is_quick_capable']),
+                'is_quick_capable' => $channel->allowsQuickCommerce(),
+                'selling_channel' => $channel->value,
                 'is_cod_allowed' => !empty($data['is_cod_allowed']),
                 'is_returnable' => !empty($data['is_returnable']),
                 'return_window_days' => (int) ($data['return_window_days'] ?? 7),
                 'meta_title' => $data['meta_title'] ?? null,
                 'meta_description' => $data['meta_description'] ?? null,
+                'keywords' => $data['keywords'] ?? null,
                 'canonical_url' => $data['canonical_url'] ?? null,
                 'noindex' => !empty($data['noindex']),
             ]);
