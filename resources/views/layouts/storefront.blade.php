@@ -1432,7 +1432,7 @@
             <!-- Bottom Copyright & Payment Badges -->
             <div class="border-t border-slate-800 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-slate-500">
                 <div>
-                    &copy; {{ date('Y') }} {{ setting('name', 'OneStall') }}. All rights reserved. &bull; Helpline: <a href="tel:{{ setting('support_phone', '+91 73764 90981') }}" class="text-slate-300 font-semibold hover:text-white">{{ setting('support_phone', '+91 73764 90981') }}</a> &bull; Email: <a href="mailto:{{ setting('support_email', 'support@onestall.in') }}" class="text-slate-300 font-semibold hover:text-white">{{ setting('support_email', 'support@onestall.in') }}</a>
+                    &copy; {{ date('Y') }} {{ setting('name', 'OneStall') }}. All rights reserved. &bull; Helpline: <a href="tel:{{ setting('support_phone', '+91 73764 90981') }}" class="text-slate-300 font-semibold hover:text-white">{{ setting('support_phone', '+91 73764 90981') }}</a> &bull; Email: <a href="mailto:{{ setting('support_email', 'support@onestall.in') }}" class="text-slate-300 font-semibold hover:text-white">support@onestall.in</a>
                 </div>
                 <div class="flex items-center space-x-3 text-slate-400">
                     <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] font-mono">UPI</span>
