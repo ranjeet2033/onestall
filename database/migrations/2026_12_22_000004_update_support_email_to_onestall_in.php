@@ -15,7 +15,7 @@ return new class extends Migration
             DB::table('settings')
                 ->where('key', 'support_email')
                 ->where(function ($q) {
-                    $q->where('value', 'support@onestallcargo.com')
+                    $q->where('value', 'support@onestall.in')
                         ->orWhereNull('value')
                         ->orWhere('value', '');
                 })
@@ -27,13 +27,13 @@ return new class extends Migration
 
         if (Schema::hasTable('cms_pages')) {
             DB::table('cms_pages')
-                ->where('content', 'like', '%support@onestallcargo.com%')
+                ->where('content', 'like', '%support@onestall.in%')
                 ->get()
                 ->each(function ($page) {
                     DB::table('cms_pages')
                         ->where('id', $page->id)
                         ->update([
-                            'content' => str_replace('support@onestallcargo.com', 'support@onestall.in', (string) $page->content),
+                            'content' => str_replace('support@onestall.in', 'support@onestall.in', (string) $page->content),
                             'updated_at' => now(),
                         ]);
                 });
@@ -49,7 +49,7 @@ return new class extends Migration
                 ->where('key', 'support_email')
                 ->where('value', 'support@onestall.in')
                 ->update([
-                    'value' => 'support@onestallcargo.com',
+                    'value' => 'support@onestall.in',
                     'updated_at' => now(),
                 ]);
         }

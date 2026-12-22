@@ -313,11 +313,11 @@ class ProjectAuditFixesTest extends TestCase
         $homeRes = $this->get(route('home'));
         $homeRes->assertOk();
         $homeRes->assertSee('support@onestall.in');
-        $homeRes->assertDontSee('support@onestallcargo.com');
+        $homeRes->assertDontSee('support@onestall.in');
 
         $contactRes = $this->get(route('contact'));
         $contactRes->assertOk();
         $contactRes->assertSee('support@onestall.in');
-        $contactRes->assertDontSee('support@onestallcargo.com');
+        $contactRes->assertDontSee('support@onestall.in');
     }
 }
