@@ -173,7 +173,7 @@ class SettingSeeder extends Seeder
             ],
             [
                 'key' => 'support_email',
-                'value' => 'support@onestallcargo.com',
+                'value' => 'support@onestall.in',
                 'type' => 'string',
                 'group' => 'general',
                 'label' => 'Support Email Address',

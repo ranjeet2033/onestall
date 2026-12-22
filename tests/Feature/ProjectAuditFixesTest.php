@@ -307,4 +307,17 @@ class ProjectAuditFixesTest extends TestCase
         $ticketRes->assertOk();
         $this->assertStringNotContainsString('&amp;bull;', $ticketRes->getContent());
     }
+
+    public function test_support_email_uses_onestall_in_across_storefront_and_contact(): void
+    {
+        $homeRes = $this->get(route('home'));
+        $homeRes->assertOk();
+        $homeRes->assertSee('support@onestall.in');
+        $homeRes->assertDontSee('support@onestallcargo.com');
+
+        $contactRes = $this->get(route('contact'));
+        $contactRes->assertOk();
+        $contactRes->assertSee('support@onestall.in');
+        $contactRes->assertDontSee('support@onestallcargo.com');
+    }
 }

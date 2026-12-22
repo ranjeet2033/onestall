@@ -197,7 +197,7 @@ class SettingController extends Controller
             ['key' => 'currency', 'value' => 'INR', 'group' => 'general', 'label' => 'Primary Currency Code', 'type' => 'string'],
             ['key' => 'currency_symbol', 'value' => '₹', 'group' => 'general', 'label' => 'Currency Symbol', 'type' => 'string'],
             ['key' => 'timezone', 'value' => 'Asia/Kolkata', 'group' => 'general', 'label' => 'System Timezone', 'type' => 'string'],
-            ['key' => 'support_email', 'value' => 'support@onestallcargo.com', 'group' => 'general', 'label' => 'Customer Support Email', 'type' => 'string'],
+            ['key' => 'support_email', 'value' => 'support@onestall.in', 'group' => 'general', 'label' => 'Customer Support Email', 'type' => 'string'],
             ['key' => 'support_phone', 'value' => '+91 73764 90981', 'group' => 'general', 'label' => 'Customer Support Phone / Helpline', 'type' => 'string'],
             ['key' => 'support_whatsapp', 'value' => '+91 73764 90981', 'group' => 'general', 'label' => 'Official WhatsApp Contact', 'type' => 'string'],
             ['key' => 'brand_tagline', 'value' => 'Electronics, Appliances & Express Delivery', 'group' => 'general', 'label' => 'Brand Tagline / Slogan', 'type' => 'string'],

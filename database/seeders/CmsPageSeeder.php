@@ -76,7 +76,7 @@ class CmsPageSeeder extends Seeder
                 'slug' => 'contact-us',
                 'meta_title' => 'Contact Us - OneStall',
                 'meta_description' => 'Contact details and main registered office address of OneStall Marketplace (Lucknow, Uttar Pradesh).',
-                'content' => "Get in touch with OneStall.\n\nRegistered Corporate Entity:\nANYURVA AYURVEDA PRIVATE LIMITED (CIN: U21003UP2024PTC205462)\n\nMain Center & Registered Office:\n569/153 KHA, Barigawan, KP Road, 32 BN PAC,\nLucknow - 226023, Uttar Pradesh, India\n\nSupport Email: support@onestallcargo.com\nHelpline: +91 73764 90981",
+                'content' => "Get in touch with OneStall.\n\nRegistered Corporate Entity:\nANYURVA AYURVEDA PRIVATE LIMITED (CIN: U21003UP2024PTC205462)\n\nMain Center & Registered Office:\n569/153 KHA, Barigawan, KP Road, 32 BN PAC,\nLucknow - 226023, Uttar Pradesh, India\n\nSupport Email: support@onestall.in\nHelpline: +91 73764 90981",
                 'is_active' => true,
             ],
         ];
