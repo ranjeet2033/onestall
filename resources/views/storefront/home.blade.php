@@ -505,8 +505,51 @@
         </div>
     </section>
 
-    <!-- 9. Recommended Electronics Products Grid -->
-    <section class="max-w-[1520px] 2xl:max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
+    <!-- 9. Recommended Products Grid with Infinite Scroll -->
+    <section class="max-w-[1520px] 2xl:max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10"
+             x-data="{
+                 page: 1,
+                 hasMore: true,
+                 isLoading: false,
+                 excludeIds: @json($recommendedProducts->pluck('id')->values()),
+                 endpoint: '{{ route('home.products.more') }}',
+                 init() {
+                     const observer = new IntersectionObserver((entries) => {
+                         entries.forEach((entry) => {
+                             if (entry.isIntersecting && this.hasMore && !this.isLoading) {
+                                 this.loadMore();
+                             }
+                         });
+                     }, { rootMargin: '300px 0px' });
+                     if (this.$refs.sentinel) {
+                         observer.observe(this.$refs.sentinel);
+                     }
+                 },
+                 async loadMore() {
+                     if (!this.hasMore || this.isLoading) return;
+                     this.isLoading = true;
+                     try {
+                         const params = new URLSearchParams({
+                             page: String(this.page),
+                             exclude: this.excludeIds.join(','),
+                         });
+                         const res = await fetch(`${this.endpoint}?${params.toString()}`, {
+                             headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+                         });
+                         if (!res.ok) throw new Error('Failed to load products');
+                         const data = await res.json();
+                         if (data.html && data.html.trim() !== '') {
+                             this.$refs.grid.insertAdjacentHTML('beforeend', data.html);
+                         }
+                         this.hasMore = Boolean(data.has_more);
+                         this.page = Number(data.next_page || (this.page + 1));
+                     } catch (e) {
+                         console.error(e);
+                     } finally {
+                         this.isLoading = false;
+                     }
+                 }
+             }">
         <div class="flex items-center justify-between mb-4">
             <div>
                 <span class="text-[10px] font-black uppercase tracking-wider text-slate-400">Personalized Selection</span>
@@ -517,10 +560,33 @@
             </a>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 gap-3 sm:gap-5">
+        <div x-ref="grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 gap-3 sm:gap-5">
             @foreach($recommendedProducts as $prod)
                 <x-product-card :product="$prod" />
             @endforeach
+        </div>
+
+        <!-- Infinite Scroll Sentinel & Loading State -->
+        <div x-ref="sentinel" class="mt-8 flex flex-col items-center justify-center py-4">
+            <template x-if="isLoading">
+                <div class="flex items-center space-x-2 text-xs font-bold text-slate-500">
+                    <svg class="w-4 h-4 animate-spin text-blue-600" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+                    </svg>
+                    <span>Loading more products...</span>
+                </div>
+            </template>
+
+            <template x-if="!isLoading && hasMore">
+                <button type="button" @click="loadMore()" class="px-5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 shadow-2xs transition cursor-pointer">
+                    Load More Products
+                </button>
+            </template>
+
+            <template x-if="!isLoading && !hasMore">
+                <p class="text-xs font-semibold text-slate-400">You've reached the end of the catalog.</p>
+            </template>
         </div>
     </section>
 

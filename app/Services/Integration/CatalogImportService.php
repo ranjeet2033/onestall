@@ -5,15 +5,19 @@ declare(strict_types=1);
 namespace App\Services\Integration;
 
 use App\Enums\InventoryLocationType;
+use App\Enums\MediaType;
 use App\Enums\ProductStatus;
+use App\Enums\SellingChannel;
 use App\Models\CatalogImport;
 use App\Models\Category;
 use App\Models\Inventory;
 use App\Models\InventoryLocation;
 use App\Models\Product;
+use App\Models\ProductMedia;
 use App\Models\ProductVariant;
 use App\Models\Store;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
@@ -26,10 +30,10 @@ class CatalogImportService
      */
     public function generateTemplateCsv(): string
     {
-        $headers = ['sku', 'title', 'category', 'selling_price', 'mrp', 'quantity', 'weight_grams', 'barcode', 'description'];
+        $headers = ['sku', 'title', 'category', 'selling_price', 'mrp', 'quantity', 'weight_grams', 'barcode', 'description', 'image_url'];
         $sampleRows = [
-            ['SKU-SHIRT-01', 'Classic Linen Casual Shirt', 'Apparel', '1299.00', '1999.00', '25', '450', '8901234567890', 'Premium breathable linen fabric'],
-            ['SKU-TEA-02', 'Organic Darjeeling Green Tea 250g', 'Groceries', '349.00', '450.00', '50', '250', '8901234567891', 'Fresh first-flush Darjeeling green tea'],
+            ['SKU-SHIRT-01', 'Classic Linen Casual Shirt', 'Apparel', '1299.00', '1999.00', '25', '450', '8901234567890', 'Premium breathable linen fabric', 'https://example.com/images/shirt.jpg'],
+            ['SKU-TEA-02', 'Organic Darjeeling Green Tea 250g', 'Groceries', '349.00', '450.00', '50', '250', '8901234567891', 'Fresh first-flush Darjeeling green tea', 'https://example.com/images/tea.jpg'],
         ];
 
         $handle = fopen('php://temp', 'r+');
@@ -164,6 +168,8 @@ class CatalogImportService
             $qty = (int) ($this->getMappedValue($row, $mapping, 'quantity') ?: 0);
             $weight = (int) ($this->getMappedValue($row, $mapping, 'weight_grams') ?: 500);
             $description = (string) ($this->getMappedValue($row, $mapping, 'description') ?: '');
+            $imageUrls = $this->extractImageUrls($row, $mapping);
+            $variantName = $this->extractVariantName($row);
 
             // Validation checks
             if (empty($title)) {
@@ -190,7 +196,7 @@ class CatalogImportService
             }
 
             try {
-                DB::transaction(function () use ($seller, $title, $categoryName, $description, $sku, $sellingPrice, $mrp, $weight, $qty, $inventoryLocation) {
+                DB::transaction(function () use ($seller, $title, $categoryName, $description, $sku, $sellingPrice, $mrp, $weight, $qty, $inventoryLocation, $imageUrls, $variantName) {
                     // Category resolution
                     $category = Category::firstOrCreate(
                         ['name' => $categoryName],
@@ -202,32 +208,69 @@ class CatalogImportService
                     );
 
                     // Product resolution
-                    $productSlug = Str::slug($title);
-                    if (Product::where('slug', $productSlug)->exists()) {
-                        $productSlug .= '-' . Str::random(4);
-                    }
+                    $existingProduct = Product::where('seller_id', $seller->id)
+                        ->where('title', $title)
+                        ->first();
 
-                    $product = Product::updateOrCreate(
-                        ['seller_id' => $seller->id, 'title' => $title],
-                        [
+                    if ($existingProduct) {
+                        $updates = ['status' => ProductStatus::ACTIVE];
+                        if ($categoryName !== 'General') {
+                            $updates['category_id'] = $category->id;
+                        }
+                        if (trim($description) !== '') {
+                            $updates['description'] = $description;
+                        }
+                        $existingProduct->update($updates);
+                        $product = $existingProduct;
+                    } else {
+                        $productSlug = Str::slug($title);
+                        if (Product::where('slug', $productSlug)->exists()) {
+                            $productSlug .= '-' . Str::random(4);
+                        }
+
+                        $product = Product::create([
+                            'seller_id' => $seller->id,
+                            'title' => $title,
                             'category_id' => $category->id,
                             'slug' => $productSlug,
                             'description' => $description,
                             'status' => ProductStatus::ACTIVE,
-                        ]
-                    );
+                            'selling_channel' => $seller->selling_channel ?? SellingChannel::BOTH,
+                        ]);
+                    }
 
                     // Variant resolution
+                    $hasDefaultVariant = $product->variants()->where('is_default', true)->exists();
                     $variant = ProductVariant::updateOrCreate(
                         ['product_id' => $product->id, 'sku' => $sku],
                         [
-                            'name' => 'Standard',
+                            'name' => $variantName,
                             'selling_price' => $sellingPrice,
                             'mrp' => $mrp,
                             'weight_grams' => $weight,
                             'is_active' => true,
                         ]
                     );
+                    if (!$hasDefaultVariant && !$variant->is_default) {
+                        $variant->update(['is_default' => true]);
+                    }
+
+                    // Product images resolution
+                    if (!empty($imageUrls)) {
+                        $existingPaths = $product->media()->pluck('path')->all();
+                        $sortOrder = (int) ($product->media()->max('sort_order') ?? -1) + 1;
+                        foreach ($imageUrls as $url) {
+                            if (!in_array($url, $existingPaths, true)) {
+                                ProductMedia::create([
+                                    'product_id' => $product->id,
+                                    'type' => MediaType::IMAGE,
+                                    'path' => $url,
+                                    'sort_order' => $sortOrder++,
+                                ]);
+                                $existingPaths[] = $url;
+                            }
+                        }
+                    }
 
                     // Stock inventory assignment
                     Inventory::updateOrCreate(
@@ -256,6 +299,12 @@ class CatalogImportService
             'failed_rows' => $failedCount,
             'errors' => array_slice($errors, 0, 50),
         ]);
+
+        if ($importedCount > 0 && !$isDryRun) {
+            Cache::forget('storefront.deals_8');
+            Cache::forget('storefront.bestsellers_8');
+            Cache::forget('storefront.recommended_12');
+        }
 
         return [
             'success' => $importedCount > 0,
@@ -292,7 +341,7 @@ class CatalogImportService
     {
         $mapping = [];
         $candidates = [
-            'sku' => ['sku', 'item_code', 'code', 'product_sku', 'barcode'],
+            'sku' => ['sku', 'sku_id', 'item_code', 'code', 'product_sku', 'barcode'],
             'title' => ['title', 'name', 'product_name', 'item_name', 'product'],
             'category' => ['category', 'category_name', 'cat', 'department'],
             'selling_price' => ['selling_price', 'price', 'sale_price', 'unit_price', 'rate'],
@@ -300,6 +349,7 @@ class CatalogImportService
             'quantity' => ['quantity', 'qty', 'stock', 'stock_quantity', 'inventory', 'balance'],
             'weight_grams' => ['weight_grams', 'weight', 'weight_g', 'grams'],
             'description' => ['description', 'desc', 'short_description', 'details'],
+            'image_url' => ['image_url', 'image', 'image_1', 'img', 'img_url', 'photo', 'thumbnail', 'main_image', 'picture'],
         ];
 
         foreach ($candidates as $field => $matches) {
@@ -319,5 +369,55 @@ class CatalogImportService
     {
         $mappedHeader = $mapping[$field] ?? $field;
         return $row[$mappedHeader] ?? $row[$field] ?? null;
+    }
+
+    /**
+     * Extract and deduplicate image URLs from the mapped image column and any Image 1..Image 10 columns.
+     *
+     * @return array<int, string>
+     */
+    protected function extractImageUrls(array $row, array $mapping): array
+    {
+        $urls = [];
+        $mappedRaw = (string) ($this->getMappedValue($row, $mapping, 'image_url') ?: '');
+        if (trim($mappedRaw) !== '') {
+            foreach (preg_split('/[\r\n,|]+/', $mappedRaw) ?: [] as $part) {
+                $candidate = trim($part);
+                if (filter_var($candidate, FILTER_VALIDATE_URL)) {
+                    $urls[] = $candidate;
+                }
+            }
+        }
+
+        // Also collect numbered image columns (e.g., Image 1..Image 10 or image_1..image_10) if present
+        foreach ($row as $header => $value) {
+            if (preg_match('/^image[\s_-]*\d+$/i', trim((string) $header))) {
+                $candidate = trim((string) $value);
+                if (filter_var($candidate, FILTER_VALIDATE_URL)) {
+                    $urls[] = $candidate;
+                }
+            }
+        }
+
+        return array_values(array_unique($urls));
+    }
+
+    /**
+     * Build a human-readable variant name from Size/Colour columns when available.
+     */
+    protected function extractVariantName(array $row): string
+    {
+        $parts = [];
+        foreach ($row as $header => $value) {
+            $clean = strtolower(trim(str_replace([' ', '-'], '_', (string) $header)));
+            if (in_array($clean, ['colour', 'color', 'size', 'variant', 'variant_name'], true)) {
+                $val = trim((string) $value);
+                if ($val !== '') {
+                    $parts[] = $val;
+                }
+            }
+        }
+
+        return !empty($parts) ? implode(' / ', $parts) : 'Standard';
     }
 }

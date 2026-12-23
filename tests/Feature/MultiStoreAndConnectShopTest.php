@@ -381,6 +381,78 @@ class MultiStoreAndConnectShopTest extends TestCase
         ]);
     }
 
+    public function test_csv_import_maps_and_saves_product_images_and_preserves_variant_description(): void
+    {
+        Storage::fake('local');
+        Queue::fake();
+
+        $this->actingAs($this->sellerUser);
+
+        $csvContent = "Name,Sku Id,Selling Price,MRP,Quantity,Size,Colour,Description,Image 1,Image 2\n"
+            . "Red Track Suit,TS-RED-XL,1099,2099,8,XL,Red,Premium track suit,https://cdn.example.com/1.jpg,https://cdn.example.com/2.jpg\n"
+            . "Red Track Suit,TS-RED-M,1099,2199,9,M,,,https://cdn.example.com/1.jpg,https://cdn.example.com/2.jpg\n";
+
+        $file = UploadedFile::fake()->createWithContent('catalogue.csv', $csvContent);
+
+        $response = $this->post(route('seller.connections.csv.upload'), [
+            'store_id' => $this->store1->id,
+            'csv_file' => $file,
+        ]);
+
+        $response->assertOk();
+        $response->assertSee('Product Image URL');
+
+        $import = CatalogImport::where('store_id', $this->store1->id)->latest('id')->first();
+        $this->assertNotNull($import);
+        $this->assertEquals('Image 1', $import->column_mapping['image_url'] ?? null);
+
+        $result = $this->importService->processImport($import, null, false);
+        $this->assertTrue($result['success']);
+        $this->assertEquals(2, $result['imported']);
+
+        $product = \App\Models\Product::where('seller_id', $this->seller->id)
+            ->where('title', 'Red Track Suit')
+            ->first();
+        $this->assertNotNull($product);
+        $this->assertEquals('Premium track suit', $product->description);
+        $this->assertCount(2, $product->media);
+        $this->assertEquals('https://cdn.example.com/1.jpg', $product->media[0]->path);
+        $this->assertEquals('https://cdn.example.com/2.jpg', $product->media[1]->path);
+
+        $this->assertDatabaseHas('product_variants', [
+            'product_id' => $product->id,
+            'sku' => 'TS-RED-XL',
+            'name' => 'XL / Red',
+            'is_default' => 1,
+        ]);
+        $this->assertDatabaseHas('product_variants', [
+            'product_id' => $product->id,
+            'sku' => 'TS-RED-M',
+            'name' => 'M',
+        ]);
+
+        // Verify public storefront pages show the imported product & image
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('Red Track Suit')
+            ->assertSee('https://cdn.example.com/1.jpg');
+
+        $this->get(route('category.show', 'general'))
+            ->assertOk()
+            ->assertSee('Red Track Suit')
+            ->assertSee('https://cdn.example.com/1.jpg');
+
+        $this->get(route('search', ['q' => 'Red Track Suit']))
+            ->assertOk()
+            ->assertSee('Red Track Suit')
+            ->assertSee('https://cdn.example.com/1.jpg');
+
+        $this->get(route('product.show', $product->slug))
+            ->assertOk()
+            ->assertSee('Red Track Suit')
+            ->assertSee('https://cdn.example.com/1.jpg');
+    }
+
     public function test_woocommerce_connect_test_and_product_sync(): void
     {
         Queue::fake();

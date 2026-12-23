@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Storefront;
 
 use App\Http\Controllers\Controller;
+use App\Models\Product;
 use App\Services\Storefront\CartService;
 use App\Services\Storefront\LocationService;
 use App\Services\Storefront\StorefrontService;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class HomeController extends Controller
@@ -55,6 +57,39 @@ class HomeController extends Controller
             'deliveryRadius' => setting('default_delivery_radius_km', 8.00),
             'currencySymbol' => setting('currency_symbol', '₹'),
             'freeDeliveryThreshold' => setting('free_delivery_threshold', 499.00),
+        ]);
+    }
+
+    /**
+     * Infinite-scroll JSON endpoint for homepage products.
+     */
+    public function loadMoreProducts(Request $request): JsonResponse
+    {
+        $perPage = 12;
+        $excludeIds = array_values(array_filter(
+            array_map('intval', explode(',', (string) $request->input('exclude', ''))),
+            fn (int $id) => $id > 0
+        ));
+
+        $query = Product::active()
+            ->ecommerceEligible()
+            ->with(['media', 'defaultVariant', 'variants', 'brand', 'seller', 'category'])
+            ->latest('id');
+
+        if (!empty($excludeIds)) {
+            $query->whereNotIn('id', $excludeIds);
+        }
+
+        $paginator = $query->paginate($perPage);
+        $html = view('storefront.partials.home-product-cards', [
+            'products' => $paginator->items(),
+        ])->render();
+
+        return response()->json([
+            'html' => $html,
+            'has_more' => $paginator->hasMorePages(),
+            'next_page' => $paginator->currentPage() + 1,
+            'total' => $paginator->total(),
         ]);
     }
 }

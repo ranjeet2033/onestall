@@ -26,6 +26,7 @@ Route::get('/healthz', [\App\Http\Controllers\HealthCheckController::class, 'che
 
 // Storefront Home
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/home/products', [HomeController::class, 'loadMoreProducts'])->name('home.products.more');
 
 // Quick Commerce Hyperlocal Discovery Portal
 Route::get('/quick', [\App\Http\Controllers\Storefront\QuickCommerceController::class, 'index'])->name('quick.index');
