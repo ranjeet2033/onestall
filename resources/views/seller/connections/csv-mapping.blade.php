@@ -36,7 +36,6 @@
                         'quantity' => ['label' => 'Stock Quantity', 'required' => false],
                         'weight_grams' => ['label' => 'Weight (Grams)', 'required' => false],
                         'description' => ['label' => 'Description', 'required' => false],
-                        'image_url' => ['label' => 'Product Image URL', 'required' => false],
                     ];
                 @endphp
 
