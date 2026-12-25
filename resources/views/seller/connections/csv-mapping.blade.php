@@ -31,11 +31,16 @@
                         'sku' => ['label' => 'SKU / Barcode', 'required' => false],
                         'title' => ['label' => 'Product Title', 'required' => true],
                         'category' => ['label' => 'Category', 'required' => false],
+                        'brand' => ['label' => 'Brand', 'required' => false],
                         'selling_price' => ['label' => 'Selling Price (₹)', 'required' => true],
                         'mrp' => ['label' => 'MRP (₹)', 'required' => false],
+                        'cost_price' => ['label' => 'Cost Price (₹)', 'required' => false],
                         'quantity' => ['label' => 'Stock Quantity', 'required' => false],
-                        'weight_grams' => ['label' => 'Weight (Grams)', 'required' => false],
+                        'weight_grams' => ['label' => 'Weight (Grams / Kg)', 'required' => false],
+                        'tax_percent' => ['label' => 'GST / Tax (%)', 'required' => false],
+                        'hsn_code' => ['label' => 'HSN Code', 'required' => false],
                         'description' => ['label' => 'Description', 'required' => false],
+                        'image_url' => ['label' => 'Product Image URL', 'required' => false],
                     ];
                 @endphp
 
