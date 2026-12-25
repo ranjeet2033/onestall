@@ -510,8 +510,15 @@
     <div class="p-4 sm:p-8 rounded-2xl sm:rounded-3xl bg-white border border-slate-200/80 shadow-xs space-y-4 sm:space-y-6">
         <div>
             <h2 class="text-base sm:text-lg font-black text-slate-900">Product Overview</h2>
-            <div class="mt-2.5 text-xs sm:text-sm text-slate-600 leading-relaxed prose max-w-none">
-                {!! nl2br(e($product->description ?: $product->short_desc)) !!}
+            @php
+                $rawDesc = (string) ($product->description ?: $product->short_desc ?? '');
+                $hasHtml = $rawDesc !== strip_tags($rawDesc);
+                $safeDesc = $hasHtml
+                    ? strip_tags($rawDesc, '<p><br><ul><ol><li><b><strong><i><em><u><h3><h4><h5><span>')
+                    : nl2br(e($rawDesc));
+            @endphp
+            <div class="mt-2.5 text-xs sm:text-sm text-slate-600 leading-relaxed prose max-w-none [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-1.5 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:space-y-1.5 [&_b]:text-slate-900 [&_strong]:text-slate-900">
+                {!! $safeDesc !!}
             </div>
         </div>
 
