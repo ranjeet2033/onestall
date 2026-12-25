@@ -8,6 +8,7 @@ Route::get('/health', [\App\Http\Controllers\HealthCheckController::class, 'chec
 
 // Storefront Mobile App & External Catalogue Endpoints
 Route::get('/home', [StorefrontApiController::class, 'home'])->name('api.storefront.home');
+Route::get('/banners', [StorefrontApiController::class, 'banners'])->name('api.storefront.banners');
 Route::get('/categories', [StorefrontApiController::class, 'categories'])->name('api.storefront.categories');
 Route::get('/brands', [StorefrontApiController::class, 'brands'])->name('api.storefront.brands');
 Route::get('/products', [StorefrontApiController::class, 'products'])->name('api.storefront.products');
@@ -29,6 +30,17 @@ Route::get('/recommendations/personalized', function (\Illuminate\Http\Request $
 
 // Quick Commerce Hyperlocal Store Discovery
 Route::get('/quick/stores', [\App\Http\Controllers\Storefront\QuickCommerceController::class, 'nearbyStoresApi'])->name('api.quick.stores');
+
+// Public Pages & Storefront Discovery (CMS Pages, Stores Directory, Campaigns, Contact, Pincode)
+Route::get('/pages', [\App\Http\Controllers\Api\V1\PublicPageApiController::class, 'pages'])->name('api.public.pages');
+Route::get('/pages/{slug}', [\App\Http\Controllers\Api\V1\PublicPageApiController::class, 'pageDetail'])->name('api.public.pages.detail');
+Route::get('/stores', [\App\Http\Controllers\Api\V1\PublicPageApiController::class, 'stores'])->name('api.public.stores');
+Route::get('/stores/{slug}', [\App\Http\Controllers\Api\V1\PublicPageApiController::class, 'storeDetail'])->name('api.public.stores.detail');
+Route::get('/campaigns', [\App\Http\Controllers\Api\V1\PublicPageApiController::class, 'campaigns'])->name('api.public.campaigns');
+Route::get('/contact', [\App\Http\Controllers\Api\V1\PublicPageApiController::class, 'contactInfo'])->name('api.public.contact.info');
+Route::post('/contact', [\App\Http\Controllers\Api\V1\PublicPageApiController::class, 'submitContact'])->name('api.public.contact.submit');
+Route::post('/sell-on-onestall/inquiry', [\App\Http\Controllers\Api\V1\PublicPageApiController::class, 'sellOnAllzoneInquiry'])->name('api.public.sell_inquiry');
+Route::get('/pincode/{pincode}', [\App\Http\Controllers\Api\V1\PublicPageApiController::class, 'checkPincode'])->name('api.public.pincode');
 
 // OneStall Cargo & Shiprocket Logistics Webhook Receivers
 Route::post('/cargo/webhook', [\App\Http\Controllers\Api\CargoWebhookController::class, 'handle'])->name('cargo.webhook');
@@ -60,6 +72,8 @@ Route::middleware('auth:sanctum')->group(function () {
 Route::prefix('customer')->group(function () {
     Route::post('/register', [\App\Http\Controllers\Api\V1\CustomerApiController::class, 'register'])->name('api.customer.register');
     Route::post('/login', [\App\Http\Controllers\Api\V1\CustomerApiController::class, 'login'])->name('api.customer.login');
+    Route::post('/forgot-password', [\App\Http\Controllers\Api\V1\CustomerApiController::class, 'forgotPassword'])->name('api.customer.forgot_password');
+    Route::post('/reset-password', [\App\Http\Controllers\Api\V1\CustomerApiController::class, 'resetPassword'])->name('api.customer.reset_password');
 
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('/logout', [\App\Http\Controllers\Api\V1\CustomerApiController::class, 'logout'])->name('api.customer.logout');
@@ -74,15 +88,20 @@ Route::prefix('customer')->group(function () {
         Route::post('/cart/add', [\App\Http\Controllers\Api\V1\CustomerApiController::class, 'addToCart'])->name('api.customer.cart.add');
         Route::put('/cart/update', [\App\Http\Controllers\Api\V1\CustomerApiController::class, 'updateCartItem'])->name('api.customer.cart.update');
         Route::delete('/cart/items/{itemId}', [\App\Http\Controllers\Api\V1\CustomerApiController::class, 'removeCartItem'])->name('api.customer.cart.remove');
+        Route::post('/cart/coupon/apply', [\App\Http\Controllers\Api\V1\CustomerApiController::class, 'applyCoupon'])->name('api.customer.cart.coupon.apply');
+        Route::post('/cart/coupon/remove', [\App\Http\Controllers\Api\V1\CustomerApiController::class, 'removeCoupon'])->name('api.customer.cart.coupon.remove');
         Route::get('/wishlist', [\App\Http\Controllers\Api\V1\CustomerApiController::class, 'wishlist'])->name('api.customer.wishlist');
         Route::post('/wishlist/toggle', [\App\Http\Controllers\Api\V1\CustomerApiController::class, 'toggleWishlist'])->name('api.customer.wishlist.toggle');
         Route::get('/checkout/summary', [\App\Http\Controllers\Api\V1\CustomerApiController::class, 'checkoutSummary'])->name('api.customer.checkout.summary');
         Route::post('/checkout/place-order', [\App\Http\Controllers\Api\V1\CustomerApiController::class, 'placeOrder'])->name('api.customer.checkout.place_order');
+        Route::get('/checkout/reconcile/{idempotencyKey}', [\App\Http\Controllers\Api\V1\CustomerApiController::class, 'reconcileCheckout'])->name('api.customer.checkout.reconcile');
+        Route::post('/payments/verify', [\App\Http\Controllers\Api\V1\CustomerApiController::class, 'verifyPayment'])->name('api.customer.payments.verify');
 
         // Orders & Tracking
         Route::get('/orders', [\App\Http\Controllers\Api\V1\CustomerApiController::class, 'orders'])->name('api.customer.orders');
         Route::get('/orders/{orderNumber}', [\App\Http\Controllers\Api\V1\CustomerApiController::class, 'orderDetail'])->name('api.customer.orders.detail');
         Route::post('/orders/{orderNumber}/cancel', [\App\Http\Controllers\Api\V1\CustomerApiController::class, 'cancelOrder'])->name('api.customer.orders.cancel');
+        Route::post('/orders/{orderNumber}/return', [\App\Http\Controllers\Api\V1\CustomerApiController::class, 'requestReturn'])->name('api.customer.orders.return');
 
         // Notifications
         Route::post('/fcm-token', [\App\Http\Controllers\Api\V1\CustomerApiController::class, 'registerFcmToken'])->name('api.customer.fcm_token');
@@ -118,5 +137,28 @@ Route::prefix('vendor')->group(function () {
 
         // Notifications
         Route::get('/notifications', [\App\Http\Controllers\Api\V1\VendorApiController::class, 'notifications'])->name('api.vendor.notifications');
+    });
+});
+
+// Admin Central Command Mobile App Routes
+Route::prefix('admin')->group(function () {
+    Route::post('/login', [\App\Http\Controllers\Api\V1\AdminApiController::class, 'login'])->name('api.admin.login');
+
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::get('/dashboard', [\App\Http\Controllers\Api\V1\AdminApiController::class, 'dashboard'])->name('api.admin.dashboard');
+        Route::get('/sellers', [\App\Http\Controllers\Api\V1\AdminApiController::class, 'sellers'])->name('api.admin.sellers');
+        Route::post('/sellers/{seller}/status', [\App\Http\Controllers\Api\V1\AdminApiController::class, 'updateSellerStatus'])->name('api.admin.sellers.status');
+        Route::get('/products', [\App\Http\Controllers\Api\V1\AdminApiController::class, 'products'])->name('api.admin.products');
+        Route::post('/products/{product}/status', [\App\Http\Controllers\Api\V1\AdminApiController::class, 'updateProductStatus'])->name('api.admin.products.status');
+        Route::post('/products/{product}/toggle-deal', [\App\Http\Controllers\Api\V1\AdminApiController::class, 'toggleDeal'])->name('api.admin.products.toggle_deal');
+        Route::get('/orders', [\App\Http\Controllers\Api\V1\AdminApiController::class, 'orders'])->name('api.admin.orders');
+        Route::get('/customers', [\App\Http\Controllers\Api\V1\AdminApiController::class, 'customers'])->name('api.admin.customers');
+        Route::get('/coupons', [\App\Http\Controllers\Api\V1\AdminApiController::class, 'coupons'])->name('api.admin.coupons');
+        Route::get('/banners', [\App\Http\Controllers\Api\V1\AdminApiController::class, 'banners'])->name('api.admin.banners');
+        Route::post('/banners', [\App\Http\Controllers\Api\V1\AdminApiController::class, 'storeBanner'])->name('api.admin.banners.store');
+        Route::delete('/banners/{banner}', [\App\Http\Controllers\Api\V1\AdminApiController::class, 'deleteBanner'])->name('api.admin.banners.delete');
+        Route::get('/categories', [\App\Http\Controllers\Api\V1\AdminApiController::class, 'categories'])->name('api.admin.categories');
+        Route::post('/categories', [\App\Http\Controllers\Api\V1\AdminApiController::class, 'storeCategory'])->name('api.admin.categories.store');
+        Route::delete('/categories/{category}', [\App\Http\Controllers\Api\V1\AdminApiController::class, 'deleteCategory'])->name('api.admin.categories.delete');
     });
 });

@@ -25,8 +25,20 @@ class StorefrontApiController extends ApiController
      */
     public function config(): JsonResponse
     {
+        $logoSetting = setting('logo');
+        $logoUrl = $logoSetting
+            ? (str_starts_with((string) $logoSetting, 'http') ? $logoSetting : asset('storage/' . ltrim((string) $logoSetting, '/')))
+            : asset('images/onestall-logo.jpg');
+
         return $this->success([
             'platform_name' => setting('name', 'OneStall'),
+            'platform_tagline' => setting('brand_tagline', setting('tagline', 'Bharat Ka Apna Shopping App')),
+            'categories_section_title' => setting('categories_section_title', 'Explore Categories'),
+            'deals_section_title' => setting('deals_section_title', 'Trending Deals & Top Offers'),
+            'bestsellers_section_title' => setting('bestsellers_section_title', 'Best Sellers on ' . setting('name', 'OneStall')),
+            'recommended_section_title' => setting('recommended_section_title', 'Recommended for You'),
+            'logo_url' => $logoUrl,
+            'logo_fallback_url' => asset('images/onestall-logo.jpg'),
             'currency' => setting('currency', 'INR'),
             'currency_symbol' => setting('currency_symbol', '₹'),
             'quick_commerce_radius_km' => (float) setting('default_delivery_radius_km', 8.00),
@@ -34,6 +46,41 @@ class StorefrontApiController extends ApiController
             'base_delivery_fee' => (float) setting('base_delivery_fee', 40.00),
             'support_email' => setting('support_email', 'support@onestall.in'),
             'support_phone' => setting('support_phone', '+91 98765 43210'),
+        ]);
+    }
+
+    /**
+     * Active hero & promotional banners endpoint (live from Admin Panel DB).
+     */
+    public function banners(Request $request): JsonResponse
+    {
+        $query = \App\Models\Banner::active()->orderBy('sort')->orderByDesc('id');
+
+        if ($position = $request->query('position')) {
+            $query->where('position', $position);
+        }
+
+        $all = $query->get()->map(fn ($b) => [
+            'id' => $b->id,
+            'title' => $b->title,
+            'subtitle' => $b->position_label ?? null,
+            'position' => $b->position,
+            'image_url' => $b->image_url,
+            'link_url' => $b->link,
+            'sort' => (int) $b->sort,
+        ])->values();
+
+        $heroBanners = $all->filter(fn ($b) => in_array($b['position'], ['home_hero', 'hero_carousel', 'top_slider', 'hero'], true))->values();
+        if ($heroBanners->isEmpty()) {
+            $heroBanners = $all->take(5)->values();
+        }
+
+        $promoBanners = $all->filter(fn ($b) => in_array($b['position'], ['home_sub', 'homepage_strip', 'promo_strip', 'deal_banner'], true))->values();
+
+        return $this->success([
+            'hero_banners' => $heroBanners,
+            'promo_banners' => $promoBanners,
+            'all_banners' => $all,
         ]);
     }
 
@@ -57,26 +104,36 @@ class StorefrontApiController extends ApiController
             'link_url' => $b->link,
         ]);
 
-        $categories = Category::whereNull('parent_id')
-            ->where('is_active', true)
-            ->orderBy('sort_order')
+        $categories = $this->storefrontService->getCategories()
             ->take(12)
-            ->get()
             ->map(fn ($c) => [
                 'id' => $c->id,
                 'name' => $c->name,
                 'slug' => $c->slug,
                 'image_url' => $c->image_url,
-            ]);
+                'products_count' => (int) ($c->products_count ?? 0),
+            ])
+            ->values();
 
-        $deals = $this->storefrontService->getDealsProducts(8)->map(fn ($p) => $this->transformProductCard($p));
+        $dealsRaw = $this->storefrontService->getDealsProducts(8);
+        $deals = $dealsRaw->map(fn ($p) => $this->transformProductCard($p));
         $bestSellers = $this->storefrontService->getBestSellers(8)->map(fn ($p) => $this->transformProductCard($p));
         $recommended = $this->storefrontService->getRecommendedProducts(8)->map(fn ($p) => $this->transformProductCard($p));
+        $activeCampaign = \App\Models\Campaign::active()->orderBy('ends_at')->first();
+        $megaSale = $this->storefrontService->getMegaSaleData($dealsRaw);
 
         return $this->success([
             'hero_banners' => $heroBanners,
             'promo_banners' => $promoBanners,
             'categories' => $categories,
+            'active_campaign' => $activeCampaign ? [
+                'id' => $activeCampaign->id,
+                'name' => $activeCampaign->name,
+                'slug' => $activeCampaign->slug,
+                'type_label' => $activeCampaign->type_label,
+                'ends_at' => $activeCampaign->ends_at?->toIso8601String(),
+            ] : null,
+            'mega_sale' => $megaSale,
             'deals' => $deals,
             'best_sellers' => $bestSellers,
             'recommended' => $recommended,
@@ -84,29 +141,26 @@ class StorefrontApiController extends ApiController
     }
 
     /**
-     * Categories tree listing.
+     * Categories tree listing (live with parent + subcategory + grandchild active product counts).
      */
     public function categories(): JsonResponse
     {
-        $tree = Category::whereNull('parent_id')
-            ->where('is_active', true)
-            ->with(['children' => fn ($q) => $q->where('is_active', true)->orderBy('sort_order')])
-            ->withCount(['products' => fn ($q) => $q->where('status', ProductStatus::ACTIVE)])
-            ->orderBy('sort_order')
-            ->get()
+        $tree = $this->storefrontService->getCategories()
             ->map(fn ($cat) => [
                 'id' => $cat->id,
                 'name' => $cat->name,
                 'slug' => $cat->slug,
                 'image_url' => $cat->image_url,
-                'products_count' => $cat->products_count,
+                'products_count' => (int) ($cat->products_count ?? 0),
                 'subcategories' => $cat->children->map(fn ($child) => [
                     'id' => $child->id,
                     'name' => $child->name,
                     'slug' => $child->slug,
                     'image_url' => $child->image_url,
-                ]),
-            ]);
+                    'products_count' => (int) ($child->products_count ?? 0),
+                ])->values(),
+            ])
+            ->values();
 
         return $this->success($tree);
     }
@@ -163,7 +217,11 @@ class StorefrontApiController extends ApiController
         if ($catId = $request->input('category_id')) {
             $query->where('category_id', (int) $catId);
         } elseif ($catSlug = $request->input('category')) {
-            $query->whereHas('category', fn ($q) => $q->where('slug', $catSlug));
+            $query->whereHas('category', function ($q) use ($catSlug) {
+                $q->where('slug', $catSlug)
+                    ->orWhereHas('parent', fn ($pq) => $pq->where('slug', $catSlug)
+                        ->orWhereHas('parent', fn ($gpq) => $gpq->where('slug', $catSlug)));
+            });
         }
 
         // Brand filter (slug or id)
@@ -261,7 +319,7 @@ class StorefrontApiController extends ApiController
 
         $reviews = $product->reviews;
         $totalReviews = $reviews->count();
-        $avgRating = $totalReviews > 0 ? (float) round($reviews->avg('rating'), 1) : 4.5;
+        $avgRating = $totalReviews > 0 ? (float) round($reviews->avg('rating'), 1) : 0.0;
 
         // Transform variants
         $variants = $product->variants->map(function ($v) {
@@ -344,10 +402,12 @@ class StorefrontApiController extends ApiController
                 ] : null,
             ] : null,
             'seller' => [
-                'name' => 'OneStall Verified Partner',
+                'name' => $product->seller?->business_name ?? 'OneStall Partner',
+                'store_name' => $product->seller?->stores?->first()?->name,
+                'store_slug' => $product->seller?->stores?->first()?->slug,
                 'fulfilled_by' => setting('name', 'OneStall'),
-                'is_verified' => true,
-                'badge' => 'OneStall Assured',
+                'is_verified' => $product->seller?->status?->value === 'approved' || $product->seller?->status === 'approved',
+                'badge' => ($product->seller?->status?->value === 'approved' || $product->seller?->status === 'approved') ? 'OneStall Assured' : null,
             ],
             'gallery' => $gallery,
             'variants' => $variants,

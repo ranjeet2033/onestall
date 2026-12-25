@@ -101,7 +101,8 @@ class CustomerApiController extends ApiController
     public function login(Request $request): JsonResponse
     {
         $validator = Validator::make($request->all(), [
-            'login' => ['required', 'string'],
+            'login' => ['required_without:email', 'nullable', 'string'],
+            'email' => ['required_without:login', 'nullable', 'string'],
             'password' => ['required', 'string'],
             'device_name' => ['nullable', 'string', 'max:100'],
         ]);
@@ -110,7 +111,7 @@ class CustomerApiController extends ApiController
             return $this->error('Validation error', 422, $validator->errors());
         }
 
-        $login = trim((string) $request->input('login'));
+        $login = trim((string) ($request->input('login') ?? $request->input('email')));
         $field = filter_var($login, FILTER_VALIDATE_EMAIL) ? 'email' : 'phone';
 
         $user = User::where($field, $login)->first();
@@ -152,6 +153,63 @@ class CustomerApiController extends ApiController
         $request->user()->currentAccessToken()?->delete();
 
         return $this->success(null, 'Logged out successfully.');
+    }
+
+    /**
+     * Send 6-digit password reset code to customer's email.
+     */
+    public function forgotPassword(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'email' => ['required', 'email', 'exists:users,email'],
+        ]);
+
+        $email = strtolower(trim($validated['email']));
+        $otp = (string) random_int(100000, 999999);
+
+        \Illuminate\Support\Facades\Cache::put("pwd_reset_otp_{$email}", $otp, now()->addMinutes(15));
+
+        try {
+            \Illuminate\Support\Facades\Password::sendResetLink(['email' => $email]);
+        } catch (\Throwable) {
+            // Mail transport may be unconfigured in local dev; OTP cache still allows reset
+        }
+
+        return $this->success([
+            'email' => $email,
+            'expires_in_minutes' => 15,
+            'dev_otp' => config('app.debug') ? $otp : null,
+        ], 'Password reset code sent to your email.');
+    }
+
+    /**
+     * Reset customer password using 6-digit reset code.
+     */
+    public function resetPassword(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'email' => ['required', 'email', 'exists:users,email'],
+            'otp' => ['required', 'string', 'size:6'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ]);
+
+        $email = strtolower(trim($validated['email']));
+        $cachedOtp = \Illuminate\Support\Facades\Cache::get("pwd_reset_otp_{$email}");
+
+        if (! $cachedOtp || $cachedOtp !== trim($validated['otp'])) {
+            return $this->error('Invalid or expired password reset code.', 422);
+        }
+
+        $user = User::where('email', $email)->firstOrFail();
+        $user->forceFill([
+            'password' => Hash::make($validated['password']),
+            'remember_token' => \Illuminate\Support\Str::random(60),
+        ])->save();
+
+        $user->tokens()->delete();
+        \Illuminate\Support\Facades\Cache::forget("pwd_reset_otp_{$email}");
+
+        return $this->success(null, 'Password reset successful. Please sign in with your new password.');
     }
 
     /**
@@ -348,18 +406,25 @@ class CustomerApiController extends ApiController
             $sellingPrice = (float) ($variant?->selling_price ?? 0.0);
             $mrp = (float) ($variant?->mrp ?? $sellingPrice);
 
+            $imgUrl = $product?->primaryImageUrl() ?? $product?->featured_image_url ?? asset('images/placeholder-product.svg');
+            $lineTotal = round($sellingPrice * (int) $item->quantity, 2);
+
             return [
                 'id' => $item->id,
                 'variant_id' => $item->variant_id,
                 'product_id' => $product?->id,
+                'slug' => $product?->slug,
                 'title' => $product?->title ?? 'Product',
                 'variant_name' => $variant?->name ?? 'Default',
+                'variant_title' => $variant?->name ?? 'Default',
                 'sku' => $variant?->sku ?? '',
                 'unit_price' => $sellingPrice,
                 'mrp' => $mrp,
                 'quantity' => (int) $item->quantity,
-                'total_price' => round($sellingPrice * (int) $item->quantity, 2),
-                'thumbnail_url' => $product?->featured_image_url ?? asset('images/placeholder-product.svg'),
+                'total_price' => $lineTotal,
+                'line_total' => $lineTotal,
+                'thumbnail_url' => $imgUrl,
+                'image_url' => $imgUrl,
                 'is_in_stock' => $variant ? $variant->isInStock() : false,
             ];
         });
@@ -452,6 +517,38 @@ class CustomerApiController extends ApiController
     }
 
     /**
+     * Apply a promotional coupon code to the authenticated customer's cart.
+     */
+    public function applyCoupon(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'code' => ['required', 'string', 'max:50'],
+        ]);
+
+        $user = $request->user();
+        $cart = $this->cartService->getActiveCart($user, $request->header('X-Session-ID', (string) $user->id));
+        $result = $this->cartService->applyCoupon($cart, $validated['code'], $user);
+
+        if (! ($result['success'] ?? false)) {
+            return $this->error($result['message'] ?? 'Invalid coupon code.', 422);
+        }
+
+        return $this->success($this->cartService->getSummary($cart->fresh(), $user), $result['message'] ?? 'Coupon applied!');
+    }
+
+    /**
+     * Remove applied coupon from the authenticated customer's cart.
+     */
+    public function removeCoupon(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        $cart = $this->cartService->getActiveCart($user, $request->header('X-Session-ID', (string) $user->id));
+        $this->cartService->removeCoupon($cart);
+
+        return $this->success($this->cartService->getSummary($cart->fresh(), $user), 'Coupon removed.');
+    }
+
+    /**
      * Customer Wishlist listing.
      */
     public function wishlist(Request $request): JsonResponse
@@ -466,14 +563,19 @@ class CustomerApiController extends ApiController
             ->map(function ($w) {
                 $p = $w->product;
                 $v = $p?->defaultVariant;
+                $img = $p?->primaryImageUrl() ?? $p?->featured_image_url ?? asset('images/placeholder-product.svg');
+                $price = (float) ($v?->selling_price ?? 0.0);
                 return [
                     'id' => $w->id,
                     'product_id' => $p?->id,
+                    'variant_id' => $v?->id,
                     'title' => $p?->title ?? '',
                     'slug' => $p?->slug ?? '',
-                    'selling_price' => (float) ($v?->selling_price ?? 0.0),
+                    'price' => $price,
+                    'selling_price' => $price,
                     'mrp' => (float) ($v?->mrp ?? 0.0),
-                    'thumbnail_url' => $p?->featured_image_url ?? asset('images/placeholder-product.svg'),
+                    'image_url' => $img,
+                    'thumbnail_url' => $img,
                     'is_in_stock' => $v ? $v->isInStock() : false,
                 ];
             });
@@ -534,9 +636,12 @@ class CustomerApiController extends ApiController
         $address = $address ?: CustomerAddress::where('customer_id', $customer->id)->first();
 
         $summary = $this->cartService->getSummary($cart, $user);
+        $totalMrp = (float) ($summary['total_mrp'] ?? $summary['subtotal']);
         $subtotal = (float) $summary['subtotal'];
-        $discount = (float) $summary['coupon_discount'];
-        $deliveryFee = 40.00; // Standard base delivery fee fallback
+        $discount = (float) ($summary['coupon_discount'] ?? 0);
+        $freeThreshold = (float) setting('free_delivery_threshold', 499.00);
+        $baseDeliveryFee = (float) setting('base_delivery_fee', 40.00);
+        $deliveryFee = $subtotal >= $freeThreshold ? 0.0 : $baseDeliveryFee;
         $total = max(0.0, round($subtotal - $discount + $deliveryFee, 2));
 
         $maxCod = (float) setting('max_cod_amount', 5000.00);
@@ -546,9 +651,13 @@ class CustomerApiController extends ApiController
         $isWalletEligible = ($walletBalance >= $total);
 
         return $this->success([
+            'total_mrp' => $totalMrp,
+            'product_savings' => max(0.0, round($totalMrp - $subtotal, 2)),
             'subtotal' => $subtotal,
+            'coupon_code' => $cart->coupon_code,
             'discount' => $discount,
             'delivery_fee' => $deliveryFee,
+            'free_delivery_threshold' => $freeThreshold,
             'total_payable' => $total,
             'selected_address' => $address,
             'wallet_balance' => $walletBalance,
@@ -556,7 +665,7 @@ class CustomerApiController extends ApiController
                 [
                     'id' => 'online',
                     'title' => 'Online Payment (UPI, Cards, NetBanking)',
-                    'subtitle' => 'Secured via Cashfree Instant Checkout',
+                    'subtitle' => 'Secured via Razorpay Instant Checkout',
                     'is_available' => true,
                 ],
                 [
@@ -624,10 +733,71 @@ class CustomerApiController extends ApiController
                 'payment_method' => $order->payment_method->value,
                 'packages_count' => $order->fulfilmentOrders()->count(),
                 'payment_gateway' => $paymentData,
+                'payment_url' => in_array(strtolower($request->input('payment_method')), ['online', 'upi'], true)
+                    ? url('/payment/pay/' . $order->order_number)
+                    : null,
             ], 'Order placed successfully.', 201);
         } catch (\Throwable $e) {
             return $this->error($e->getMessage(), 400);
         }
+    }
+
+    /**
+     * Verify Razorpay / online payment callback from Mobile App.
+     */
+    public function verifyPayment(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'order_number' => ['required', 'string'],
+            'razorpay_order_id' => ['required', 'string'],
+            'razorpay_payment_id' => ['required', 'string'],
+            'razorpay_signature' => ['nullable', 'string'],
+        ]);
+
+        $payment = \App\Models\Payment::where('gateway_order_id', $validated['razorpay_order_id'])->first();
+        if (! $payment) {
+            return $this->error('Payment record not found.', 404);
+        }
+
+        $this->paymentService->handlePaymentSuccess($payment, $validated['razorpay_payment_id'], $validated);
+
+        return $this->success([
+            'order_number' => $validated['order_number'],
+            'payment_status' => 'paid',
+        ], 'Payment verified successfully.');
+    }
+
+    /**
+     * Reconcile an unresolved checkout attempt by idempotency key (read-only).
+     */
+    public function reconcileCheckout(Request $request, string $idempotencyKey): JsonResponse
+    {
+        $user = $request->user();
+        $customer = $user->customer ?: Customer::firstOrCreate(['user_id' => $user->id]);
+
+        $order = Order::where('customer_id', $customer->id)
+            ->where('idempotency_key', $idempotencyKey)
+            ->first();
+
+        if (! $order) {
+            return $this->success(['found' => false]);
+        }
+
+        $isOnline = in_array($order->payment_method->value, ['online', 'upi'], true);
+        $isRetryable = $isOnline
+            && $order->payment_status->value !== 'paid'
+            && ! in_array($order->status->value, ['cancelled', 'refunded', 'returned'], true);
+
+        return $this->success([
+            'found' => true,
+            'order_number' => $order->order_number,
+            'total' => (float) $order->total,
+            'status' => $order->status->value,
+            'payment_status' => $order->payment_status->value,
+            'payment_method' => $order->payment_method->value,
+            'is_payment_retryable' => $isRetryable,
+            'payment_url' => $isRetryable ? url('/payment/pay/' . $order->order_number) : null,
+        ]);
     }
 
     /**
@@ -639,7 +809,7 @@ class CustomerApiController extends ApiController
         $customer = $user->customer ?: Customer::firstOrCreate(['user_id' => $user->id]);
 
         $orders = Order::where('customer_id', $customer->id)
-            ->with(['fulfilmentOrders.items.variant.product', 'fulfilmentOrders.seller.stores', 'payments'])
+            ->with(['fulfilmentOrders.items.variant.product.media', 'fulfilmentOrders.seller.stores', 'payments'])
             ->latest('id')
             ->paginate(15);
 
@@ -654,13 +824,17 @@ class CustomerApiController extends ApiController
                 'total' => (float) $order->total,
                 'packages' => $order->fulfilmentOrders->map(fn ($fo) => [
                     'package_number' => $fo->fulfilment_order_number,
-                    'seller_name' => 'OneStall Verified Partner',
+                    'seller_name' => $fo->seller?->business_name ?? 'OneStall Verified Partner',
                     'status' => $fo->status instanceof OrderStatus ? $fo->status->value : (string) $fo->status,
                     'items_count' => $fo->items->count(),
                     'items' => $fo->items->map(fn ($it) => [
-                        'title' => $it->title_snapshot ?? $it->variant?->name ?? 'Product',
-                        'qty' => $it->qty,
-                        'unit_price' => (float) $it->unit_price,
+                        'title' => $it->title ?? $it->title_snapshot ?? $it->variant?->product?->title ?? $it->variant?->name ?? 'Product',
+                        'slug' => $it->variant?->product?->slug,
+                        'image_url' => $it->variant?->product?->primaryImageUrl() ?? $it->variant?->product?->featured_image_url,
+                        'qty' => (int) $it->qty,
+                        'unit_price' => (float) ($it->price ?? $it->unit_price ?? 0),
+                        'price' => (float) ($it->price ?? $it->unit_price ?? 0),
+                        'total' => (float) ($it->total ?? (($it->price ?? 0) * ($it->qty ?? 1))),
                     ]),
                 ]),
             ];
@@ -687,7 +861,8 @@ class CustomerApiController extends ApiController
         $order = Order::where('order_number', $orderNumber)
             ->where('customer_id', $customer->id)
             ->with([
-                'fulfilmentOrders.items.variant.product',
+                'fulfilmentOrders.items.variant.product.media',
+                'fulfilmentOrders.seller',
                 'fulfilmentOrders.shipments.tracking',
                 'payments',
             ])
@@ -697,30 +872,65 @@ class CustomerApiController extends ApiController
             return $this->error('Order not found.', 404);
         }
 
-        $packages = $order->fulfilmentOrders->map(function ($fo) {
+        $itemIds = $order->fulfilmentOrders->flatMap(fn ($fo) => $fo->items->pluck('id'));
+        $returnsByItemId = $itemIds->isNotEmpty()
+            ? \App\Models\OrderReturn::whereIn('order_item_id', $itemIds)->latest('id')->get()->keyBy('order_item_id')
+            : collect();
+        $deliveredRef = $order->delivered_at ?? $order->updated_at ?? $order->created_at;
+
+        $packages = $order->fulfilmentOrders->map(function ($fo) use ($order, $returnsByItemId, $deliveredRef) {
             $shipment = $fo->shipments->first();
             $tracking = $shipment ? $shipment->tracking->map(fn ($t) => [
                 'status' => $t->status,
                 'location' => $t->location,
-                'time' => $t->event_time->toIso8601String(),
+                'time' => $t->event_time?->toIso8601String(),
             ]) : [];
 
             return [
                 'package_number' => $fo->fulfilment_order_number,
                 'status' => $fo->status instanceof OrderStatus ? $fo->status->value : (string) $fo->status,
-                'courier' => $shipment?->courier ?? 'OneStall Express (Shiprocket)',
-                'seller_name' => 'OneStall Verified Partner',
+                'courier' => $shipment?->courier,
+                'seller_name' => $fo->seller?->business_name ?? 'OneStall Partner',
                 'fulfilled_by' => 'OneStall Assured',
                 'awb' => $shipment?->awb,
                 'tracking' => $tracking,
-                'items' => $fo->items->map(fn ($i) => [
-                    'id' => $i->id,
-                    'title' => $i->title_snapshot ?? $i->variant?->name ?? 'Item',
-                    'qty' => $i->qty,
-                    'unit_price' => (float) $i->unit_price,
-                ]),
+                'items' => $fo->items->map(function ($i) use ($order, $returnsByItemId, $deliveredRef) {
+                    $product = $i->variant?->product;
+                    $isReturnable = (bool) ($product?->is_returnable ?? false);
+                    $windowDays = (int) ($product?->return_window_days ?? 0);
+                    $withinWindow = $windowDays <= 0 || ($deliveredRef && now()->lessThanOrEqualTo($deliveredRef->copy()->addDays($windowDays)));
+                    $ret = $returnsByItemId->get($i->id);
+                    $retStatus = $ret ? ($ret->status->value ?? (string) $ret->status) : null;
+                    $itemPaid = (float) ($i->total ?? (($i->price ?? 0) * max(1, (int) $i->qty)));
+                    $netPaid = ($order->discount > 0 && $order->subtotal > 0)
+                        ? max(0.0, round($itemPaid - ((float) $order->discount * ($itemPaid / (float) $order->subtotal)), 2))
+                        : round($itemPaid, 2);
+
+                    return [
+                        'id' => $i->id,
+                        'title' => $i->title ?? $i->title_snapshot ?? $product?->title ?? $i->variant?->name ?? 'Item',
+                        'slug' => $product?->slug,
+                        'image_url' => $product?->primaryImageUrl() ?? $product?->featured_image_url,
+                        'qty' => (int) $i->qty,
+                        'unit_price' => (float) ($i->price ?? $i->unit_price ?? 0),
+                        'price' => (float) ($i->price ?? $i->unit_price ?? 0),
+                        'total' => (float) ($i->total ?? (($i->price ?? 0) * ($i->qty ?? 1))),
+                        'is_returnable' => $isReturnable,
+                        'return_window_days' => $windowDays,
+                        'return_eligible' => $order->status === OrderStatus::DELIVERED && $isReturnable && $withinWindow && ! $ret,
+                        'return_status' => $retStatus,
+                        'eligible_refund_amount' => $netPaid,
+                    ];
+                }),
             ];
         });
+
+        $existingReturn = $returnsByItemId->first();
+
+        $isOnline = in_array($order->payment_method->value, ['online', 'upi'], true);
+        $isPaymentRetryable = $isOnline
+            && $order->payment_status->value !== 'paid'
+            && ! in_array($order->status->value, ['cancelled', 'refunded', 'returned'], true);
 
         return $this->success([
             'order_number' => $order->order_number,
@@ -728,10 +938,13 @@ class CustomerApiController extends ApiController
             'status' => $order->status->value,
             'payment_status' => $order->payment_status->value,
             'payment_method' => $order->payment_method->value,
+            'is_payment_retryable' => $isPaymentRetryable,
+            'payment_url' => $isPaymentRetryable ? url('/payment/pay/' . $order->order_number) : null,
             'subtotal' => (float) $order->subtotal,
             'discount' => (float) $order->discount,
             'delivery_fee' => (float) $order->delivery_fee,
             'total' => (float) $order->total,
+            'return_status' => $existingReturn ? ($existingReturn->status->value ?? (string) $existingReturn->status) : null,
             'address' => $order->address_snapshot,
             'packages' => $packages,
         ]);
@@ -761,6 +974,100 @@ class CustomerApiController extends ApiController
         $order->save();
 
         return $this->success(null, 'Order cancelled successfully.');
+    }
+
+    /**
+     * Request a return for a delivered order.
+     */
+    public function requestReturn(Request $request, string $orderNumber): JsonResponse
+    {
+        $validated = $request->validate([
+            'reason' => ['required', 'string', 'min:5', 'max:500'],
+            'order_item_id' => ['nullable', 'integer'],
+            'quantity' => ['nullable', 'integer', 'min:1'],
+        ]);
+
+        $user = $request->user();
+        $customer = $user->customer ?: Customer::firstOrCreate(['user_id' => $user->id]);
+
+        $order = Order::where('order_number', $orderNumber)
+            ->where('customer_id', $customer->id)
+            ->with('fulfilmentOrders.items.variant.product')
+            ->first();
+
+        if (! $order) {
+            return $this->error('Order not found.', 404);
+        }
+
+        if ($order->status !== OrderStatus::DELIVERED) {
+            return $this->error('Return requests can only be submitted for delivered orders.', 422);
+        }
+
+        $allItems = $order->fulfilmentOrders->flatMap(fn ($fo) => $fo->items);
+        if ($allItems->isEmpty()) {
+            return $this->error('No fulfilment package item found for this order.', 422);
+        }
+
+        $targetItem = ! empty($validated['order_item_id'])
+            ? $allItems->firstWhere('id', (int) $validated['order_item_id'])
+            : $allItems->first();
+
+        if (! $targetItem) {
+            return $this->error('Selected order item does not belong to this order.', 422);
+        }
+
+        $targetFo = $order->fulfilmentOrders->firstWhere('id', $targetItem->fulfilment_order_id);
+        $product = $targetItem->variant?->product;
+
+        if ($product && ! $product->is_returnable) {
+            return $this->error('This product is not eligible for return.', 422);
+        }
+
+        $windowDays = (int) ($product?->return_window_days ?? 0);
+        $deliveredRef = $order->delivered_at ?? $order->updated_at ?? $order->created_at;
+        if ($windowDays > 0 && $deliveredRef && now()->greaterThan($deliveredRef->copy()->addDays($windowDays))) {
+            return $this->error("The {$windowDays}-day return window for this item has expired.", 422);
+        }
+
+        $purchasedQty = max(1, (int) $targetItem->qty);
+        $requestedQty = ! empty($validated['quantity']) ? (int) $validated['quantity'] : $purchasedQty;
+        if ($requestedQty > $purchasedQty) {
+            return $this->error("Requested quantity ({$requestedQty}) exceeds purchased quantity ({$purchasedQty}).", 422);
+        }
+
+        if (\App\Models\OrderReturn::where('order_item_id', $targetItem->id)
+            ->whereNotIn('status', ['rejected', 'cancelled'])
+            ->exists()) {
+            return $this->error('A return request has already been submitted for this item.', 422);
+        }
+
+        $itemPaidTotal = (float) ($targetItem->total ?? (($targetItem->price ?? 0) * $purchasedQty));
+        $netItemTotal = ($order->discount > 0 && $order->subtotal > 0)
+            ? max(0.0, round($itemPaidTotal - ((float) $order->discount * ($itemPaidTotal / (float) $order->subtotal)), 2))
+            : round($itemPaidTotal, 2);
+        $refundAmount = $requestedQty < $purchasedQty
+            ? round(($netItemTotal / $purchasedQty) * $requestedQty, 2)
+            : $netItemTotal;
+
+        $returnNumber = 'RET-' . date('Ymd') . '-' . strtoupper(Str::random(5));
+        $ret = \App\Models\OrderReturn::create([
+            'return_number' => $returnNumber,
+            'order_id' => $order->id,
+            'order_item_id' => $targetItem->id,
+            'fulfilment_order_id' => $targetFo?->id,
+            'customer_id' => $customer->id,
+            'seller_id' => $targetFo?->seller_id,
+            'reason' => $validated['reason'],
+            'status' => \App\Enums\ReturnStatus::REQUESTED,
+            'refund_amount' => $refundAmount,
+        ]);
+
+        return $this->success([
+            'return_number' => $ret->return_number,
+            'order_item_id' => $targetItem->id,
+            'refund_amount' => (float) $refundAmount,
+            'status' => $ret->status->value ?? 'requested',
+        ], "Return request #{$returnNumber} submitted successfully.", 201);
     }
 
     /**

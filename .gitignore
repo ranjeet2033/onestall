@@ -32,3 +32,5 @@ Thumbs.db
 
 # Auth & Secrets
 /auth.json
+
+/mobile-app
